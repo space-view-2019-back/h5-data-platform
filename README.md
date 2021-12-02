@@ -1,7 +1,13 @@
-# Vue 3 + Vite
+# 数据平台前端项目
+采用Vue 3 + Vite 搭建
+### 快速启动：
+npm install
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+npm run dev
 
-## Recommended IDE Setup
 
+### 建议IDE Setup：
 - [VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar)
+
+### 相关参考文件：
+参见 “钉钉开发群 - 群文件 - 设计文件 - 数据平台” 目录下
