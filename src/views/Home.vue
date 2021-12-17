@@ -4,8 +4,9 @@
   <router-link to="/about"> About </router-link>
   <hr />
   <router-link to="/search"> Search </router-link>
+  <HelloWorld></HelloWorld>
 </template>
 
-<script>
-export default {};
+<script setup lang="ts">
+import HelloWorld from "../components/HelloWorld.vue";
 </script>
