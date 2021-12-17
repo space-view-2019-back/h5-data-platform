@@ -1,0 +1,8 @@
+/* 地图缩放 */
+.leaflet-left .leaflet-control {
+  margin-left: 400px !important;
+}
+
+a {
+  text-decoration: none;
+}

@@ -2,6 +2,11 @@ import { createApp } from 'vue'
 import router from './router'
 import store from './store'
 import App from './App.vue'
+import './index.css'
 
-createApp(App).use(router).use(store).mount('#app')
+import 'leaflet/dist/leaflet.css'
+const app = createApp(App)
+app.use(router)
+app.use(store)
+app.mount('#app')
 
