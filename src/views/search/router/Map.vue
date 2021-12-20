@@ -5,10 +5,14 @@
 <script>
 import { reactive, onMounted, toRefs } from "vue";
 import * as L from "leaflet";
+import { useStore } from "vuex";
+
+
 
 export default {
   name: "Map",
   setup(props) {
+    const store = useStore();
     const state = reactive({
       map: null,
       TDTLayer: null,
@@ -41,7 +45,7 @@ export default {
           doubleClickZoom: false, // 禁用双击放大
           attributionControl: false, // 移除右下角leaflet标识
         });
-
+        store.state.mapOptions.map = state.map; //存储map实例到vuex中
         //this.map.removeLayer(name)  // 移除图层
       },
     };

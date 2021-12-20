@@ -1,6 +1,6 @@
 <template>
   <div class="draw-panel">
-    <div class="polygon">
+    <div class="polygon" @click="drawPoly">
       <n-icon size="24">
         <svg
           t="1639577857035"
@@ -20,7 +20,7 @@
       </n-icon>
       <span>绘制多边形</span>
     </div>
-    <div class="rectangle">
+    <div class="rectangle" @click="drawRect">
       <n-icon size="22">
         <svg
           t="1639578114485"
@@ -160,7 +160,7 @@
       </n-icon>
       <span>根据影像ID查询</span>
     </div>
-    <div class="delAoi">
+    <div class="delAoi" @click="delAoi">
       <n-icon size="24">
         <svg
           t="1639580232348"
@@ -200,15 +200,33 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, computed } from "vue";
 import { NIcon, NUpload } from "naive-ui";
+import { useStore } from "vuex";
+import mapUtils from "@/utils/mapUtils.js";
 
 export default {
   name: "DrawPanel",
   components: { NIcon, NUpload },
   setup(props) {
-    const state = reactive({});
-    const methods = {};
+    const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
+    const state = reactive({
+      map,
+    });
+    const methods = {
+      drawPoly() {
+        mapUtils.drawPolygon(state.map);
+        window.$message.info("点击开始绘制，双击结束绘制");
+      },
+      drawRect() {
+        mapUtils.drawRectangle(state.map);
+        window.$message.info("点击拖拽完成矩形绘制");
+      },
+      delAoi(){
+        mapUtils.removeDrawLayer(state.map)
+      }
+    };
     onMounted(() => {});
     return {
       ...toRefs(state),

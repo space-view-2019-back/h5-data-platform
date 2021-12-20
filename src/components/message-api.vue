@@ -2,8 +2,8 @@
   <div></div>
 </template>
 
-<script>
-import { defineComponent, getCurrentInstance } from "vue";
+<script lang="ts">
+import { defineComponent } from "vue";
 import { useMessage } from "naive-ui";
 
 export default defineComponent({
@@ -13,6 +13,7 @@ export default defineComponent({
     // window.$message.success("success message");
     // window.$message.error('error message')
     // window.$message.warning('warning messsage')
+    // window.$message.info('info messsage')
   },
 });
 </script>

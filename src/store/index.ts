@@ -1,4 +1,5 @@
 import { createStore } from "vuex";
+import mapOptions from './modules/mapOptions'
 
 const store = createStore({
   state: {
@@ -11,6 +12,9 @@ const store = createStore({
   },
   getters: {},
   actions: {},
+  modules: {
+    mapOptions
+  }
   // 如果需要数据持久化，需要单独下载安装vuex-persistedstate: npm installvuex-persistedstate@4
   // plugins: [
   //     createPersistedState({

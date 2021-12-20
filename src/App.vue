@@ -5,14 +5,14 @@
   <router-view />
 </template>
 
-<script>
+<script lang="ts">
 import MessageApi from "@/components/message-api.vue";
 import { NMessageProvider } from "naive-ui";
 
 export default {
   components: { MessageApi, NMessageProvider },
   name: "App",
-  setup(props) {},
+  setup(props: any) {},
 };
 </script>
 

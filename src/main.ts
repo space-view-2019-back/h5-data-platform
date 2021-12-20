@@ -4,7 +4,7 @@ import store from "./store";
 import App from "./App.vue";
 import "./index.css";
 
-import "leaflet/dist/leaflet.css";
+import 'leaflet/dist/leaflet.css'
 const app = createApp(App);
 app.use(router);
 app.use(store);
