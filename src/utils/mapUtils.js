@@ -1,11 +1,14 @@
 import * as L from "leaflet";
 import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
+import mapOptions from '@/store/modules/mapOptions'
+import bus from "@/utils/bus.js";
+
 /**
  * pm自带画多边形
  * @param {Object} map 
  */
-const drawPmPolygon = function (map) {
+const drawPmPolygon = function(map) {
   map.pm.enableDraw("Polygon", {
     snappable: true,
   });
@@ -15,9 +18,9 @@ const drawPmPolygon = function (map) {
  * 初始化绘制
  * @param {Object} map 
  */
-const initDraw = function (map) {
-  removeDrawLayer(map);//清楚所有已绘制图层
-  map.dragging.disable();//关闭拖拽
+const initDraw = function(map) {
+  removeDrawLayer(map); //清楚所有已绘制图层
+  map.dragging.disable(); //关闭拖拽
 }
 
 
@@ -25,24 +28,28 @@ const initDraw = function (map) {
  * 独立封装画多边形
  * @param {Object} map 
  */
-const drawPolygon = function (map) {
+const drawPolygon = function(map) {
   initDraw(map)
   var points = []
   var lines = new L.polyline([], { weight: 2 })
   var tempLines = new L.polygon([])
   var ls = []
-  map.on('click', onClick);    //点击地图
-  map.on('dblclick', onDoubleClick);//双击完成
+  map.on('click', onClick); //点击地图
+  map.on('dblclick', onDoubleClick); //双击完成
   map.on('mousemove', onMove)
+
   function onClick(e) {
     points.push([e.latlng.lat, e.latlng.lng])
     lines.addLatLng(e.latlng)
     map.addLayer(lines)
     map.addLayer(L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1 }))
   }
+
   function onMove(e) {
     if (points.length > 0) {
-      ls = [points[points.length - 1], [e.latlng.lat, e.latlng.lng]]
+      ls = [points[points.length - 1],
+        [e.latlng.lat, e.latlng.lng]
+      ]
       tempLines.setLatLngs(ls)
       map.addLayer(tempLines)
     }
@@ -52,9 +59,9 @@ const drawPolygon = function (map) {
     L.polygon([points]).addTo(map)
     points = []
     lines = new L.polyline([])
-    map.off('click', onClick);    //点击地图
-    map.off('dblclick', onDoubleClick);//双击完成
-    map.off('mousemove', onMove)
+    map.off('click', onClick); //点击地图
+    map.off('dblclick', onDoubleClick); //双击完成
+    // map.off('mousemove', onMove)
     map.dragging.enable()
   }
 }
@@ -64,7 +71,8 @@ const drawPolygon = function (map) {
  * 画矩形
  * @param {Object} map 
  */
-const drawRectangle = function (map) {
+const drawRectangle = function(mapv) {
+  let map = mapv;
   initDraw(map)
   let rectangle
   let tmprec
@@ -81,15 +89,16 @@ const drawRectangle = function (map) {
     }
     //左上角坐标
     latlngs[0] = [e.latlng.lat, e.latlng.lng]
-    //开始绘制，监听鼠标移动事件
+      //开始绘制，监听鼠标移动事件
     map.on('mousemove', onMove)
 
   }
+
   function onMove(e) {
     // debugger
     map.dragging.disable();
     latlngs[1] = [e.latlng.lat, e.latlng.lng]
-    //删除临时矩形
+      //删除临时矩形
     if (typeof tmprect != 'undefined') {
       tmprect.remove()
     }
@@ -101,7 +110,9 @@ const drawRectangle = function (map) {
     //矩形绘制完成，移除临时矩形，并停止监听鼠标移动事件
     tmprect ? tmprect.remove() : ''
     map.off('mousemove')
-    //右下角坐标
+      //立即开启坐标监听事件
+    bus.$emit('getLonlat')
+      //右下角坐标
     latlngs[1] = [e.latlng.lat, e.latlng.lng]
     rectangle = L.rectangle(latlngs, {
       color: '#3388ff',
@@ -112,8 +123,8 @@ const drawRectangle = function (map) {
     map.off('mousedown', onClick);
     map.off('mouseup', onDoubleClick);
     map.dragging.enable()
-    //调整view范围
-    // map.fitBounds(latlngs)
+      //调整view范围
+      // map.fitBounds(latlngs)
   }
 
 }
@@ -123,17 +134,18 @@ const drawRectangle = function (map) {
  * @param {Object} map 
  */
 
-const removeDrawLayer = function (map) {
-  map.eachLayer(function (layer) {
+const removeDrawLayer = function(map) {
+  map.eachLayer(function(layer) {
     if (!layer._container) {
       layer.remove();
     }
   });
 }
 
+
 export default {
   drawPmPolygon,
   drawPolygon,
   drawRectangle,
-  removeDrawLayer
+  removeDrawLayer,
 }

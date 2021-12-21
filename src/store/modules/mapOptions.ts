@@ -6,6 +6,8 @@ export default {
   },
   state: {
     map: null,
+    lng: '',
+    lat: '',
   },
   getters: {
   }

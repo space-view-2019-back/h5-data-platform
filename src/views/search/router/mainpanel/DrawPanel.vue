@@ -220,12 +220,13 @@ export default {
         window.$message.info("点击开始绘制，双击结束绘制");
       },
       drawRect() {
-        mapUtils.drawRectangle(state.map);
         window.$message.info("点击拖拽完成矩形绘制");
+        mapUtils.drawRectangle(state.map);
+        //绘制完成之后，开启坐标监测事件
       },
-      delAoi(){
-        mapUtils.removeDrawLayer(state.map)
-      }
+      delAoi() {
+        mapUtils.removeDrawLayer(state.map);
+      },
     };
     onMounted(() => {});
     return {

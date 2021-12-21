@@ -1,13 +1,14 @@
 <template>
-  <div id="map"></div>
+  <div id="map">
+    <div class="lnglat" v-show="lng">经度: {{ lng }} , 纬度: {{ lat }}</div>
+  </div>
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, onUnmounted } from "vue";
 import * as L from "leaflet";
 import { useStore } from "vuex";
-
-
+import bus from "@/utils/bus.js";
 
 export default {
   name: "Map",
@@ -18,8 +19,13 @@ export default {
       TDTLayer: null,
       TDTLabel: null,
       wmsLayer: null,
+      lng: "",
+      lat: "",
     });
     const methods = {
+      test() {
+        console.log("bus");
+      },
       initDate() {
         /**
          * 天地图
@@ -46,24 +52,49 @@ export default {
           attributionControl: false, // 移除右下角leaflet标识
         });
         store.state.mapOptions.map = state.map; //存储map实例到vuex中
-        //this.map.removeLayer(name)  // 移除图层
+        methods.getLonlat();
+      },
+      getLonlat() {
+        let timer = null;
+        state.map.on("mousemove", ({ latlng }) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            state.lng = latlng.lng.toString().substr(0, 7);
+            state.lat = latlng.lat.toString().substr(0, 6);
+          }, 20);
+        });
       },
     };
+    bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     onMounted(() => {
       methods.initDate();
+    });
+    onUnmounted(() => {
+      bus.$off("getLonlat");
     });
     return {
       ...toRefs(state),
       ...methods,
+      store,
     };
   },
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 #map {
   width: 100%;
   height: 100vh;
   z-index: 1;
+  .lnglat {
+    position: absolute;
+    bottom: 10px;
+    right: 20px;
+    z-index: 999;
+    color: #fff;
+    padding: 2px 6px;
+    background-color: rgba(0, 0, 0, 0.7);
+    border-radius: 5px;
+  }
 }
 </style>
