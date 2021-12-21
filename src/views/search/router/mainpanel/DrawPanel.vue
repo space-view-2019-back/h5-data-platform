@@ -79,17 +79,11 @@
           ></path>
         </svg>
       </n-icon>
-      <n-upload
-        action="https://www.mocky.io/v2/5e4bafc63100007100d8b70f"
-        :headers="{
-          'naive-info': 'hello!',
-        }"
-        :data="{
-          'naive-data': 'cool! naive!',
-        }"
-      >
-        <span>上传 shp / kml</span>
+      <n-upload :on-change = "handleFileSelect">
+        <span>上传shp文件 <i>(请压缩成zip格式上传)</i></span>
       </n-upload>
+      <!-- <input type="file" id="file" @change="handleFileSelect" /> -->
+      <!-- <span>上传 shp / kml</span> -->
     </div>
     <div class="session">
       <n-icon size="24">
@@ -227,6 +221,24 @@ export default {
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
       },
+      handleFileSelect(evt){
+        methods.delAoi();
+        if(evt.event){
+          var file = evt.fileList[0].file; // FileList object
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
+            // shpfile.on("data:loaded", function (e) {
+            //   state.map.fitBounds(shpfile.getBounds());
+            // });
+            shpfile.addTo(state.map);
+          };
+          reader.onerror = function (e) {
+            console.log(e);
+          };
+          reader.readAsArrayBuffer(file);
+        }
+      }
     };
     onMounted(() => {});
     return {

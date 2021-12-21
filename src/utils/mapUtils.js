@@ -8,7 +8,7 @@ import bus from "@/utils/bus.js";
  * pm自带画多边形
  * @param {Object} map 
  */
-const drawPmPolygon = function(map) {
+const drawPmPolygon = function (map) {
   map.pm.enableDraw("Polygon", {
     snappable: true,
   });
@@ -18,7 +18,7 @@ const drawPmPolygon = function(map) {
  * 初始化绘制
  * @param {Object} map 
  */
-const initDraw = function(map) {
+const initDraw = function (map) {
   removeDrawLayer(map); //清楚所有已绘制图层
   map.dragging.disable(); //关闭拖拽
 }
@@ -28,7 +28,7 @@ const initDraw = function(map) {
  * 独立封装画多边形
  * @param {Object} map 
  */
-const drawPolygon = function(map) {
+const drawPolygon = function (map) {
   initDraw(map)
   var points = []
   var lines = new L.polyline([], { weight: 2 })
@@ -48,7 +48,7 @@ const drawPolygon = function(map) {
   function onMove(e) {
     if (points.length > 0) {
       ls = [points[points.length - 1],
-        [e.latlng.lat, e.latlng.lng]
+      [e.latlng.lat, e.latlng.lng]
       ]
       tempLines.setLatLngs(ls)
       map.addLayer(tempLines)
@@ -71,7 +71,7 @@ const drawPolygon = function(map) {
  * 画矩形
  * @param {Object} map 
  */
-const drawRectangle = function(mapv) {
+const drawRectangle = function (mapv) {
   let map = mapv;
   initDraw(map)
   let rectangle
@@ -89,7 +89,7 @@ const drawRectangle = function(mapv) {
     }
     //左上角坐标
     latlngs[0] = [e.latlng.lat, e.latlng.lng]
-      //开始绘制，监听鼠标移动事件
+    //开始绘制，监听鼠标移动事件
     map.on('mousemove', onMove)
 
   }
@@ -98,7 +98,7 @@ const drawRectangle = function(mapv) {
     // debugger
     map.dragging.disable();
     latlngs[1] = [e.latlng.lat, e.latlng.lng]
-      //删除临时矩形
+    //删除临时矩形
     if (typeof tmprect != 'undefined') {
       tmprect.remove()
     }
@@ -110,9 +110,9 @@ const drawRectangle = function(mapv) {
     //矩形绘制完成，移除临时矩形，并停止监听鼠标移动事件
     tmprect ? tmprect.remove() : ''
     map.off('mousemove')
-      //立即开启坐标监听事件
+    //立即开启坐标监听事件
     bus.$emit('getLonlat')
-      //右下角坐标
+    //右下角坐标
     latlngs[1] = [e.latlng.lat, e.latlng.lng]
     rectangle = L.rectangle(latlngs, {
       color: '#3388ff',
@@ -123,20 +123,20 @@ const drawRectangle = function(mapv) {
     map.off('mousedown', onClick);
     map.off('mouseup', onDoubleClick);
     map.dragging.enable()
-      //调整view范围
-      // map.fitBounds(latlngs)
+    //调整view范围
+    // map.fitBounds(latlngs)
   }
 
 }
 
 /**
- * 删除所有图形
+ * 删除所有图形,底图满足layer._container.tagName !== 'DIV'
  * @param {Object} map 
  */
 
-const removeDrawLayer = function(map) {
-  map.eachLayer(function(layer) {
-    if (!layer._container) {
+const removeDrawLayer = function (map) {
+  map.eachLayer(function (layer) {
+    if (!layer._container || layer._container.tagName !== 'DIV') {
       layer.remove();
     }
   });
