@@ -9,6 +9,7 @@
   "dependencies": {
     "@vueuse/core": "^7.3.0",
     "axios": "^0.24.0",
+    "leaflet": "^1.7.1",
     "leaflet-draw": "^1.0.4",
     "leaflet.pm": "^2.2.0",
     "less": "^4.1.2",
