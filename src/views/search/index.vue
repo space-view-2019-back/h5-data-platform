@@ -45,11 +45,6 @@ export default {
       height: 80px;
     }
   }
-  .test {
-    position: relative;
-    right: 100px;
-    top: 20px;
-  }
 }
 
 </style>
