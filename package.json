@@ -7,6 +7,9 @@
     "dev": "vite"
   },
   "dependencies": {
+    "@vicons/fa": "^0.11.0",
+    "@vicons/ionicons5": "^0.11.0",
+    "@vicons/tabler": "^0.11.0",
     "@vueuse/core": "^7.3.0",
     "axios": "^0.24.0",
     "element-plus": "^1.2.0-beta.6",
