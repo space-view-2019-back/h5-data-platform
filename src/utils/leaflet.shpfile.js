@@ -4,11 +4,7 @@ import * as L from "leaflet";
 /* global cw, shp */
 L.Shapefile = L.GeoJSON.extend({
   options: {
-<<<<<<< HEAD:src/utils/leaflet.shpfile.js
     importUrl: 'shp.js'
-=======
-    importUrl: "@/utils/shp",
->>>>>>> fdf6f6a29263f74754e6559af4648535e23c928c:public/leaflet.shpfile.js
   },
 
   initialize: function (file, options) {
@@ -21,8 +17,8 @@ L.Shapefile = L.GeoJSON.extend({
             "data",
             "cb",
             'importScripts("' +
-              this.options.importUrl +
-              '");shp(data).then(cb);'
+            this.options.importUrl +
+            '");shp(data).then(cb);'
           )
         );
       } else {
@@ -30,8 +26,8 @@ L.Shapefile = L.GeoJSON.extend({
           new Function(
             "data",
             'importScripts("' +
-              this.options.importUrl +
-              '"); return shp.parseZip(data);'
+            this.options.importUrl +
+            '"); return shp.parseZip(data);'
           )
         );
       }
@@ -80,7 +76,7 @@ L.Shapefile = L.GeoJSON.extend({
         self.worker.close();
       })
       .then(
-        function () {},
+        function () { },
         function (err) {
           self.fire("data:error", err);
         }
