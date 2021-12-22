@@ -64,10 +64,18 @@ export default {
           }, 20);
         });
       },
+      addShpScript(){
+        let url='/src/utils/leaflet.shpfile.js'
+        let script = document.createElement('script')
+        script.setAttribute('type',"module")
+        script.setAttribute('src',url)
+        document.getElementsByTagName('body')[0].appendChild(script);
+      }
     };
     bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     onMounted(() => {
       methods.initDate();
+      methods.addShpScript();
     });
     onUnmounted(() => {
       bus.$off("getLonlat");

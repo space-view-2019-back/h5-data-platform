@@ -4,7 +4,7 @@ import * as L from 'leaflet'
 /* global cw, shp */
 L.Shapefile = L.GeoJSON.extend({
   options: {
-    importUrl: '@/utils/shp'
+    importUrl: 'shp.js'
   },
 
   initialize: function (file, options) {
