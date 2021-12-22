@@ -1,0 +1,151 @@
+import * as L from "leaflet";
+import "leaflet-draw";
+import "leaflet-draw/dist/leaflet.draw.css";
+import mapOptions from '@/store/modules/mapOptions'
+import bus from "@/utils/bus.js";
+
+/**
+ * pm自带画多边形
+ * @param {Object} map 
+ */
+const drawPmPolygon = function (map) {
+  map.pm.enableDraw("Polygon", {
+    snappable: true,
+  });
+}
+
+/**
+ * 初始化绘制
+ * @param {Object} map 
+ */
+const initDraw = function (map) {
+  removeDrawLayer(map); //清楚所有已绘制图层
+  map.dragging.disable(); //关闭拖拽
+}
+
+
+/**
+ * 独立封装画多边形
+ * @param {Object} map 
+ */
+const drawPolygon = function (map) {
+  initDraw(map)
+  var points = []
+  var lines = new L.polyline([], { weight: 2 })
+  var tempLines = new L.polygon([])
+  var ls = []
+  map.on('click', onClick); //点击地图
+  map.on('dblclick', onDoubleClick); //双击完成
+  map.on('mousemove', onMove)
+
+  function onClick(e) {
+    points.push([e.latlng.lat, e.latlng.lng])
+    lines.addLatLng(e.latlng)
+    map.addLayer(lines)
+    map.addLayer(L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1 }))
+  }
+
+  function onMove(e) {
+    if (points.length > 0) {
+      ls = [points[points.length - 1],
+      [e.latlng.lat, e.latlng.lng]
+      ]
+      tempLines.setLatLngs(ls)
+      map.addLayer(tempLines)
+    }
+  }
+
+  function onDoubleClick(e) {
+    L.polygon([points]).addTo(map)
+    points = []
+    lines = new L.polyline([])
+    map.off('click', onClick); //点击地图
+    map.off('dblclick', onDoubleClick); //双击完成
+    // map.off('mousemove', onMove)
+    map.dragging.enable()
+  }
+}
+
+
+/**
+ * 画矩形
+ * @param {Object} map 
+ */
+const drawRectangle = function (mapv) {
+  let map = mapv;
+  initDraw(map)
+  let rectangle
+  let tmprec
+  let tmprect
+  const latlngs = []
+  map.on('mousedown', onClick);
+  map.on('mouseup', onDoubleClick);
+
+  //map.off(....) 关闭该事件
+  function onClick(e) {
+    // debugger
+    if (typeof tmprec != 'undefined') {
+      tmprec.remove()
+    }
+    //左上角坐标
+    latlngs[0] = [e.latlng.lat, e.latlng.lng]
+    //开始绘制，监听鼠标移动事件
+    map.on('mousemove', onMove)
+
+  }
+
+  function onMove(e) {
+    // debugger
+    map.dragging.disable();
+    latlngs[1] = [e.latlng.lat, e.latlng.lng]
+    //删除临时矩形
+    if (typeof tmprect != 'undefined') {
+      tmprect.remove()
+    }
+    //添加临时矩形
+    tmprect = L.rectangle(latlngs, { dashArray: 5 }).addTo(map)
+  }
+
+  function onDoubleClick(e) {
+    //矩形绘制完成，移除临时矩形，并停止监听鼠标移动事件
+    tmprect ? tmprect.remove() : ''
+    map.off('mousemove')
+    //立即开启坐标监听事件
+    bus.$emit('getLonlat')
+    //右下角坐标
+    latlngs[1] = [e.latlng.lat, e.latlng.lng]
+    rectangle = L.rectangle(latlngs, {
+      color: '#3388ff',
+      fillOpacity: 0.2,
+      weight: 2.5
+    })
+    rectangle.addTo(map)
+    map.off('mousedown', onClick);
+    map.off('mouseup', onDoubleClick);
+    map.dragging.enable()
+    //调整view范围
+    // map.fitBounds(latlngs)
+  }
+
+}
+
+/**
+ * 删除所有图形,底图满足layer._container.tagName !== 'DIV'
+ * @param {Object} map 
+ */
+
+const removeDrawLayer = function (map) {
+  map.eachLayer(function (layer) {
+    if (!layer._container || layer._container.tagName !== 'DIV') {
+      layer.remove();
+    }
+  });
+}
+
+
+export default {
+  drawPmPolygon,
+  drawPolygon,
+  drawRectangle,
+  removeDrawLayer,
+}

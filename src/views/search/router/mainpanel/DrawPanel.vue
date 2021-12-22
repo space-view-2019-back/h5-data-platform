@@ -1,6 +1,6 @@
 <template>
   <div class="draw-panel">
-    <div class="polygon">
+    <div class="polygon" @click="drawPoly">
       <n-icon size="24">
         <svg
           t="1639577857035"
@@ -20,7 +20,7 @@
       </n-icon>
       <span>绘制多边形</span>
     </div>
-    <div class="rectangle">
+    <div class="rectangle" @click="drawRect">
       <n-icon size="22">
         <svg
           t="1639578114485"
@@ -79,17 +79,11 @@
           ></path>
         </svg>
       </n-icon>
-      <n-upload
-        action="https://www.mocky.io/v2/5e4bafc63100007100d8b70f"
-        :headers="{
-          'naive-info': 'hello!',
-        }"
-        :data="{
-          'naive-data': 'cool! naive!',
-        }"
-      >
-        <span>上传 shp / kml</span>
+      <n-upload :on-change = "handleFileSelect">
+        <span>上传shp文件 <i>(请压缩成zip格式上传)</i></span>
       </n-upload>
+      <!-- <input type="file" id="file" @change="handleFileSelect" /> -->
+      <!-- <span>上传 shp / kml</span> -->
     </div>
     <div class="session">
       <n-icon size="24">
@@ -160,7 +154,7 @@
       </n-icon>
       <span>根据影像ID查询</span>
     </div>
-    <div class="delAoi">
+    <div class="delAoi" @click="delAoi">
       <n-icon size="24">
         <svg
           t="1639580232348"
@@ -200,15 +194,52 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, computed } from "vue";
 import { NIcon, NUpload } from "naive-ui";
+import { useStore } from "vuex";
+import mapUtils from "@/utils/mapUtils.js";
 
 export default {
   name: "DrawPanel",
   components: { NIcon, NUpload },
   setup(props) {
-    const state = reactive({});
-    const methods = {};
+    const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
+    const state = reactive({
+      map,
+    });
+    const methods = {
+      drawPoly() {
+        mapUtils.drawPolygon(state.map);
+        window.$message.info("点击开始绘制，双击结束绘制");
+      },
+      drawRect() {
+        window.$message.info("点击拖拽完成矩形绘制");
+        mapUtils.drawRectangle(state.map);
+        //绘制完成之后，开启坐标监测事件
+      },
+      delAoi() {
+        mapUtils.removeDrawLayer(state.map);
+      },
+      handleFileSelect(evt){
+        methods.delAoi();
+        if(evt.event){
+          var file = evt.fileList[0].file; // FileList object
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
+            // shpfile.on("data:loaded", function (e) {
+            //   state.map.fitBounds(shpfile.getBounds());
+            // });
+            shpfile.addTo(state.map);
+          };
+          reader.onerror = function (e) {
+            console.log(e);
+          };
+          reader.readAsArrayBuffer(file);
+        }
+      }
+    };
     onMounted(() => {});
     return {
       ...toRefs(state),
