@@ -77,7 +77,7 @@
               最新影像
             </n-radio>
             <div class="tooltip">
-              <n-tooltip trigger="hover">
+              <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
                     <information-circle-outline/>
@@ -97,7 +97,7 @@
               最少覆盖
             </n-radio>
             <div class="tooltip">
-              <n-tooltip trigger="hover">
+              <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
                     <information-circle-outline/>
@@ -117,7 +117,7 @@
               保持当前条件
             </n-radio>
             <div class="tooltip">
-              <n-tooltip trigger="hover">
+              <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
                     <information-circle-outline/>

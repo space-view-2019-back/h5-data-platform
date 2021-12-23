@@ -108,9 +108,9 @@ export default {
           var reader = new FileReader();
           reader.onload = function (e) {
             let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
-            // shpfile.on("data:loaded", function (e) {
-            //   state.map.fitBounds(shpfile.getBounds());
-            // });
+            shpfile.on("data:loaded", function (e) {
+              state.map.fitBounds(shpfile.getBounds());
+            });
             shpfile.addTo(state.map);
           };
           reader.onerror = function (e) {
