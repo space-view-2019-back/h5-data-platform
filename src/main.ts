@@ -2,7 +2,7 @@ import { createApp } from "vue";
 import router from "./router";
 import store from "./store";
 import App from "./App.vue";
-import "./index.css";
+import "./index.scss";
 // Element Plus
 import 'element-plus/theme-chalk/index.css'
 

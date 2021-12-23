@@ -51,6 +51,7 @@ export default {
           doubleClickZoom: false, // 禁用双击放大
           attributionControl: false, // 移除右下角leaflet标识
         });
+        L.control.scale().addTo(state.map);
         store.state.mapOptions.map = state.map; //存储map实例到vuex中
         methods.getLonlat();
       },

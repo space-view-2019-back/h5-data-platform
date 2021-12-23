@@ -168,7 +168,7 @@ const addKml = function (file, map) {
 /**
  * 加载本地shp数据(需要压缩成zip格式上传)
  * @param {Object} file 
- * @param Object map 
+ * @param {Object} map 
  */
 const addShapefile = function (file, map) {
   const reader = new FileReader();

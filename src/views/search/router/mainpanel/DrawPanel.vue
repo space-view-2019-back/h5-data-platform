@@ -78,13 +78,17 @@ export default {
     CloudUpload, 
     Download, 
     Search, 
-    TrashOutline
+    TrashOutline,
   },
   setup(props) {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
+    const isDelLayer = computed(() => {
+      return state.map
+    });
     const state = reactive({
       map,
+      isDelLayer,
     });
     const methods = {
       drawPoly() {
@@ -97,6 +101,7 @@ export default {
         //绘制完成之后，开启坐标监测事件
       },
       delAoi() {
+        // console.log(state.map);
         mapUtils.removeDrawLayer(state.map);
       },
       handleFileSelect(evt){
