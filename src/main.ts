@@ -10,6 +10,7 @@ import { components, plugins } from './utils/element'
 
 import 'leaflet/dist/leaflet.css'
 import '@/utils/shp'
+import '@/utils/L.KML'
 
 const app = createApp(App);
 components.forEach((component: any) => {

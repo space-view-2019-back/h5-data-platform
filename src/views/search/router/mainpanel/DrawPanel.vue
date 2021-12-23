@@ -22,11 +22,9 @@
       <n-icon size="28" color="#4c4c4c">
         <cloud-upload/>
       </n-icon>
-      <n-upload :on-change = "handleFileSelect">
-        <span>上传shp文件 <i>(请压缩成zip格式上传)</i></span>
+      <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1">
+        <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
       </n-upload>
-      <!-- <input type="file" id="file" @change="handleFileSelect" /> -->
-      <!-- <span>上传 shp / kml</span> -->
     </div>
     <div class="session">
       <n-icon size="28" color="#4c4c4c">
@@ -104,19 +102,15 @@ export default {
       handleFileSelect(evt){
         methods.delAoi();
         if(evt.event){
-          var file = evt.fileList[0].file; // FileList object
-          var reader = new FileReader();
-          reader.onload = function (e) {
-            let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
-            shpfile.on("data:loaded", function (e) {
-              state.map.fitBounds(shpfile.getBounds());
-            });
-            shpfile.addTo(state.map);
-          };
-          reader.onerror = function (e) {
-            console.log(e);
-          };
-          reader.readAsArrayBuffer(file);
+          let file = evt.fileList[0].file; 
+          let fileFormat = file.name.split('.')[1]
+          if(fileFormat === 'kml'){
+            // methods.addKml(file)
+            mapUtils.addKml(file,state.map)
+          } else if(fileFormat === 'zip'){
+            // methods.addShpfile(file)
+            mapUtils.addShapefile(file,state.map)
+          }
         }
       }
     };
@@ -156,6 +150,9 @@ export default {
       left: 8px;
       bottom: -6px;
     }
+  }
+  .tip{
+    color: rgb(112, 112, 112);
   }
 }
 </style>

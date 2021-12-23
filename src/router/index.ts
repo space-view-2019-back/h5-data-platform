@@ -6,7 +6,6 @@ const modules: any[] = [];
 Object.keys(routesModules).forEach((key) => {
   modules.push(...routesModules[key].default);
 });
-console.log("modules: ", modules);
 
 const routes = [
   {
