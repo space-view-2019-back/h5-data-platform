@@ -3,4 +3,10 @@
   .leaflet-top{
     margin-left: 400px !important;
   }
+  //比例尺
+  .leaflet-control-scale-line{
+    color: #fff;
+   background-color: rgba(0, 0, 0, 0.7); 
+  }
 }
+

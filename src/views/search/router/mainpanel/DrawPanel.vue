@@ -18,12 +18,13 @@
       </n-icon>
       <span>坐标输入</span>
     </div>
-    <div class="upload">
+    <div class="upload" @click = "uploadClick">
       <n-icon size="28" color="#4c4c4c">
         <cloud-upload/>
       </n-icon>
       <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1">
         <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
+        <!-- <div>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></div> -->
       </n-upload>
     </div>
     <div class="session">
@@ -117,7 +118,8 @@ export default {
             mapUtils.addShapefile(file,state.map)
           }
         }
-      }
+      },
+
     };
     onMounted(() => {
       
@@ -136,7 +138,7 @@ export default {
   cursor: pointer;
 }
 .draw-panel > div:hover {
-  padding: 8px 16px;
+  // padding: 8px 16px;
   cursor: pointer;
   background-color: rgba(0, 0, 0, 0.05);
 }
@@ -148,12 +150,18 @@ export default {
   }
   .upload,
   .session {
+    padding: 0px 16px;
     display: flex;
     justify-content: center;
     align-items: center;
     span {
+      display: inline-block;
+      padding: 1px 0px 1px 0;
+      height: 40px;
+      line-height: 45px;
+      width: 280px;
       left: 8px;
-      bottom: -6px;
+      bottom: -4px;
     }
   }
   .tip{

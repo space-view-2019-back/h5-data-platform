@@ -5,19 +5,6 @@
     <div class="logo">
       <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt="" />
     </div>
-    <div class="test">
-      <el-upload
-        class="upload-demo"
-        ref="upload"
-        action=""
-        :auto-upload="false"
-        :on-change="handleChange"
-        :on-remove="handleRemove"
-        :limit="1"
-      >
-        Click to upload
-      </el-upload>
-    </div>
   </div>
 </template>
 
@@ -95,13 +82,6 @@ export default {
       height: 80px;
     }
   }
-  .test{
-    position: absolute;
-    right: 200px;
-    top: 0px;
-    z-index: 9;
-  }
-
 }
 
 </style>
