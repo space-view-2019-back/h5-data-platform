@@ -1,12 +1,18 @@
 .search {
   //地图缩放
   .leaflet-top{
-    margin-left: 400px !important;
+    margin-left: 380px;
+  }
+  .leaflet-control-zoom-in,
+  .leaflet-control-zoom-out {
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.7);
   }
   //比例尺
   .leaflet-control-scale-line{
     color: #fff;
    background-color: rgba(0, 0, 0, 0.7); 
+   border: 0px;
   }
 }
 

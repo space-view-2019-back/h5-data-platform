@@ -22,7 +22,7 @@
       <n-icon size="28" color="#4c4c4c">
         <cloud-upload/>
       </n-icon>
-      <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1">
+      <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1" :file-list="[]">
         <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
         <!-- <div>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></div> -->
       </n-upload>

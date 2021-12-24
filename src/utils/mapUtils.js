@@ -56,12 +56,13 @@ const drawPolygon = function (map) {
   }
 
   function onDoubleClick(e) {
-    L.polygon([points]).addTo(map)
+    let polygon = L.polygon([points]).addTo(map)
+    const bounds = polygon.getBounds();
+    map.fitBounds(bounds);
     points = []
     lines = new L.polyline([])
     map.off('click', onClick); //点击地图
     map.off('dblclick', onDoubleClick); //双击完成
-    // map.off('mousemove', onMove)
     map.dragging.enable()
   }
 }
@@ -120,6 +121,8 @@ const drawRectangle = function (mapv) {
       weight: 2.5
     })
     rectangle.addTo(map)
+    const bounds = rectangle.getBounds();
+    map.fitBounds(bounds);
     map.off('mousedown', onClick);
     map.off('mouseup', onDoubleClick);
     map.dragging.enable()
