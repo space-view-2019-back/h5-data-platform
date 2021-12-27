@@ -7,6 +7,6 @@ declare module "*.vue" {
   export default component;
 }
 declare interface Window {
-  $message: any
+  $message: any;
 }
-declare module 'vue'
+// declare module 'vue'

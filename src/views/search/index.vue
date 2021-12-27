@@ -1,5 +1,5 @@
 <template>
-  <div class="search" >
+  <div class="search">
     <Map />
     <MainPanel class="main-panel" />
     <div class="logo">
@@ -23,12 +23,12 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.search{
-  -moz-user-select:none;/*火狐*/
-  -webkit-user-select:none;/*webkit浏览器*/
-  -ms-user-select:none;/*IE10*/
-  -khtml-user-select:none;/*早期浏览器*/
-  user-select:none;
+.search {
+  -moz-user-select: none; /*火狐*/
+  -webkit-user-select: none; /*webkit浏览器*/
+  -ms-user-select: none; /*IE10*/
+  -khtml-user-select: none; /*早期浏览器*/
+  user-select: none;
   .main-panel {
     position: absolute;
     left: 7px;
@@ -46,5 +46,4 @@ export default {
     }
   }
 }
-
 </style>
