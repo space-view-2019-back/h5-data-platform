@@ -56,12 +56,13 @@ const drawPolygon = function (map) {
   }
 
   function onDoubleClick(e) {
-    L.polygon([points]).addTo(map)
+    let polygon = L.polygon([points]).addTo(map)
+    const bounds = polygon.getBounds();
+    map.fitBounds(bounds);
     points = []
     lines = new L.polyline([])
     map.off('click', onClick); //点击地图
     map.off('dblclick', onDoubleClick); //双击完成
-    // map.off('mousemove', onMove)
     map.dragging.enable()
   }
 }
@@ -120,6 +121,8 @@ const drawRectangle = function (mapv) {
       weight: 2.5
     })
     rectangle.addTo(map)
+    const bounds = rectangle.getBounds();
+    map.fitBounds(bounds);
     map.off('mousedown', onClick);
     map.off('mouseup', onDoubleClick);
     map.dragging.enable()
@@ -133,7 +136,6 @@ const drawRectangle = function (mapv) {
  * 删除所有图形,底图满足layer._container.tagName !== 'DIV'
  * @param {Object} map 
  */
-
 const removeDrawLayer = function (map) {
   map.eachLayer(function (layer) {
     if (!layer._container || layer._container.tagName !== 'DIV') {
@@ -142,10 +144,53 @@ const removeDrawLayer = function (map) {
   });
 }
 
+/**
+ * 加载本地kml文件
+ * @param {Object} file 
+ * @param {Object} map 
+ */
+const addKml = function (file, map) {
+  const reader = new FileReader();
+  reader.readAsDataURL(file)
+  reader.onload = () => {
+    fetch(reader.result)
+      .then(res => res.text())
+      .then(kmltext => {
+        const parser = new DOMParser();
+        const kml = parser.parseFromString(kmltext, 'text/xml');
+        const track = new L.KML(kml);
+        map.addLayer(track);
+        // Adjust map to show the kml
+        const bounds = track.getBounds();
+        map.fitBounds(bounds);
+      });
+  }
+  reader.onerror = e => console.log(e);
+}
+
+/**
+ * 加载本地shp数据(需要压缩成zip格式上传)
+ * @param {Object} file 
+ * @param {Object} map 
+ */
+const addShapefile = function (file, map) {
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
+    shpfile.on("data:loaded", function (e) {
+      map.fitBounds(shpfile.getBounds());
+    });
+    shpfile.addTo(map);
+  };
+  reader.onerror = e => console.log(e);
+  reader.readAsArrayBuffer(file);
+}
 
 export default {
   drawPmPolygon,
   drawPolygon,
   drawRectangle,
   removeDrawLayer,
+  addKml,
+  addShapefile
 }
