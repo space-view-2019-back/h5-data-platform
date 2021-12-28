@@ -4,10 +4,10 @@ import { headerItem } from "@/types/header";
 import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
 const headerList: headerItem[] = [
-  { name: "数据", path: "" },
-  { name: "项目", path: "" },
-  { name: "应用", path: "" },
-  { name: "博客", path: "" },
+  { name: "数据", path: "/data" },
+  { name: "项目", path: "/index" },
+  { name: "应用", path: "/index" },
+  { name: "博客", path: "/blog" },
 ];
 const activeTab = ref<number>(0);
 const changeTab = (index: number) => {
@@ -17,7 +17,7 @@ const changeTab = (index: number) => {
 <template>
   <header>
     <div class="header-title">
-      <span class="header-title-text">千星世界</span>
+      <router-link to="/index" class="header-title-text">千星世界</router-link>
     </div>
     <div class="header-content">
       <div
@@ -25,10 +25,11 @@ const changeTab = (index: number) => {
         v-for="(item, index) in headerList"
         @click="changeTab(index)"
       >
-        <span
+        <router-link
+          :to="item.path"
           :key="index"
           :style="{ color: index === activeTab ? '#fff' : '' }"
-          >{{ item.name }}</span
+          >{{ item.name }}</router-link
         >
       </div>
     </div>
@@ -69,6 +70,7 @@ header {
     width: 320px;
     .header-title-text {
       font-size: 26px;
+      color: #fff;
     }
   }
   .header-content {
@@ -80,9 +82,15 @@ header {
     height: 100%;
     .header-con-item {
       margin-right: 30px;
-      padding: 0 20px;
       height: 100%;
       cursor: pointer;
+      a {
+        color: #d7d7d7;
+        widows: 100%;
+        height: 100%;
+        display: block;
+        padding: 0 20px;
+      }
     }
   }
   .header-right-tip {

@@ -5,9 +5,10 @@ import App from "./App.vue";
 
 import "leaflet/dist/leaflet.css";
 import "./index.scss";
+import "./assets/style/common.less";
 
 import "@/utils/shp";
-import "@/utils/L.KML";
+import "@/utils/L.KML.js";
 
 const app = createApp(App);
 app.use(router);
