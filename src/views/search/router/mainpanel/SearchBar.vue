@@ -1,19 +1,54 @@
 <template>
   <div class="search">
-    <n-input round placeholder="地址搜索" />
+    <n-dropdown trigger="hover" @select="goAddress" :options="options" placement="bottom-start">
+      <n-input round v-model:value="searchValue" @input="input" type="text" placeholder="地址搜索" :clearable="true"/>
+    </n-dropdown>
   </div>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs } from "vue";
-import { NInput } from "naive-ui";
-
+import { NDropdown, NInput } from "naive-ui";
+import http from '@/utils/http'
+import useMap from '@/hooks/useMap'
 export default {
   name: "SearchBar",
-  components: { NInput },
+  components: { NDropdown, NInput },
   setup(props) {
-    const state = reactive({});
-    const methods = {};
+    const { map } = useMap();
+    const state = reactive({
+      searchValue: null,
+      searchShow:false,
+      userAddress:[],
+      options:[],
+      map
+    });
+    const methods = {
+      //搜索框内容变化时触发
+      async input(){
+        //地理编码查询
+        let resServer = `https://api.tianditu.gov.cn/v2/search?type=query&postStr={"keyWord":"${state.searchValue}","queryType":"7","start":0,"mapBound":"-180,-90,180,90","level":18,"count":5,"specify":156330100}&tk=d5bfee021b7bd548a4c24cd3fe22031c`;
+        let res = await http.get(resServer);
+        if (res && res.lineData != null) {
+          state.userAddress = res.lineData
+        } else if(res && res.pois) {
+          state.userAddress = res.pois
+        }
+        state.options = []
+        if(state.userAddress){
+          state.userAddress.forEach(item => {
+            state.options.push({label:item.name+','+item.address,key:item.lonlat});
+          });
+        }
+      },
+      //点击地址条目，跳转
+      goAddress(value){
+        let lnglat = value.split(',');
+        let lng = Number(lnglat[0]);
+        let lat = Number(lnglat[1]);
+        state.map.flyTo({ lng, lat },15,{duration:1});
+      }
+    };
     onMounted(() => {});
     return {
       ...toRefs(state),
@@ -25,7 +60,7 @@ export default {
 
 <style lang="less" scoped>
 .search {
-  padding: 8px 8px;
+  padding: 8px 18px;
   background-color: rgba(0, 0, 0, 0.719);
 }
 </style>
