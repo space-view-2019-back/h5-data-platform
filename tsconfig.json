@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "baseUrl": ".",
+    "outDir": "./test",
     "target": "esnext",
     "useDefineForClassFields": true,
     "module": "esnext",
@@ -13,8 +14,9 @@
     "lib": ["esnext", "dom"],
     "paths": {
       "@/*": ["src/*"]
-    }
-    // "allowJs": true
+    },
+    "allowJs": true
+    // "noImplicitAny": false
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"]
 }

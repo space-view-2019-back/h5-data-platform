@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineComponent, ref, reactive } from "vue";
+// import { defineComponent, ref, reactive } from "vue";
 </script>
 <template>
   <div class="index-body">
@@ -11,3 +11,18 @@ import { defineComponent, ref, reactive } from "vue";
     </div>
   </div>
 </template>
+
+<style scoped lang="less">
+.index-body {
+  margin-bottom: 10px;
+  display: flex;
+  height: 420px;
+  .index-body-left,
+  .index-body-right {
+    flex: 1;
+    margin: 0 5px;
+    padding: 15px;
+    background-color: #ccc;
+  }
+}
+</style>
