@@ -29,6 +29,7 @@ export default {
         //地理编码查询
         let resServer = `https://api.tianditu.gov.cn/v2/search?type=query&postStr={"keyWord":"${state.searchValue}","queryType":"7","start":0,"mapBound":"-180,-90,180,90","level":18,"count":5,"specify":156330100}&tk=d5bfee021b7bd548a4c24cd3fe22031c`;
         let res = await http.get(resServer);
+        state.userAddress = [];
         if (res && res.lineData != null) {
           state.userAddress = res.lineData
         } else if(res && res.pois) {
