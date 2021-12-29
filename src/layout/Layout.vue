@@ -23,7 +23,7 @@ import Header from "./Header.vue";
 
 <style lang="scss" scoped>
 :deep.n-space {
-  overflow-x: scroll;
+  overflow-x: hidden;
   height: 100vh;
 }
 </style>
