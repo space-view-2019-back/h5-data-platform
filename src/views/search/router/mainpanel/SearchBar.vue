@@ -11,6 +11,8 @@ import { reactive, onMounted, toRefs } from "vue";
 import { NDropdown, NInput } from "naive-ui";
 import http from '@/utils/http'
 import useMap from '@/hooks/useMap'
+import mapUtils from "@/utils/mapUtils.js";
+
 export default {
   name: "SearchBar",
   components: { NDropdown, NInput },
@@ -42,11 +44,13 @@ export default {
           });
         }
       },
-      //点击地址条目，跳转
+      //点击地址条目，跳转,画点标注
       goAddress(value){
+        mapUtils.removeDrawLayer(state.map);
         let lnglat = value.split(',');
         let lng = Number(lnglat[0]);
         let lat = Number(lnglat[1]);
+        mapUtils.drawMark(lng,lat,state.map)
         state.map.flyTo({ lng, lat },15,{duration:1});
       }
     };

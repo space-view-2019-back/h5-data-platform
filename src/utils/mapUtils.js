@@ -1,8 +1,35 @@
 import * as L from "leaflet";
 import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
-import mapOptions from '@/store/modules/mapOptions'
 import bus from "@/utils/bus.js";
+
+/**
+ * 添加标注
+ * @param {Object} map 
+ */
+const drawMark = function (lng, lat, map) {
+  const myIcon = L.icon({
+    iconUrl: 'src/assets/img/mark.png',
+    iconSize: [30, 30],
+    iconAnchor: [9, 20],
+    shadowSize: [68, 95],
+    shadowAnchor: [22, 94],
+  });
+  const marker = new L.Marker({ lng, lat }, {
+    icon: myIcon,
+  }); // 添加标注
+  marker.addTo(map)
+  map.flyTo({ lng, lat }, 14, { duration: 1 });
+}
+
+/**
+ * 添加点
+ * @param {Object} map 
+ */
+const drawPoint = function (lng, lat, map) {
+  map.addLayer(L.circle({ lng, lat }, { color: '#FF0000', fillColor: '#FF0000', fillOpacity: 1 }))
+  map.flyTo({ lng, lat }, 14, { duration: 1 });
+}
 
 /**
  * pm自带画多边形
@@ -187,6 +214,8 @@ const addShapefile = function (file, map) {
 }
 
 export default {
+  drawMark,
+  drawPoint,
   drawPmPolygon,
   drawPolygon,
   drawRectangle,

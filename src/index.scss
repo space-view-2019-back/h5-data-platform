@@ -14,9 +14,16 @@
    background-color: rgba(0, 0, 0, 0.7); 
    border: 0px;
   }
-  .v-binder-follower-content {
-    // width: 500px;
-    // float: left;
+}
+.n-card__content {
+
+  .coor-input{
+    display: inline-block;
+    .n-input {
+      width: 146px;
+      margin: 0 10px;
+    }
   }
 }
+
 

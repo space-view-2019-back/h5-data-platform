@@ -13,10 +13,23 @@
       <span>绘制矩形</span>
     </div>
     <div class="coordinate">
-      <n-icon size="28" color="#4c4c4c">
-        <Earth/>
-      </n-icon>
-      <span>坐标输入</span>
+      <div @click = "showCoordBox = true">
+        <n-icon size="28" color="#4c4c4c">
+          <Earth/>
+        </n-icon>
+        <span>坐标输入</span>
+      </div>
+      <n-modal v-model:show="showCoordBox">
+        <n-card style="width: 500px;" title="输入经纬度坐标" :bordered="false" >
+          <div class="coor-input">
+              <span>经度:</span>
+              <n-input type="text" v-model:value="lng" placeholder="格式如:114.421" clearable />
+              <span>纬度:</span>
+              <n-input type="text" v-model:value="lat" placeholder="格式如:24.253" clearable />
+          </div>
+          <n-button color="#666" @click="drawPoint">确定</n-button>
+        </n-card>
+      </n-modal>
     </div>
     <div class="upload" @click = "uploadClick">
       <n-icon size="28" color="#4c4c4c">
@@ -24,7 +37,6 @@
       </n-icon>
       <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1" :file-list="[]">
         <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
-        <!-- <div>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></div> -->
       </n-upload>
     </div>
     <div class="session">
@@ -60,7 +72,7 @@
 
 <script>
 import { reactive, onMounted, toRefs, computed } from "vue";
-import { NIcon, NUpload } from "naive-ui";
+import { NIcon, NUpload, NModal, NCard, NInput, NButton } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
 import { Earth, Search, TrashOutline } from '@vicons/ionicons5'
 import { DrawPolygon } from '@vicons/fa'
@@ -80,6 +92,10 @@ export default {
     Download, 
     Search, 
     TrashOutline,
+    NModal,
+    NCard,
+    NInput,
+    NButton
   },
   setup(props) {
     const store = useStore();
@@ -90,21 +106,37 @@ export default {
     const state = reactive({
       map,
       isDelLayer,
+      showCoordBox: false,
+      lng:'',
+      lat:'',
     });
     const methods = {
+      //绘制多边形
       drawPoly() {
         mapUtils.drawPolygon(state.map);
         window.$message.info("点击开始绘制，双击结束绘制");
       },
+      //绘制矩形
       drawRect() {
         window.$message.info("点击拖拽完成矩形绘制");
         mapUtils.drawRectangle(state.map);
-        //绘制完成之后，开启坐标监测事件
       },
+      //绘制点标注
+      drawPoint(){
+        methods.delAoi();
+        state.showCoordBox = false;
+        let isValid = state.lng && state.lat && !isNaN(state.lng) && !isNaN(state.lat)
+        if(isValid){
+          mapUtils.drawMark(Number(state.lng),Number(state.lat),state.map)
+        }else {
+          window.$message.error("输入不合法");
+        }
+      },
+      //删除所有图形
       delAoi() {
-        // console.log(state.map);
         mapUtils.removeDrawLayer(state.map);
       },
+      //导入kml或shp
       handleFileSelect(evt){
         methods.delAoi();
         if(evt.event){
