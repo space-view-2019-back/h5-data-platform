@@ -3,10 +3,18 @@
   .leaflet-top{
     margin-left: 380px;
   }
+  .leaflet-control-zoom{
+    border:none
+  }
   .leaflet-control-zoom-in,
   .leaflet-control-zoom-out {
     color: #fff;
     background-color: #00BFBF;
+  }
+  .leaflet-control-zoom-in:hover,
+  .leaflet-control-zoom-out:hover {
+    color: #fff;
+    background-color: #00d3d3;
   }
   //比例尺
   .leaflet-control-scale-line{

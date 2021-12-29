@@ -80,7 +80,7 @@ export default {
   justify-content: flex-start;
   align-items: center;
   height: 48px;
-  padding: 2PX 0 0 16px;
+  padding: 5px 0px 0 30px;
   -webkit-touch-callout: none; /* iOS Safari */
   -webkit-user-select: none; /* Chrome/Safari/Opera */
   -khtml-user-select: none; /* Konqueror */
@@ -91,6 +91,8 @@ export default {
   .interest-area {
     cursor: pointer;
     width: 90px;
+    height: 30px;
+    line-height: 30px;
     padding: 5px 10px 2px 10px;
   }
   .filter {
@@ -112,7 +114,7 @@ export default {
   }
   .interest-area:hover,
   .filter:hover {
-    color: #CCC;
+    color: #ddd;
   }
 }
 

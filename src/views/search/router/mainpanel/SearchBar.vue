@@ -40,6 +40,7 @@ export default {
         state.options = []
         if(state.userAddress){
           state.userAddress.forEach(item => {
+            console.log(item);
             state.options.push({label:item.name+','+item.address,key:item.lonlat});
           });
         }
