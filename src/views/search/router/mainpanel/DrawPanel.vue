@@ -13,33 +13,33 @@
       <span>绘制矩形</span>
     </div>
     <div class="coordinate">
-      <div @click = "showCoordBox = true">
+      <div @click = "isShowBufferBox = true">
         <n-icon size="28" color="#4c4c4c">
           <Earth/>
         </n-icon>
         <span>点生成缓冲区</span>
       </div>
-      <n-modal v-model:show="showCoordBox">
+      <n-modal v-model:show="isShowBufferBox">
         <n-card style="width: 400px;" :bordered="false" >
           <div class="bufferTitle">
             输入缓冲区参数
           </div>
           <div class="coor-input">
-             <div class="lng">
-                <span>经度:</span>
-                <n-input type="number" v-model:value="lng" placeholder="格式如:114.421" @input="bufferValid($event,'lng')" clearable />
-             </div>
-              <div>
-                <span>纬度:</span>
-                <n-input type="number" v-model:value="lat" placeholder="格式如:25.253"  @input="bufferValid($event,'lat')" clearable />
-              </div>
-              <div>
-                <span>缓冲半径(单位Km):</span>
-                <n-input type="number" v-model:value="radius" placeholder="格式如:2.25"  @input="bufferValid($event,'radius')" clearable />
-              </div>
+            <div class="lng">
+              <span>经度:</span>
+              <n-input type="number" v-model:value="lng" placeholder="格式如:114.421" @input="bufferValid($event,'lng')" clearable />
+            </div>
+            <div>
+              <span>纬度:</span>
+              <n-input type="number" v-model:value="lat" placeholder="格式如:25.253"  @input="bufferValid($event,'lat')" clearable />
+            </div>
+            <div>
+              <span>缓冲半径(单位Km):</span>
+              <n-input type="number" v-model:value="radius" placeholder="格式如:2.25"  @input="bufferValid($event,'radius')" clearable />
+            </div>
           </div>
           <div class="bufferFooter">
-            <n-button @click="showCoordBox = false">取消</n-button>
+            <n-button @click="isShowBufferBox = false">取消</n-button>
             <n-button color="#666" @click="drawPointBuffer">确定</n-button>
           </div>
         </n-card>
@@ -53,27 +53,37 @@
         <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
       </n-upload>
     </div>
-    <div class="session">
+    <!-- <div class="session">
       <n-icon size="28" color="#4c4c4c">
        <Download/>
       </n-icon>
-      <n-upload
-        action="https://www.mocky.io/v2/5e4bafc63100007100d8b70f"
-        :headers="{
-          'naive-info': 'hello!',
-        }"
-        :data="{
-          'naive-data': 'cool! naive!',
-        }"
-      >
+      <n-upload>
         <span>Import Session</span>
       </n-upload>
-    </div>
+    </div> -->
     <div class="imageID">
-      <n-icon size="28" color="#4c4c4c">
-        <Search/>
-      </n-icon>
-      <span>根据影像ID查询</span>
+      <div @click = "isShowImageSearchBox = true">
+        <n-icon size="28" color="#4c4c4c">
+          <Search/>
+        </n-icon>
+        <span>根据影像ID查询</span>
+      </div>
+      <n-modal v-model:show="isShowImageSearchBox">
+        <n-card style="width: 400px;" :bordered="false" >
+          <div class="searchIDTitle">
+            根据影像ID查询
+          </div>
+          <div class="coor-input">
+            <div class="lng">
+              <n-input type="text" v-model:value="imageID" placeholder="输入影像ID编号，点确定按钮搜索" autofocus clearable />
+            </div>
+          </div>
+          <div class="bufferFooter">
+            <n-button @click="isShowImageSearchBox = false">取消</n-button>
+            <n-button color="#666" @click="searchImageByID">确定</n-button>
+          </div>
+        </n-card>
+      </n-modal>
     </div>
     <div class="delAoi" @click="delAoi">
       <n-icon size="28" color="#4c4c4c">
@@ -120,13 +130,15 @@ export default {
     const state = reactive({
       map,
       isDelLayer,
-      showCoordBox: false,
+      isShowBufferBox: false,
       lng:null,
       lat:null,
       radius:null,
       lngValid:false,
       latValid:false,
       radiusValid:false,
+      isShowImageSearchBox:false,
+      imageID:''
     });
     const methods = {
       //绘制多边形
@@ -142,7 +154,7 @@ export default {
       //绘制点的缓冲区
       drawPointBuffer(){
         methods.delAoi();
-        state.showCoordBox = false;
+        state.isShowBufferBox = false;
         let isValid = state.lngValid && state.latValid && state.radiusValid 
         if(isValid){
           mapUtils.drawMark(state.lng, state.lat, state.map)
@@ -201,7 +213,11 @@ export default {
           default:
             break;
         }
-        
+      },
+      //根据ID编号搜索影像
+      searchImageByID(){
+        state.isShowImageSearchBox = false;
+        console.log(state.imageID);
       }
     };
     onMounted(() => {

@@ -282,6 +282,9 @@ export default {
       bottom: 0;
     }
   }
+  .n-cascader,.n-date-picker {
+    margin: 5px;
+  }
 }
 .filter-footer {
   height: 48px;
