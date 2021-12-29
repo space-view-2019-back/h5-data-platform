@@ -20,3 +20,10 @@ import Header from "./Header.vue";
     </n-layout>
   </n-space>
 </template>
+
+<style lang="scss" scoped>
+:deep.n-space {
+  overflow-x: scroll;
+  height: 100vh;
+}
+</style>
