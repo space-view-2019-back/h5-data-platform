@@ -2,23 +2,24 @@ import * as L from "leaflet";
 import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
 import bus from "@/utils/bus.js";
+import * as turf from '@turf/turf'
+import 'proj4leaflet';
 
 /**
  * 添加标注
  * @param {Object} map 
  */
-const drawMark = function (lng, lat, map) {
+const drawMark = function (_lng, _lat, map) {
+  let lng = Number(_lng);
+  let lat = Number(_lat);
   const myIcon = L.icon({
     iconUrl: 'src/assets/img/mark.png',
     iconSize: [30, 30],
-    iconAnchor: [9, 20],
-    shadowSize: [68, 95],
-    shadowAnchor: [22, 94],
   });
   const marker = new L.Marker({ lng, lat }, {
     icon: myIcon,
   }); // 添加标注
-  marker.addTo(map)
+  marker.addTo(map);
   map.flyTo({ lng, lat }, 14, { duration: 1 });
 }
 
@@ -26,9 +27,38 @@ const drawMark = function (lng, lat, map) {
  * 添加点
  * @param {Object} map 
  */
-const drawPoint = function (lng, lat, map) {
-  map.addLayer(L.circle({ lng, lat }, { color: '#FF0000', fillColor: '#FF0000', fillOpacity: 1 }))
-  map.flyTo({ lng, lat }, 14, { duration: 1 });
+const drawPoint = function (_lng, _lat, map) {
+  let lng = Number(_lng);
+  let lat = Number(_lat);
+  let point = L.circle({ lng, lat }, { color: '#FF0000', fillColor: '#FF0000', fillOpacity: 1 });
+  point.addTo(map);
+}
+
+/**
+ * 缓冲区
+ * @param {Object} map 
+ */
+const pointBuffer = function (_lng, _lat, _radius, map) {
+  let lng = Number(_lng);
+  let lat = Number(_lat);
+  let radius = Number(_radius);
+  const bufferstyle = {
+    fillColor: "#0000FF",
+    fillOpacity: 0.2,
+    stroke: true,
+    fill: true,
+    color: "#0000FF",
+    opacity: 1,
+    weight: 2,
+  };
+  const point = turf.point([lng, lat])
+  const buffered = turf.buffer(point, radius, { units: 'kilometers' })
+  const tempgeojsonLayer = L.Proj.geoJson(buffered, {
+    style: bufferstyle,
+  });
+  const bounds = tempgeojsonLayer.getBounds();
+  map.fitBounds(bounds);
+  tempgeojsonLayer.addTo(map);
 }
 
 /**
@@ -216,6 +246,7 @@ const addShapefile = function (file, map) {
 export default {
   drawMark,
   drawPoint,
+  pointBuffer,
   drawPmPolygon,
   drawPolygon,
   drawRectangle,

@@ -17,17 +17,31 @@
         <n-icon size="28" color="#4c4c4c">
           <Earth/>
         </n-icon>
-        <span>坐标输入</span>
+        <span>点生成缓冲区</span>
       </div>
       <n-modal v-model:show="showCoordBox">
-        <n-card style="width: 500px;" title="输入经纬度坐标" :bordered="false" >
-          <div class="coor-input">
-              <span>经度:</span>
-              <n-input type="text" v-model:value="lng" placeholder="格式如:114.421" clearable />
-              <span>纬度:</span>
-              <n-input type="text" v-model:value="lat" placeholder="格式如:24.253" clearable />
+        <n-card style="width: 400px;" :bordered="false" >
+          <div class="bufferTitle">
+            输入缓冲区参数
           </div>
-          <n-button color="#666" @click="drawPoint">确定</n-button>
+          <div class="coor-input">
+             <div class="lng">
+                <span>经度:</span>
+                <n-input type="number" v-model:value="lng" placeholder="格式如:114.421" @input="bufferValid($event,'lng')" clearable />
+             </div>
+              <div>
+                <span>纬度:</span>
+                <n-input type="number" v-model:value="lat" placeholder="格式如:25.253"  @input="bufferValid($event,'lat')" clearable />
+              </div>
+              <div>
+                <span>缓冲半径(单位Km):</span>
+                <n-input type="number" v-model:value="radius" placeholder="格式如:2.25"  @input="bufferValid($event,'radius')" clearable />
+              </div>
+          </div>
+          <div class="bufferFooter">
+            <n-button @click="showCoordBox = false">取消</n-button>
+            <n-button color="#666" @click="drawPointBuffer">确定</n-button>
+          </div>
         </n-card>
       </n-modal>
     </div>
@@ -107,8 +121,12 @@ export default {
       map,
       isDelLayer,
       showCoordBox: false,
-      lng:'',
-      lat:'',
+      lng:null,
+      lat:null,
+      radius:null,
+      lngValid:false,
+      latValid:false,
+      radiusValid:false,
     });
     const methods = {
       //绘制多边形
@@ -121,13 +139,14 @@ export default {
         window.$message.info("点击拖拽完成矩形绘制");
         mapUtils.drawRectangle(state.map);
       },
-      //绘制点标注
-      drawPoint(){
+      //绘制点的缓冲区
+      drawPointBuffer(){
         methods.delAoi();
         state.showCoordBox = false;
-        let isValid = state.lng && state.lat && !isNaN(state.lng) && !isNaN(state.lat)
+        let isValid = state.lngValid && state.latValid && state.radiusValid 
         if(isValid){
-          mapUtils.drawMark(Number(state.lng),Number(state.lat),state.map)
+          mapUtils.drawMark(state.lng, state.lat, state.map)
+          mapUtils.pointBuffer(state.lng, state.lat, state.radius, state.map)
         }else {
           window.$message.error("输入不合法");
         }
@@ -151,7 +170,39 @@ export default {
           }
         }
       },
-
+      //校验经纬度和半径输入合法性
+      bufferValid(val,index){
+        let intPart = Number(val.split('.')[0])
+        switch (index) {
+          case 'lng':
+            if(intPart>=180 || intPart<= -180){
+              window.$message.error("经度值范围需满足:(-180,180)");
+              state.lngValid = false;
+            }else{
+              state.lngValid = true;
+            }
+            break;
+          case 'lat':
+            if(intPart>=90 || intPart<= -90){
+              window.$message.error("纬度值范围需满足:(-90,90)");
+              state.latValid = false;
+            }else{
+              state.latValid = true;
+            }
+            break;
+          case 'radius':
+            if(intPart>=300 || intPart<= 0){
+              window.$message.error("半径不合法，阈值(0,300)");
+              state.radiusValid = false;
+            }else{
+              state.radiusValid = true;
+            }
+            break;
+          default:
+            break;
+        }
+        
+      }
     };
     onMounted(() => {
       
@@ -198,6 +249,23 @@ export default {
   }
   .tip{
     color: rgb(112, 112, 112);
+  }
+  .coor-input{
+    span{
+      display: inline-block;
+      width: 200px;
+      background-color: #000;
+    }
+  }
+  .bufferTitle {
+    height: 32px;
+    color: #fff;
+    background-color: rgb(17, 17, 17) !important;
+  }
+  /deep/ .n-button{
+    // background-color: #000 !important;
+    // float: right;
+    width: 200px;
   }
 }
 </style>

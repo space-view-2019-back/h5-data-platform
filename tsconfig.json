@@ -19,7 +19,7 @@
         "src/*"
       ]
     },
-    // "allowJs": true
+    "allowJs": true
   },
   "include": [
     "src/**/*.ts",
