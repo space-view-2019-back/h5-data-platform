@@ -6,21 +6,21 @@
   .leaflet-control-zoom-in,
   .leaflet-control-zoom-out {
     color: #fff;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: #00BFBF;
   }
   //比例尺
   .leaflet-control-scale-line{
     color: #fff;
-   background-color: rgba(0, 0, 0, 0.7); 
+   background-color: #00BFBF; 
    border: 0px;
   }
 }
 
 //点的缓冲区绘制模态框
 .n-card__content {
-  .bufferTitle,.searchIDTitle{
+  .bufferTitle,.imageIDTitle{
     color: #fff;
-    background-color: #666;
+    background-color: #00BFBF;
     height: 40px;
     line-height: 40px;
     text-align: center;
@@ -34,7 +34,11 @@
       margin-bottom: 2px;
     }
   }
-  .bufferFooter{
+  .imageIDInput{
+    margin: 10px 0;
+  }
+  .bufferFooter,
+  .imageIDFooter{
     float: right;
     // background-color: pink;
     * {

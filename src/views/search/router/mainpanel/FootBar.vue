@@ -80,7 +80,7 @@ export default {
   justify-content: flex-start;
   align-items: center;
   height: 48px;
-  padding: 0 0 0 16px;
+  padding: 2PX 0 0 16px;
   -webkit-touch-callout: none; /* iOS Safari */
   -webkit-user-select: none; /* Chrome/Safari/Opera */
   -khtml-user-select: none; /* Konqueror */
@@ -91,13 +91,13 @@ export default {
   .interest-area {
     cursor: pointer;
     width: 90px;
-    padding: 5px 10px 0px 10px;
+    padding: 5px 10px 2px 10px;
   }
   .filter {
     margin-left: 50px;
     cursor: pointer;
     width: 90px;
-    padding: 5px 10px 0px 10px;
+    padding: 5px 10px 2px 10px;
   }
   .active {
     border-bottom: 2px solid orange;
@@ -112,7 +112,7 @@ export default {
   }
   .interest-area:hover,
   .filter:hover {
-    color: #2edb7c;
+    color: #CCC;
   }
 }
 

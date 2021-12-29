@@ -288,7 +288,6 @@ export default {
 }
 .filter-footer {
   height: 48px;
-  background-color: rgba(0, 0, 0, 0.719);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -296,11 +295,11 @@ export default {
     color: #fff;
     font-size: 16px;
     width: 200px;
-    background-color: rgb(56, 56, 56);
+    background-color: #009c9c;
   }
   .n-button:hover {
     width: 200px;
-    background-color: rgb(29, 29, 29);
+    background-color: #00d4d4;
   }
 }
 </style>

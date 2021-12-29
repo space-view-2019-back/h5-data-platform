@@ -102,7 +102,7 @@ export default {
     z-index: 999;
     color: #fff;
     padding: 2px 6px;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: #00BFBF;
     border-radius: 5px;
   }
 }

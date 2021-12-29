@@ -40,7 +40,7 @@
           </div>
           <div class="bufferFooter">
             <n-button @click="isShowBufferBox = false">取消</n-button>
-            <n-button color="#666" @click="drawPointBuffer">确定</n-button>
+            <n-button color="#00BFBF" @click="drawPointBuffer">确定</n-button>
           </div>
         </n-card>
       </n-modal>
@@ -70,17 +70,15 @@
       </div>
       <n-modal v-model:show="isShowImageSearchBox">
         <n-card style="width: 400px;" :bordered="false" >
-          <div class="searchIDTitle">
+          <div class="imageIDTitle">
             根据影像ID查询
           </div>
-          <div class="coor-input">
-            <div class="lng">
-              <n-input type="text" v-model:value="imageID" placeholder="输入影像ID编号，点确定按钮搜索" autofocus clearable />
-            </div>
+          <div class="imageIDInput">
+            <n-input type="text" v-model:value="imageID" placeholder="输入影像ID编号，点确定按钮搜索" autofocus clearable />
           </div>
-          <div class="bufferFooter">
+          <div class="imageIDFooter">
             <n-button @click="isShowImageSearchBox = false">取消</n-button>
-            <n-button color="#666" @click="searchImageByID">确定</n-button>
+            <n-button color="#00BFBF" @click="searchImageByID">确定</n-button>
           </div>
         </n-card>
       </n-modal>
@@ -239,7 +237,7 @@ export default {
 .draw-panel > div:hover {
   // padding: 8px 16px;
   cursor: pointer;
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: #00bfbf15;
 }
 .draw-panel {
   span {
@@ -266,22 +264,6 @@ export default {
   .tip{
     color: rgb(112, 112, 112);
   }
-  .coor-input{
-    span{
-      display: inline-block;
-      width: 200px;
-      background-color: #000;
-    }
-  }
-  .bufferTitle {
-    height: 32px;
-    color: #fff;
-    background-color: rgb(17, 17, 17) !important;
-  }
-  /deep/ .n-button{
-    // background-color: #000 !important;
-    // float: right;
-    width: 200px;
-  }
+
 }
 </style>
