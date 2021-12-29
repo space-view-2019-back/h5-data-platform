@@ -20,9 +20,12 @@ import { UpdateLog, Introduction } from "./Components";
   }
   .blog-update {
     flex: 2;
+    margin-right: 10px;
+    border-right: 1px solid #ccc;
   }
   .blog-introduction {
     flex: 5;
+    margin-left: 50px;
   }
 }
 </style>
