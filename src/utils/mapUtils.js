@@ -15,6 +15,7 @@ const drawMark = function (_lng, _lat, map) {
   const myIcon = L.icon({
     iconUrl: 'src/assets/img/mark.png',
     iconSize: [30, 30],
+    iconAnchor: [15, 30],
   });
   const marker = new L.Marker({ lng, lat }, {
     icon: myIcon,

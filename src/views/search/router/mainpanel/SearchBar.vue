@@ -66,7 +66,8 @@ export default {
 
 <style lang="less" scoped>
 .search {
-  padding: 18px 18px 0 18px;
-  background-color: #00BFBF;
+  margin-top: 10px;
+  padding: 8px 18px 8px 18px;
+  background-color: #00b6b6;
 }
 </style>

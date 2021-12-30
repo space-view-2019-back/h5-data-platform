@@ -79,8 +79,8 @@ export default {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  height: 48px;
-  padding: 5px 0px 0 30px;
+  height: 40px;
+  padding: 8px 0px 1px 30px;
   -webkit-touch-callout: none; /* iOS Safari */
   -webkit-user-select: none; /* Chrome/Safari/Opera */
   -khtml-user-select: none; /* Konqueror */
@@ -93,13 +93,15 @@ export default {
     width: 90px;
     height: 30px;
     line-height: 30px;
-    padding: 5px 10px 2px 10px;
+    padding: 5px 10px 0px 10px;
   }
   .filter {
     margin-left: 50px;
     cursor: pointer;
     width: 90px;
-    padding: 5px 10px 2px 10px;
+    height: 30px;
+    line-height: 30px;
+    padding: 5px 10px 0px 10px;
   }
   .active {
     border-bottom: 2px solid orange;
