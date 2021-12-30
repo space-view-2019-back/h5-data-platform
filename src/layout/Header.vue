@@ -5,8 +5,8 @@ import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
 const headerList: headerItem[] = [
   { name: "数据", path: "/data" },
-  { name: "项目", path: "/index" },
-  { name: "应用", path: "/index" },
+  { name: "项目", path: "/project" },
+  { name: "应用", path: "/search" },
   { name: "博客", path: "/blog" },
 ];
 const activeTab = ref<number>(0);
