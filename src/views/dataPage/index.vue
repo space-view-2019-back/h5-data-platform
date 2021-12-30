@@ -39,7 +39,7 @@ const getValue = (value: (string | number)[]) => {
       <div class="data-content-main">
         <span class="block data-content-main-title f-24px">免费遥感数据</span>
         <div class="flex">
-          <div class="data-content-main-list">
+          <div class="data-content-main-list data-content-main-left">
             <div class="data-content-main-list-header">
               <span class="data-content-main-list-header-num f-18px"
                 >233.33</span
@@ -62,11 +62,13 @@ const getValue = (value: (string | number)[]) => {
             </div>
           </div>
           <div class="data-content-main-list data-content-main-right">
-            <template v-for="item in 6" :key="item">
-              <sensing-data-item
-                class="data-content-main-list-item"
-              ></sensing-data-item>
-            </template>
+            <div class="data-content-main-right-box">
+              <template v-for="item in 6" :key="item">
+                <sensing-data-item
+                  class="data-content-main-list-item"
+                ></sensing-data-item>
+              </template>
+            </div>
           </div>
         </div>
       </div>
@@ -133,14 +135,23 @@ const getValue = (value: (string | number)[]) => {
       margin-bottom: 50px;
       &-right {
         flex: 3;
-        display: grid;
-        grid-template-columns: repeat(3, auto); //同上
-        row-gap: 60px;
-        column-gap: 70px;
+        &-box {
+          width: 90%;
+          margin: 0 auto;
+          display: grid;
+          grid-template-columns: repeat(3, auto); //同上
+          row-gap: 80px;
+          column-gap: 96px;
+        }
       }
       &-title {
         // font-size: 32px;
         line-height: 48px;
+      }
+      &-left {
+        min-width: 250px;
+        overflow: hidden;
+        margin-right: 10px;
       }
       &-list {
         line-height: 32px;
