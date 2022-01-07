@@ -1,9 +1,11 @@
 import { createRouter, createWebHashHistory } from "vue-router";
-import Home from "@/views/Home.vue";
+// import Home from "@/views/Home.vue";
 import Layout from "@/layout/layout.vue";
 import Index from "@/views/index/Index.vue";
+import Page404 from "@/views/404.vue";
 const Blog = () => import("@/views/blog/index.vue");
 const DataPage = () => import("@/views/dataPage/index.vue");
+const Project = () => import("@/views/project/index.vue");
 
 const routesModules = import.meta.globEager("../views/**/*.js");
 const modules: any[] = [];
@@ -12,14 +14,14 @@ Object.keys(routesModules).forEach((key) => {
 });
 
 const routes = [
-  {
-    path: "/",
-    name: "Home",
-    component: Home,
-  },
+  // {
+  //   path: "/",
+  //   name: "Home",
+  //   component: Home,
+  // },
   {
     name: "首页面板",
-    path: "/index1",
+    path: "/",
     component: Layout,
     redirect: "/index",
     hidden: true,
@@ -39,9 +41,19 @@ const routes = [
         path: "/data",
         component: DataPage,
       },
+      {
+        name: "项目",
+        path: "/project",
+        component: Project,
+      },
     ],
   },
   ...modules,
+  {
+    path: "/:w+",
+    name: "*",
+    component: Page404,
+  },
 ];
 
 const router = createRouter({
