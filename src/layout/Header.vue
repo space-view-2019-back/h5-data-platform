@@ -3,13 +3,13 @@ import { ref } from "vue";
 import { headerItem } from "@/types/header";
 import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
-const headerList: headerItem[] = [
+const headerList = ref<headerItem[]>([
   { name: "数据", path: "/data" },
   { name: "项目", path: "/project" },
   { name: "应用", path: "/search" },
   { name: "博客", path: "/blog" },
-];
-const activeTab = ref<number>(0);
+]);
+const activeTab = ref<number | null>(0);
 const changeTab = (index: number) => {
   activeTab.value = index;
 };
