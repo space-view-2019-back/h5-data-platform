@@ -22,18 +22,19 @@
     </div>
   </div>
   <!-- 选择区域面板 -->
-  <div class="drawpanel" v-show="isDrawPanel" @click="isShowDrawpanel">
+  <n-collapse-transition class="drawpanel" v-show="isDrawPanel">
     <DrawPanel />
-  </div>
-  <div class="filterpanel" v-show="isFilterPanel">
+  </n-collapse-transition>
+  <!-- 过滤查询面板 -->
+  <n-collapse-transition class="filterpanel" v-show="isFilterPanel">
     <FilterPanel />
-  </div>
+  </n-collapse-transition>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs, computed } from "vue";
 import { useStore } from "vuex";
-import { NIcon } from "naive-ui";
+import { NIcon, NCollapseTransition } from "naive-ui";
 import { DrawPolygon, Filter } from '@vicons/fa'
 import DrawPanel from "./DrawPanel.vue";
 import FilterPanel from "./FilterPanel.vue";
@@ -45,7 +46,8 @@ export default {
     DrawPanel,
     FilterPanel,
     DrawPolygon,
-    Filter
+    Filter,
+    NCollapseTransition
   },
   setup(props) {
     const store = useStore();
@@ -63,10 +65,6 @@ export default {
       //过滤条件
       isFilter() {
         store.commit('mapOptions/toggleShowFilterPanel');
-      },
-      //选择绘制工具之后，隐藏绘制面板
-      isShowDrawpanel() {
-        store.commit('mapOptions/hiddenShowDrawPanel', false);
       },
     };
     onMounted(() => {});
@@ -127,6 +125,6 @@ export default {
 
 .drawpanel {
   background-color: #fff;
-  padding: 18px 15px;
+  padding: 10px 0 0 0;
 }
 </style>

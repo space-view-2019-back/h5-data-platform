@@ -70,10 +70,10 @@ export default {
         document.getElementsByTagName('body')[0].appendChild(script);
       }
     };
-    bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     onMounted(() => {
       methods.initDate();
       methods.addShpScript();
+      bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     });
     onUnmounted(() => {
       bus.$off("getLonlat");

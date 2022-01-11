@@ -86,6 +86,9 @@
       </n-icon>
       <span>删除已选区域</span>
     </div>
+    <div class="search" @click="query">
+      <n-button strong secondary round type="primary">查询</n-button>
+    </div>
   </div>
 </template>
 
@@ -145,7 +148,6 @@ export default {
       drawPoly() {
         mapUtils.drawPolygon(state.map);
         window.$message.info("点击开始绘制，双击结束绘制");
-        store.dispatch('mapOptions/searchImage',true);
       },
       //绘制矩形
       drawRect() {
@@ -177,10 +179,8 @@ export default {
           let file = evt.fileList[0].file; 
           let fileFormat = file.name.split('.')[1]
           if(fileFormat === 'kml'){
-            // methods.addKml(file)
             mapUtils.addKml(file, state.map)
           } else if(fileFormat === 'zip'){
-            // methods.addShpfile(file)
             mapUtils.addShapefile(file, state.map)
           }
         }
@@ -189,6 +189,14 @@ export default {
       searchImageByID(){
         state.isShowImageSearchBox = false;
         console.log(state.imageID);
+      },
+      //执行查询
+      query(){
+        //执行查询后，隐藏绘制面板
+        store.commit('mapOptions/hiddenShowDrawPanel', false);
+        store.commit('mapOptions/hiddenShowLoading', true);
+        store.dispatch('mapOptions/searchImage',true);
+
       }
     };
     onMounted(() => {
@@ -239,6 +247,26 @@ export default {
   .tip{
     color: rgb(112, 112, 112);
   }
-
+  .search {
+    // height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    // background-color: #00BFBF;  
+    .n-button {
+      color: #fff;
+      font-size: 16px;
+      width: 200px;
+      background-color: #00aaaa;
+    }
+    .n-button:hover {
+      width: 200px;
+      color: #ddd;
+      background-color: #009c9c;
+    }
+  }
+  .search:hover {
+    background-color: #fff;
+  }
 }
 </style>

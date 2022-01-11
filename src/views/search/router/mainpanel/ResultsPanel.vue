@@ -1,6 +1,7 @@
 <template>
-  <div class="results-panel" v-if="isShowResult" v-show="isFoldResult">
-    <div class="table">
+  <!-- 影像搜索结果表格 -->
+  <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
+     <div class="table">
       <n-data-table
         ref="table"
         :columns="columns"
@@ -15,33 +16,44 @@
         下载
       </n-button>
     </div>
-  </div>
+  </n-collapse-transition>
+  <!-- 折叠结果开关 -->
   <div class="fold-results" v-if="isShowResult" @click="toggleFoldResults">
     {{isFoldResult?'↑↑↑ 折叠结果':'↓↓↓ 展开结果'}}
   </div>
+  <!-- 蒙板 -->
   <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel">
+  </div>
+  <!-- 点击搜索后的加载动画 -->
+  <div  v-show="isLoading" class="load-overlay">
+    <n-spin size="large" />
   </div>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs, computed } from "vue";
 import { useStore } from "vuex";
-import { NDataTable, NButton } from "naive-ui";
+import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
+
 export default {
   name: "ResultsPanel",
   components: {
     NDataTable,
-    NButton
+    NButton,
+    NCollapseTransition,
+    NSpin
   },
   setup(props) {
     const store = useStore();
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
+    const isLoading = computed(() => store.state.mapOptions.isLoading);
     const state = reactive({
       isShowResult,//是否显示影像搜索结果面板
       isDrawPanel,//是否激活选择区域面板
       isFilterPanel,//是否激活过滤条件面板
+      isLoading,//是否显示加载标志
       isFoldResult:true,//是否折叠搜索结果
       columns:[
         {
@@ -125,6 +137,9 @@ export default {
     th, td {
       padding: 8px 2px;
     }
+    tr {
+      cursor: pointer;
+    }
   }
   .download{
     display: flex;
@@ -150,5 +165,20 @@ export default {
   width: 100%;
   height: 100%;
   background-color: rgba(0, 0, 0, 0.5);
+}
+.load-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 70vh;
+  // padding: 100px;
+  // background-color: rgba(170, 13, 13, 0.37);
+  display: flex;
+  justify-content: center;
+  /deep/ .n-spin{
+    --size: 60px !important;
+  }
 }
 </style>

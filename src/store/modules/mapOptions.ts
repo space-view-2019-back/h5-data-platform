@@ -4,13 +4,13 @@ export default {
     searchImage(context: any, value: any) {
       setTimeout(() => {
         context.commit('toggleShowResult', value)
-      }, 3000);
+        context.commit('hiddenShowLoading', false)
+      }, 1500);
     }
   },
   mutations: {
     //影像搜索结果面板显示与隐藏
     toggleShowResult(state: any, value: boolean) {
-      console.log(value);
       if (value !== undefined) {
         state.isShowResult = value;
       } else {
@@ -22,7 +22,7 @@ export default {
       state.isFilterPanel = false;
       state.isDrawPanel = !state.isDrawPanel;
     },
-    //感兴趣区域绘制面板隐藏
+    //感兴趣区域绘制面板显示隐藏
     hiddenShowDrawPanel(state: any, value: boolean) {
       state.isDrawPanel = value;
     },
@@ -30,6 +30,10 @@ export default {
     toggleShowFilterPanel(state: any) {
       state.isDrawPanel = false;
       state.isFilterPanel = !state.isFilterPanel;
+    },
+    //加载动画显示与隐藏
+    hiddenShowLoading(state: any, value: boolean) {
+      state.isLoading = value;
     },
   },
   state: () => ({
@@ -39,6 +43,7 @@ export default {
     isShowResult: false, //搜索之后的影像结果展示面板
     isDrawPanel: false, //显示绘制面板
     isFilterPanel: false, //显示影像过滤条件面板
+    isLoading: false,//执行查询后的加载按钮
   }),
   getters: {
   }

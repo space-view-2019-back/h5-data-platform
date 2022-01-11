@@ -54,6 +54,7 @@ const pointBuffer = function (_lng, _lat, _radius, map) {
   };
   const point = turf.point([lng, lat])
   const buffered = turf.buffer(point, radius, { units: 'kilometers' })
+  console.log(buffered.geometry.coordinates[0]);
   const tempgeojsonLayer = L.Proj.geoJson(buffered, {
     style: bufferstyle,
   });
@@ -117,6 +118,7 @@ const drawPolygon = function (map) {
 
   function onDoubleClick(e) {
     L.polygon([points]).addTo(map)
+    console.log(points);
     points = []
     lines = new L.polyline([])
     map.off('click', onClick); //点击地图
@@ -127,35 +129,96 @@ const drawPolygon = function (map) {
 
 
 /**
- * 画矩形
+ * 画矩形,点击拖动完成
+ * @param {Object} map 
+ */
+// const drawRectangle = function (mapv) {
+//   let map = mapv;
+//   initDraw(map)
+//   let rectangle
+//   let tmprec
+//   let tmprect
+//   const latlngs = []
+//   map.on('mousedown', onClick);
+//   map.on('mouseup', onDoubleClick);
+
+//   //map.off(....) 关闭该事件
+//   function onClick(e) {
+//     // debugger
+//     if (typeof tmprec != 'undefined') {
+//       tmprec.remove()
+//     }
+//     //左上角坐标
+//     latlngs[0] = [e.latlng.lat, e.latlng.lng]
+//     //开始绘制，监听鼠标移动事件
+//     map.on('mousemove', onMove)
+
+//   }
+
+//   function onMove(e) {
+//     // debugger
+//     map.dragging.disable();
+//     latlngs[1] = [e.latlng.lat, e.latlng.lng]
+//     //删除临时矩形
+//     if (typeof tmprect != 'undefined') {
+//       tmprect.remove()
+//     }
+//     //添加临时矩形
+//     tmprect = L.rectangle(latlngs, { dashArray: 5 }).addTo(map)
+//   }
+
+//   function onDoubleClick(e) {
+//     //矩形绘制完成，移除临时矩形，并停止监听鼠标移动事件
+//     tmprect ? tmprect.remove() : ''
+//     map.off('mousemove')
+//     //立即开启坐标监听事件
+//     bus.$emit('getLonlat')
+//     //右下角坐标
+//     latlngs[1] = [e.latlng.lat, e.latlng.lng]
+//     rectangle = L.rectangle(latlngs, {
+//       color: '#3388ff',
+//       fillOpacity: 0.2,
+//       weight: 2.5
+//     })
+//     rectangle.addTo(map)
+//     console.log(rectangle._latlngs[0]);
+//     // const bounds = rectangle.getBounds();
+//     // map.fitBounds(bounds);
+//     map.off('mousedown', onClick);
+//     map.off('mouseup', onDoubleClick);
+//     map.dragging.enable()
+//     //调整view范围
+//     // map.fitBounds(latlngs)
+//   }
+
+// }
+
+/**
+ * 画矩形,两次点击完成
  * @param {Object} map 
  */
 const drawRectangle = function (mapv) {
-  let map = mapv;
+  const map = mapv;
   initDraw(map)
   let rectangle
   let tmprec
   let tmprect
   const latlngs = []
-  map.on('mousedown', onClick);
-  map.on('mouseup', onDoubleClick);
+  map.on('click', onClick);
+  map.on('mousemove', onMove)
 
   //map.off(....) 关闭该事件
   function onClick(e) {
-    // debugger
     if (typeof tmprec != 'undefined') {
       tmprec.remove()
     }
     //左上角坐标
     latlngs[0] = [e.latlng.lat, e.latlng.lng]
     //开始绘制，监听鼠标移动事件
-    map.on('mousemove', onMove)
-
+    map.off('click'); //点击地图
   }
 
   function onMove(e) {
-    // debugger
-    map.dragging.disable();
     latlngs[1] = [e.latlng.lat, e.latlng.lng]
     //删除临时矩形
     if (typeof tmprect != 'undefined') {
@@ -163,6 +226,7 @@ const drawRectangle = function (mapv) {
     }
     //添加临时矩形
     tmprect = L.rectangle(latlngs, { dashArray: 5 }).addTo(map)
+    map.on('click', onDoubleClick);
   }
 
   function onDoubleClick(e) {
@@ -179,10 +243,9 @@ const drawRectangle = function (mapv) {
       weight: 2.5
     })
     rectangle.addTo(map)
-    // const bounds = rectangle.getBounds();
-    // map.fitBounds(bounds);
-    map.off('mousedown', onClick);
-    map.off('mouseup', onDoubleClick);
+    console.log(rectangle._latlngs[0]);
+    map.off('click'); //点击地图
+    map.off('dblclick'); //双击完成
     map.dragging.enable()
     //调整view范围
     // map.fitBounds(latlngs)
@@ -217,6 +280,7 @@ const addKml = function (file, map) {
         const parser = new DOMParser();
         const kml = parser.parseFromString(kmltext, 'text/xml');
         const track = new L.KML(kml);
+        console.log(track.latLngs);
         map.addLayer(track);
         // Adjust map to show the kml
         const bounds = track.getBounds();
@@ -235,10 +299,18 @@ const addShapefile = function (file, map) {
   const reader = new FileReader();
   reader.onload = function (e) {
     let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
+    setTimeout(() => {
+      for (let key in shpfile._layers) {
+        let coordinates = shpfile._layers[key].feature.geometry.coordinates[0]
+        console.log(coordinates);
+        return
+      }
+    }, 0);
     shpfile.on("data:loaded", function (e) {
       map.fitBounds(shpfile.getBounds());
     });
     shpfile.addTo(map);
+
   };
   reader.onerror = e => console.log(e);
   reader.readAsArrayBuffer(file);
