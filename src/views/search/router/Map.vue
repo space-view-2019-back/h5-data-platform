@@ -23,9 +23,6 @@ export default {
       lat: "",
     });
     const methods = {
-      test() {
-        console.log("bus");
-      },
       initDate() {
         /**
          * 天地图

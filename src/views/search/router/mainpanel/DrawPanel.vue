@@ -122,12 +122,14 @@ export default {
   setup(props) {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
+    const isShowResult = store.state.mapOptions.isShowResult;
     const isDelLayer = computed(() => {
       return state.map
     });
     const state = reactive({
       map,
       isDelLayer,
+      isShowResult,
       isShowBufferBox: false,
       buffer:{
         lng: "",
@@ -143,6 +145,7 @@ export default {
       drawPoly() {
         mapUtils.drawPolygon(state.map);
         window.$message.info("点击开始绘制，双击结束绘制");
+        store.dispatch('mapOptions/searchImage',true);
       },
       //绘制矩形
       drawRect() {
@@ -165,6 +168,7 @@ export default {
       //删除所有图形
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
+        store.commit('mapOptions/toggleShowResult',false);
       },
       //导入kml或shp
       handleFileSelect(evt){
@@ -174,10 +178,10 @@ export default {
           let fileFormat = file.name.split('.')[1]
           if(fileFormat === 'kml'){
             // methods.addKml(file)
-            mapUtils.addKml(file,state.map)
+            mapUtils.addKml(file, state.map)
           } else if(fileFormat === 'zip'){
             // methods.addShpfile(file)
-            mapUtils.addShapefile(file,state.map)
+            mapUtils.addShapefile(file, state.map)
           }
         }
       },
@@ -201,6 +205,7 @@ export default {
 
 <style lang="less" scoped>
 .draw-panel > div {
+  z-index: 9;
   padding: 8px 16px;
   cursor: pointer;
 }

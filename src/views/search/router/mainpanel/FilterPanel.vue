@@ -15,19 +15,6 @@
           />
         </div>
       </div>
-      <!-- <div class="image-type">
-        <span>影像类型选择</span>
-        <div>
-          <n-cascader
-            v-model:value="imageType"
-            placeholder="影像类型选择"
-            expand-trigger="click"
-            :options="imageOptions"
-            @update:value="handleImageType"
-            :multiple="true"
-          />
-        </div>
-      </div> -->
       <div class="max-gsd">
         <span>分辨率选择</span>
         <div>
@@ -202,23 +189,6 @@ export default {
           disabled: false,
         }
       ],
-      // imageOptions: [
-      //   {
-      //     value: "pan",
-      //     label: "PAN",
-      //     disabled: false,
-      //   },
-      //   {
-      //     value: "bands4",
-      //     label: "4-BANDS",
-      //     disabled: false,
-      //   },
-      //   {
-      //     value: "bands8",
-      //     label: "8-BANDS",
-      //     disabled: false,
-      //   },
-      // ],
       gsdOptions: [
         {
           value: "any",
@@ -301,12 +271,18 @@ export default {
   .n-cascader,.n-date-picker {
     margin: 5px;
   }
+  .n-slider {
+    --fill-color: #00bfbf !important;
+    --dot-border-active: #00bfbf !important;
+    --fill-color-hover: #00bfbf !important;
+  }
 }
 .filter-footer {
   height: 48px;
   display: flex;
   justify-content: center;
   align-items: center;
+  background-color: #00BFBF;  
   .n-button {
     color: #fff;
     font-size: 16px;
