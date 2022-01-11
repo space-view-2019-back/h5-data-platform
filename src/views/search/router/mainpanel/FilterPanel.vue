@@ -2,28 +2,16 @@
   <div class="filter-panel">
     <div class="filter-content">
       <div class="product-type">
-        <span>数据类型选择</span>
+        <span>选择卫星</span>
         <div>
           <n-cascader
             v-model:value="productType"
-            placeholder="数据类型选择"
+            placeholder="卫星选择"
             expand-trigger="click"
             :options="productOptions"
             @update:value="handleProductType"
-            :multiple="false"
-          />
-        </div>
-      </div>
-      <div class="image-type">
-        <span>影像类型选择</span>
-        <div>
-          <n-cascader
-            v-model:value="imageType"
-            placeholder="影像类型选择"
-            expand-trigger="click"
-            :options="imageOptions"
-            @update:value="handleImageType"
             :multiple="true"
+            max-tag-count="responsive"
           />
         </div>
       </div>
@@ -59,7 +47,7 @@
         </div>
       </div>
       <div class="sun-elevation">
-        <span>太阳高度角:>{{ sunElevation }}°</span>
+        <span>太阳高度角：&lt;{{ sunElevation }}°</span>
         <div>
           <n-slider v-model:value="sunElevation" :step="1" :max="90" />
         </div>
@@ -171,37 +159,35 @@ export default {
       gsdType: "any",
       productOptions: [
         {
-          value: "coreImagery",
-          label: "Core Imagery",
+          value: "HAISI-1",
+          label: "海丝一号",
           disabled: false,
         },
         {
-          value: "inTrackStereo",
-          label: "In Track Stereo",
+          value: "XMU-1",
+          label: "海丝二号",
           disabled: false,
         },
         {
-          value: "mosaicProducts",
-          label: "Mosaic Products",
-          disabled: false,
-        },
-      ],
-      imageOptions: [
-        {
-          value: "pan",
-          label: "PAN",
+          value: "Susat-1",
+          label: "苏丹一号",
           disabled: false,
         },
         {
-          value: "bands4",
-          label: "4-BANDS",
+          value: "BNU-1",
+          label: "京师一号",
           disabled: false,
         },
         {
-          value: "bands8",
-          label: "8-BANDS",
+          value: "YW-1",
+          label: "仰望一号",
           disabled: false,
         },
+        {
+          value: "QX-1",
+          label: "无锡号",
+          disabled: false,
+        }
       ],
       gsdOptions: [
         {
@@ -223,16 +209,16 @@ export default {
       dateRange: [1183135260000, Date.now()],
       cloudCover: 30,
       nadirValue: 35,
-      sunElevation: 0,
+      sunElevation: 30,
       checkedValue: "keepCurrent",
     });
     const methods = {
       handleProductType(args) {
         console.log(args);
       },
-      handleImageType(args) {
-        console.log(args);
-      },
+      // handleImageType(args) {
+      //   console.log(args);
+      // },
       handleGsdType(args) {
         console.log(args);
       },
@@ -253,12 +239,12 @@ export default {
 <style lang="less" scoped>
 .filter-content {
   background-color: #fff;
-  padding: 18px 15px;
+  padding: 10px 15px;
   .product-type,
   .image-type,
   .max-gsd,
   .date-range {
-    padding: 0px 0px;
+    padding: 5px 10px 0 0;
     cursor: pointer;
     height: 60px;
   }
@@ -285,21 +271,28 @@ export default {
   .n-cascader,.n-date-picker {
     margin: 5px;
   }
+  .n-slider {
+    --fill-color: #00bfbf !important;
+    --dot-border-active: #00bfbf !important;
+    --fill-color-hover: #00bfbf !important;
+  }
 }
 .filter-footer {
   height: 48px;
   display: flex;
   justify-content: center;
   align-items: center;
+  background-color: #00BFBF;  
   .n-button {
     color: #fff;
     font-size: 16px;
     width: 200px;
-    background-color: #009c9c;
+    background-color: #00aaaa;
   }
   .n-button:hover {
     width: 200px;
-    background-color: #00d4d4;
+    color: #ddd;
+    background-color: #009c9c;
   }
 }
 </style>

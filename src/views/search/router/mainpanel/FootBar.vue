@@ -31,7 +31,8 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, computed } from "vue";
+import { useStore } from "vuex";
 import { NIcon } from "naive-ui";
 import { DrawPolygon, Filter } from '@vicons/fa'
 import DrawPanel from "./DrawPanel.vue";
@@ -47,21 +48,25 @@ export default {
     Filter
   },
   setup(props) {
+    const store = useStore();
+    const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
+    const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
     const state = reactive({
-      isDrawPanel: false,
-      isFilterPanel: false,
+      isDrawPanel,
+      isFilterPanel,
     });
     const methods = {
+      //选择区域
       isIntArea() {
-        state.isFilterPanel = false;
-        state.isDrawPanel = !state.isDrawPanel;
+        store.commit('mapOptions/toggleShowDrawPanel');
       },
+      //过滤条件
       isFilter() {
-        state.isDrawPanel = false;
-        state.isFilterPanel = !state.isFilterPanel;
+        store.commit('mapOptions/toggleShowFilterPanel');
       },
+      //选择绘制工具之后，隐藏绘制面板
       isShowDrawpanel() {
-        state.isDrawPanel = false;
+        store.commit('mapOptions/hiddenShowDrawPanel', false);
       },
     };
     onMounted(() => {});

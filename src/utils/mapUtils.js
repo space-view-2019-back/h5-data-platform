@@ -77,6 +77,8 @@ const drawPmPolygon = function (map) {
  * @param {Object} map 
  */
 const initDraw = function (map) {
+  map.off('mousedown');
+  map.off('mouseup');
   removeDrawLayer(map); //清楚所有已绘制图层
   map.dragging.disable(); //关闭拖拽
 }
@@ -114,9 +116,7 @@ const drawPolygon = function (map) {
   }
 
   function onDoubleClick(e) {
-    let polygon = L.polygon([points]).addTo(map)
-    const bounds = polygon.getBounds();
-    map.fitBounds(bounds);
+    L.polygon([points]).addTo(map)
     points = []
     lines = new L.polyline([])
     map.off('click', onClick); //点击地图
@@ -179,8 +179,8 @@ const drawRectangle = function (mapv) {
       weight: 2.5
     })
     rectangle.addTo(map)
-    const bounds = rectangle.getBounds();
-    map.fitBounds(bounds);
+    // const bounds = rectangle.getBounds();
+    // map.fitBounds(bounds);
     map.off('mousedown', onClick);
     map.off('mouseup', onDoubleClick);
     map.dragging.enable()

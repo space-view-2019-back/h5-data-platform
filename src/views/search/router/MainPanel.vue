@@ -3,6 +3,9 @@
     <!-- <NavBar /> -->
     <SearchBar />
     <FootBar />
+    <div class="results-panel">
+      <ResultsPanel/>
+    </div>
   </div>
 </template>
 
@@ -11,9 +14,10 @@ import { reactive, onMounted, toRefs } from "vue";
 // import NavBar from "./mainpanel/NavBar.vue";
 import FootBar from "./mainpanel/FootBar.vue";
 import SearchBar from "./mainpanel/SearchBar.vue";
+import ResultsPanel from "./mainpanel/ResultsPanel.vue";
 
 export default {
-  components: { FootBar, SearchBar },
+  components: { FootBar, SearchBar, ResultsPanel },
   name: "MainPanel",
   setup(props) {
     const state = reactive({});
@@ -31,5 +35,13 @@ export default {
 .main-panel {
   width: 376px;
   background-color: #00BFBF;
+  .results-panel{
+    position: absolute;
+    left: 0;
+    top: 109px;
+    width: 376px;
+    z-index: -1;
+  }
 }
+
 </style>

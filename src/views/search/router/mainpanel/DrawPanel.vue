@@ -24,24 +24,21 @@
           <div class="bufferTitle">
             输入缓冲区参数
           </div>
-          <div class="coor-input">
-            <div class="lng">
-              <span>经度:</span>
-              <n-input type="number" v-model:value="lng" placeholder="格式如:114.421" @input="bufferValid($event,'lng')" clearable />
-            </div>
-            <div>
-              <span>纬度:</span>
-              <n-input type="number" v-model:value="lat" placeholder="格式如:25.253"  @input="bufferValid($event,'lat')" clearable />
-            </div>
-            <div>
-              <span>缓冲半径(单位Km):</span>
-              <n-input type="number" v-model:value="radius" placeholder="格式如:2.25"  @input="bufferValid($event,'radius')" clearable />
-            </div>
-          </div>
-          <div class="bufferFooter">
-            <n-button @click="isShowBufferBox = false">取消</n-button>
-            <n-button color="#00BFBF" @click="drawPointBuffer">确定</n-button>
-          </div>
+          <n-form :label-width="80" :model="buffer" :rules="pointBufferRules" ref="formRef">
+            <n-form-item label="经度" path="lng">
+              <n-input v-model:value="buffer.lng" placeholder="输入经度,格式如:114.2655" clearable />
+            </n-form-item>
+            <n-form-item label="纬度" path="lat">
+              <n-input v-model:value="buffer.lat" placeholder="输入纬度,格式如:23.2214" clearable />
+            </n-form-item>
+            <n-form-item label="缓冲半径(单位Km)" path="radius">
+              <n-input v-model:value="buffer.radius" placeholder="输入缓冲半径,格式如:12.15" clearable />
+            </n-form-item>
+            <n-form-item class="bufferFooter">
+              <n-button @click="isShowBufferBox = false">取消</n-button>
+              <n-button color="#00BFBF" @click="drawPointBuffer">确定</n-button>
+            </n-form-item>
+          </n-form>
         </n-card>
       </n-modal>
     </div>
@@ -94,12 +91,13 @@
 
 <script>
 import { reactive, onMounted, toRefs, computed } from "vue";
-import { NIcon, NUpload, NModal, NCard, NInput, NButton } from "naive-ui";
+import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
 import { Earth, Search, TrashOutline } from '@vicons/ionicons5'
 import { DrawPolygon } from '@vicons/fa'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
+import { pointBufferRules } from '@/utils/globalVariable.js'
 
 export default {
   name: "DrawPanel",
@@ -117,32 +115,37 @@ export default {
     NModal,
     NCard,
     NInput,
-    NButton
+    NButton,
+    NForm,
+    NFormItem
   },
   setup(props) {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
+    const isShowResult = store.state.mapOptions.isShowResult;
     const isDelLayer = computed(() => {
       return state.map
     });
     const state = reactive({
       map,
       isDelLayer,
+      isShowResult,
       isShowBufferBox: false,
-      lng:null,
-      lat:null,
-      radius:null,
-      lngValid:false,
-      latValid:false,
-      radiusValid:false,
+      buffer:{
+        lng: "",
+        lat: "",
+        radius: "",
+      },
       isShowImageSearchBox:false,
-      imageID:''
+      imageID:'',
+      formRef:null,
     });
     const methods = {
       //绘制多边形
       drawPoly() {
         mapUtils.drawPolygon(state.map);
         window.$message.info("点击开始绘制，双击结束绘制");
+        store.dispatch('mapOptions/searchImage',true);
       },
       //绘制矩形
       drawRect() {
@@ -150,20 +153,22 @@ export default {
         mapUtils.drawRectangle(state.map);
       },
       //绘制点的缓冲区
-      drawPointBuffer(){
-        methods.delAoi();
-        state.isShowBufferBox = false;
-        let isValid = state.lngValid && state.latValid && state.radiusValid 
-        if(isValid){
-          mapUtils.drawMark(state.lng, state.lat, state.map)
-          mapUtils.pointBuffer(state.lng, state.lat, state.radius, state.map)
-        }else {
-          window.$message.error("输入不合法");
-        }
+      drawPointBuffer() {
+        state.formRef.validate((errors) => {
+          if (!errors) {
+            state.isShowBufferBox = false;
+            methods.delAoi();
+            mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
+            mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map)
+          } else {
+            window.$message.error("输入不合法");
+          }
+        });
       },
       //删除所有图形
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
+        store.commit('mapOptions/toggleShowResult',false);
       },
       //导入kml或shp
       handleFileSelect(evt){
@@ -173,43 +178,11 @@ export default {
           let fileFormat = file.name.split('.')[1]
           if(fileFormat === 'kml'){
             // methods.addKml(file)
-            mapUtils.addKml(file,state.map)
+            mapUtils.addKml(file, state.map)
           } else if(fileFormat === 'zip'){
             // methods.addShpfile(file)
-            mapUtils.addShapefile(file,state.map)
+            mapUtils.addShapefile(file, state.map)
           }
-        }
-      },
-      //校验经纬度和半径输入合法性
-      bufferValid(val,index){
-        let intPart = Number(val.split('.')[0])
-        switch (index) {
-          case 'lng':
-            if(intPart>=180 || intPart<= -180){
-              window.$message.error("经度值范围需满足:(-180,180)");
-              state.lngValid = false;
-            }else{
-              state.lngValid = true;
-            }
-            break;
-          case 'lat':
-            if(intPart>=90 || intPart<= -90){
-              window.$message.error("纬度值范围需满足:(-90,90)");
-              state.latValid = false;
-            }else{
-              state.latValid = true;
-            }
-            break;
-          case 'radius':
-            if(intPart>=300 || intPart<= 0){
-              window.$message.error("半径不合法，阈值(0,300)");
-              state.radiusValid = false;
-            }else{
-              state.radiusValid = true;
-            }
-            break;
-          default:
-            break;
         }
       },
       //根据ID编号搜索影像
@@ -224,6 +197,7 @@ export default {
     return {
       ...toRefs(state),
       ...methods,
+      pointBufferRules,
     };
   },
 };
@@ -231,6 +205,7 @@ export default {
 
 <style lang="less" scoped>
 .draw-panel > div {
+  z-index: 9;
   padding: 8px 16px;
   cursor: pointer;
 }

@@ -13,8 +13,8 @@
   }
   .leaflet-control-zoom-in:hover,
   .leaflet-control-zoom-out:hover {
-    color: #fff;
-    background-color: #00d3d3;
+    color: #ddd;
+    background-color: #00b6b6;
   }
   //比例尺
   .leaflet-control-scale-line{
@@ -33,7 +33,7 @@
     line-height: 40px;
     text-align: center;
     font-size: 16px;
-    margin-bottom: 8px;
+    margin-bottom: 18px;
     border-radius: 3px;
   }
   padding: 10px 50px 10px 50px !important;
@@ -43,16 +43,16 @@
     }
   }
   .imageIDInput{
-    margin: 10px 0;
+    margin: 20px 0;
   }
   .bufferFooter,
   .imageIDFooter{
     float: right;
-    // background-color: pink;
     * {
       margin-left: 5px;
     }
   }
 }
+
 
 
