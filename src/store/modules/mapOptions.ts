@@ -35,6 +35,10 @@ export default {
     hiddenShowLoading(state: any, value: boolean) {
       state.isLoading = value;
     },
+    //添加多边形查询坐标集合
+    addPointsArr(state: any, value: []) {
+      state.polygon = value;
+    }
   },
   state: () => ({
     map: null,
@@ -44,7 +48,12 @@ export default {
     isDrawPanel: false, //显示绘制面板
     isFilterPanel: false, //显示影像过滤条件面板
     isLoading: false,//执行查询后的加载按钮
+    polygon: [],//多边形(矩形、缓冲区、shp\kml)查询坐标集合
   }),
   getters: {
+    geometryQueryParms(state: any) {
+      const polygonObj = { type: "Polygon", coordinates: state.polygon }
+      return JSON.stringify(polygonObj)
+    }
   }
 }

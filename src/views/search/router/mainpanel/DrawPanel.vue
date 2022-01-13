@@ -86,8 +86,8 @@
       </n-icon>
       <span>删除已选区域</span>
     </div>
-    <div class="search" @click="query">
-      <n-button strong secondary round type="primary">查询</n-button>
+    <div class="search" >
+      <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
 </template>
@@ -101,6 +101,8 @@ import { DrawPolygon } from '@vicons/fa'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/globalVariable.js'
+import http from '@/utils/http'
+import axios from "axios";
 
 export default {
   name: "DrawPanel",
@@ -126,13 +128,11 @@ export default {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
     const isShowResult = store.state.mapOptions.isShowResult;
-    const isDelLayer = computed(() => {
-      return state.map
-    });
+    const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);
     const state = reactive({
       map,
-      isDelLayer,
       isShowResult,
+      geometryQueryParms,//几何查询json参数
       isShowBufferBox: false,
       buffer:{
         lng: "",
@@ -145,14 +145,19 @@ export default {
     });
     const methods = {
       //绘制多边形
-      drawPoly() {
-        mapUtils.drawPolygon(state.map);
+      async drawPoly() {
         window.$message.info("点击开始绘制，双击结束绘制");
+        let pointsArr = await mapUtils.drawPolygon(state.map);
+        let lastPoint = pointsArr.pop()
+        pointsArr.unshift(lastPoint)
+        store.commit('mapOptions/addPointsArr',pointsArr);
       },
       //绘制矩形
-      drawRect() {
+      async drawRect() {
         window.$message.info("点击拖拽完成矩形绘制");
-        mapUtils.drawRectangle(state.map);
+        let pointsArr = await mapUtils.drawRectangle(state.map);
+        pointsArr.push(pointsArr[0])
+        store.commit('mapOptions/addPointsArr',pointsArr);
       },
       //绘制点的缓冲区
       drawPointBuffer() {
@@ -161,7 +166,10 @@ export default {
             state.isShowBufferBox = false;
             methods.delAoi();
             mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
-            mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map)
+            let pointsArrPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
+            pointsArrPromise.then(pointsArr => {
+              store.commit('mapOptions/addPointsArr',pointsArr);
+            })
           } else {
             window.$message.error("输入不合法");
           }
@@ -170,18 +178,21 @@ export default {
       //删除所有图形
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
+        store.commit('mapOptions/addPointsArr',[]);
         store.commit('mapOptions/toggleShowResult',false);
       },
       //导入kml或shp
-      handleFileSelect(evt){
+      async handleFileSelect(evt){
         methods.delAoi();
         if(evt.event){
           let file = evt.fileList[0].file; 
           let fileFormat = file.name.split('.')[1]
           if(fileFormat === 'kml'){
-            mapUtils.addKml(file, state.map)
+            let pointsArr = await mapUtils.addKml(file, state.map)
+            store.commit('mapOptions/addPointsArr',pointsArr);
           } else if(fileFormat === 'zip'){
-            mapUtils.addShapefile(file, state.map)
+            let pointsArr = await mapUtils.addShapefile(file, state.map)
+            store.commit('mapOptions/addPointsArr',pointsArr);
           }
         }
       },
@@ -192,15 +203,19 @@ export default {
       },
       //执行查询
       query(){
+        console.log(state.geometryQueryParms);
         //执行查询后，隐藏绘制面板
         store.commit('mapOptions/hiddenShowDrawPanel', false);
         store.commit('mapOptions/hiddenShowLoading', true);
         store.dispatch('mapOptions/searchImage',true);
-
+        const url = 'http://192.168.10.113:9033/search/datasets/search';
+        // http.post(url, state.geometryQueryParms)
+        // .then((res)=>{
+        //   console.log(res);   //  处理成功的函数 相当于success
+        // })
       }
     };
     onMounted(() => {
-      
     });
     return {
       ...toRefs(state),

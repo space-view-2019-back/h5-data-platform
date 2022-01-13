@@ -29,7 +29,7 @@
         </div>
       </div>
       <div class="date-range">
-        <label for="">日期范围</label>
+        <label for>日期范围</label>
         <div>
           <n-date-picker v-model:value="dateRange" type="daterange" clearable />
         </div>
@@ -41,15 +41,15 @@
         </div>
       </div>
       <div class="area-off-nadir">
-        <span>Area Off Nadir： &lt;{{ nadirValue }}°</span>
+        <span>卫星方位角： &lt;{{ satelliteAzimuth }}°</span>
         <div>
-          <n-slider v-model:value="nadirValue" :step="1" :max="90" />
+          <n-slider v-model:value="satelliteAzimuth" :step="1" :max="360" />
         </div>
       </div>
       <div class="sun-elevation">
-        <span>太阳高度角：&lt;{{ sunElevation }}°</span>
+        <span>卫星高度角：&lt;{{ satelliteElevation }}°</span>
         <div>
-          <n-slider v-model:value="sunElevation" :step="1" :max="90" />
+          <n-slider v-model:value="satelliteElevation" :step="1" :max="90" />
         </div>
       </div>
       <div class="auto-selection">
@@ -61,14 +61,12 @@
               @change="handleAutoChange"
               value="bestCurrent"
               name="auto-select"
-            >
-              最新影像
-            </n-radio>
+            >最新影像</n-radio>
             <div class="tooltip">
               <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline/>
+                    <information-circle-outline />
                   </n-icon>
                 </template>
                 选择为感兴趣区域提供唯一覆盖范围的最新图像
@@ -81,14 +79,12 @@
               @change="handleAutoChange"
               value="bestCover"
               name="auto-select"
-            >
-              最少覆盖
-            </n-radio>
+            >最少覆盖</n-radio>
             <div class="tooltip">
               <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline/>
+                    <information-circle-outline />
                   </n-icon>
                 </template>
                 选择要覆盖感兴趣区域的最少数量的图像
@@ -101,14 +97,12 @@
               @change="handleAutoChange"
               value="keepCurrent"
               name="auto-select"
-            >
-              保持当前条件
-            </n-radio>
+            >保持当前条件</n-radio>
             <div class="tooltip">
               <n-tooltip trigger="hover" placement="right">
                 <template #trigger>
                   <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline/>
+                    <information-circle-outline />
                   </n-icon>
                 </template>
                 保持当前过滤条件不变
@@ -136,7 +130,7 @@ import {
   NTooltip,
   NButton,
 } from "naive-ui";
-import {  InformationCircleOutline } from '@vicons/ionicons5'
+import { InformationCircleOutline } from '@vicons/ionicons5'
 
 export default {
   name: "FilterPanel",
@@ -208,8 +202,8 @@ export default {
       ],
       dateRange: [1183135260000, Date.now()],
       cloudCover: 30,
-      nadirValue: 35,
-      sunElevation: 30,
+      satelliteAzimuth: 360,
+      satelliteElevation: 90,
       checkedValue: "keepCurrent",
     });
     const methods = {
@@ -227,7 +221,7 @@ export default {
         console.log(state.checkedValue);
       },
     };
-    onMounted(() => {});
+    onMounted(() => { });
     return {
       ...toRefs(state),
       ...methods,
@@ -268,7 +262,8 @@ export default {
       bottom: 0;
     }
   }
-  .n-cascader,.n-date-picker {
+  .n-cascader,
+  .n-date-picker {
     margin: 5px;
   }
   .n-slider {
@@ -282,7 +277,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #00BFBF;  
+  background-color: #00bfbf;
   .n-button {
     color: #fff;
     font-size: 16px;

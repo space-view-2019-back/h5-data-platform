@@ -3,7 +3,7 @@
     <Map />
     <MainPanel class="main-panel" />
     <div class="logo">
-      <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt="" />
+      <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt />
     </div>
   </div>
 </template>
@@ -24,7 +24,7 @@ export default {
   setup(props) {
     const state = reactive({});
     const methods = {
-      handleChange(file){
+      handleChange(file) {
         console.log(file);
         // let path = methods.getInputURL(file);
         setTimeout(() => {
@@ -32,25 +32,25 @@ export default {
           console.log(path);
         }, 3000);
       },
-      handleRemove(file){
+      handleRemove(file) {
         console.log(file);
       },
       getInputURL(file) {
         debugger
         var url = null;
-        if(window.createObjcectURL != undefined) {
+        if (window.createObjcectURL != undefined) {
           url = window.createOjcectURL(file);
-        } else if(window.URL != undefined) {
+        } else if (window.URL != undefined) {
           // url = window.URL.createObjectURL(file);
           url = window.URL.createObjectURL(file);
-        } else if(window.webkitURL != undefined) {
+        } else if (window.webkitURL != undefined) {
           url = window.webkitURL.createObjectURL(file);
         }
-      return url;
+        return url;
       }
-      
+
     };
-    onMounted(() => {});
+    onMounted(() => { });
     return {
       ...toRefs(state),
       ...methods,
@@ -61,11 +61,11 @@ export default {
 
 <style lang="less" scoped>
 .search {
-  -moz-user-select: none; /*火狐*/
-  -webkit-user-select: none; /*webkit浏览器*/
-  -ms-user-select: none; /*IE10*/
-  -khtml-user-select: none; /*早期浏览器*/
-  user-select: none;
+  // -moz-user-select: none; /*火狐*/
+  // -webkit-user-select: none; /*webkit浏览器*/
+  // -ms-user-select: none; /*IE10*/
+  // -khtml-user-select: none; /*早期浏览器*/
+  // user-select: none;
   .main-panel {
     position: absolute;
     left: 7px;
