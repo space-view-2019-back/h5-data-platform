@@ -210,9 +210,6 @@ export default {
       handleProductType(args) {
         console.log(args);
       },
-      // handleImageType(args) {
-      //   console.log(args);
-      // },
       handleGsdType(args) {
         console.log(args);
       },

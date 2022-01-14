@@ -2,28 +2,26 @@
   <div class="draw-panel">
     <div class="polygon" @click="drawPoly">
       <n-icon size="28" color="#4c4c4c">
-        <Hexagon/>
+        <Hexagon />
       </n-icon>
       <span>绘制多边形</span>
     </div>
     <div class="rectangle" @click="drawRect">
       <n-icon size="28" color="#4c4c4c">
-        <Rectangle/>
+        <Rectangle />
       </n-icon>
       <span>绘制矩形</span>
     </div>
     <div class="coordinate">
-      <div @click = "isShowBufferBox = true">
+      <div @click="isShowBufferBox = true">
         <n-icon size="28" color="#4c4c4c">
-          <Earth/>
+          <Earth />
         </n-icon>
         <span>点生成缓冲区</span>
       </div>
       <n-modal v-model:show="isShowBufferBox">
-        <n-card style="width: 400px;" :bordered="false" >
-          <div class="bufferTitle">
-            输入缓冲区参数
-          </div>
+        <n-card style="width: 400px;" :bordered="false">
+          <div class="bufferTitle">输入缓冲区参数</div>
           <n-form :label-width="80" :model="buffer" :rules="pointBufferRules" ref="formRef">
             <n-form-item label="经度" path="lng">
               <n-input v-model:value="buffer.lng" placeholder="输入经度,格式如:114.2655" clearable />
@@ -42,12 +40,15 @@
         </n-card>
       </n-modal>
     </div>
-    <div class="upload" @click = "uploadClick">
+    <div class="upload" @click="uploadClick">
       <n-icon size="28" color="#4c4c4c">
-        <cloud-upload/>
+        <cloud-upload />
       </n-icon>
-      <n-upload :on-change = "handleFileSelect" accept=".zip,.kml" :max="1" :file-list="[]">
-        <span>上传shp/kml <i class="tip">(shp请压缩成zip上传)</i></span>
+      <n-upload :on-change="handleFileSelect" accept=".zip, .kml" :max="1" :file-list="[]">
+        <span>
+          上传shp/kml
+          <i class="tip">(shp请压缩成zip上传)</i>
+        </span>
       </n-upload>
     </div>
     <!-- <div class="session">
@@ -57,21 +58,25 @@
       <n-upload>
         <span>Import Session</span>
       </n-upload>
-    </div> -->
+    </div>-->
     <div class="imageID">
-      <div @click = "isShowImageSearchBox = true">
+      <div @click="isShowImageSearchBox = true">
         <n-icon size="28" color="#4c4c4c">
-          <Search/>
+          <Search />
         </n-icon>
         <span>根据影像ID查询</span>
       </div>
       <n-modal v-model:show="isShowImageSearchBox">
-        <n-card style="width: 400px;" :bordered="false" >
-          <div class="imageIDTitle">
-            根据影像ID查询
-          </div>
+        <n-card style="width: 400px;" :bordered="false">
+          <div class="imageIDTitle">根据影像ID查询</div>
           <div class="imageIDInput">
-            <n-input type="text" v-model:value="imageID" placeholder="输入影像ID编号，点确定按钮搜索" autofocus clearable />
+            <n-input
+              type="text"
+              v-model:value="imageID"
+              placeholder="输入影像ID编号，点确定按钮搜索"
+              autofocus
+              clearable
+            />
           </div>
           <div class="imageIDFooter">
             <n-button @click="isShowImageSearchBox = false">取消</n-button>
@@ -82,11 +87,11 @@
     </div>
     <div class="delAoi" @click="delAoi">
       <n-icon size="28" color="#4c4c4c">
-        <trash-outline/>
+        <trash-outline />
       </n-icon>
       <span>删除已选区域</span>
     </div>
-    <div class="search" >
+    <div class="search">
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
@@ -102,20 +107,20 @@ import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/globalVariable.js'
 import http from '@/utils/http'
-import axios from "axios";
+import formatData from '@/utils/formatData'
 
 export default {
   name: "DrawPanel",
-  components: { 
-    NIcon, 
+  components: {
+    NIcon,
     NUpload,
-    DrawPolygon, 
-    Hexagon, 
-    Rectangle, 
-    Earth, 
-    CloudUpload, 
-    Download, 
-    Search, 
+    DrawPolygon,
+    Hexagon,
+    Rectangle,
+    Earth,
+    CloudUpload,
+    Download,
+    Search,
     TrashOutline,
     NModal,
     NCard,
@@ -134,14 +139,14 @@ export default {
       isShowResult,
       geometryQueryParms,//几何查询json参数
       isShowBufferBox: false,
-      buffer:{
+      buffer: {
         lng: "",
         lat: "",
         radius: "",
       },
-      isShowImageSearchBox:false,
-      imageID:'',
-      formRef:null,
+      isShowImageSearchBox: false,
+      imageID: '',
+      formRef: null,
     });
     const methods = {
       //绘制多边形
@@ -150,14 +155,14 @@ export default {
         let pointsArr = await mapUtils.drawPolygon(state.map);
         let lastPoint = pointsArr.pop()
         pointsArr.unshift(lastPoint)
-        store.commit('mapOptions/addPointsArr',pointsArr);
+        store.commit('mapOptions/addPointsArr', pointsArr);
       },
       //绘制矩形
       async drawRect() {
         window.$message.info("点击拖拽完成矩形绘制");
         let pointsArr = await mapUtils.drawRectangle(state.map);
         pointsArr.push(pointsArr[0])
-        store.commit('mapOptions/addPointsArr',pointsArr);
+        store.commit('mapOptions/addPointsArr', pointsArr);
       },
       //绘制点的缓冲区
       drawPointBuffer() {
@@ -168,7 +173,7 @@ export default {
             mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
             let pointsArrPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
             pointsArrPromise.then(pointsArr => {
-              store.commit('mapOptions/addPointsArr',pointsArr);
+              store.commit('mapOptions/addPointsArr', pointsArr);
             })
           } else {
             window.$message.error("输入不合法");
@@ -178,41 +183,41 @@ export default {
       //删除所有图形
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
-        store.commit('mapOptions/addPointsArr',[]);
-        store.commit('mapOptions/toggleShowResult',false);
+        store.commit('mapOptions/addPointsArr', []);
+        store.commit('mapOptions/toggleShowResult', false);
       },
       //导入kml或shp
-      async handleFileSelect(evt){
+      async handleFileSelect(evt) {
         methods.delAoi();
-        if(evt.event){
-          let file = evt.fileList[0].file; 
+        if (evt.event) {
+          let file = evt.fileList[0].file;
           let fileFormat = file.name.split('.')[1]
-          if(fileFormat === 'kml'){
+          if (fileFormat === 'kml') {
             let pointsArr = await mapUtils.addKml(file, state.map)
-            store.commit('mapOptions/addPointsArr',pointsArr);
-          } else if(fileFormat === 'zip'){
+            store.commit('mapOptions/addPointsArr', pointsArr);
+          } else if (fileFormat === 'zip') {
             let pointsArr = await mapUtils.addShapefile(file, state.map)
-            store.commit('mapOptions/addPointsArr',pointsArr);
+            store.commit('mapOptions/addPointsArr', pointsArr);
           }
         }
       },
       //根据ID编号搜索影像
-      searchImageByID(){
+      searchImageByID() {
         state.isShowImageSearchBox = false;
         console.log(state.imageID);
       },
       //执行查询
-      query(){
+      async query() {
         console.log(state.geometryQueryParms);
-        //执行查询后，隐藏绘制面板
-        store.commit('mapOptions/hiddenShowDrawPanel', false);
-        store.commit('mapOptions/hiddenShowLoading', true);
-        store.dispatch('mapOptions/searchImage',true);
+        store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
+        store.commit('mapOptions/hiddenShowLoading', true);//显示加载按钮
         const url = 'http://192.168.10.113:9033/search/datasets/search';
-        // http.post(url, state.geometryQueryParms)
-        // .then((res)=>{
-        //   console.log(res);   //  处理成功的函数 相当于success
-        // })
+        const images = await http.post(url, {})
+        let formatImagesData = formatData.formatImageRecords(images.info.records);
+        console.log(formatImagesData);
+        store.commit('mapOptions/addImageRecords', formatImagesData);//更新查询数据
+        store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+        store.commit('mapOptions/toggleShowResult', true);//显示查询结果
       }
     };
     onMounted(() => {
@@ -259,7 +264,7 @@ export default {
       bottom: -4px;
     }
   }
-  .tip{
+  .tip {
     color: rgb(112, 112, 112);
   }
   .search {
@@ -267,7 +272,7 @@ export default {
     display: flex;
     justify-content: center;
     align-items: center;
-    // background-color: #00BFBF;  
+    // background-color: #00BFBF;
     .n-button {
       color: #fff;
       font-size: 16px;

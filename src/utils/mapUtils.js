@@ -261,12 +261,14 @@ const drawRectangle = function (mapv) {
 }
 
 /**
- * 删除所有图形,底图满足layer._container.tagName !== 'DIV'
+ * 删除所有图形,底图满足layer._container.tagName === 'DIV'
+ * 点线面满足layer._container = undefined
+ * wms满足layer.wmsParams != undefined
  * @param {Object} map 
  */
 const removeDrawLayer = function (map) {
   map.eachLayer(function (layer) {
-    if (!layer._container || layer._container.tagName !== 'DIV') {
+    if (!layer._container || layer._container.tagName !== 'DIV' || layer.wmsParams) {
       layer.remove();
     }
   });

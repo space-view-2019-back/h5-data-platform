@@ -1,12 +1,12 @@
 export default {
   namespaced: true,
   actions: {
-    searchImage(context: any, value: any) {
-      setTimeout(() => {
-        context.commit('toggleShowResult', value)
-        context.commit('hiddenShowLoading', false)
-      }, 1500);
-    }
+    // searchImage(context: any, value: any) {
+    //   setTimeout(() => {
+    //     context.commit('toggleShowResult', value)
+    //     // context.commit('hiddenShowLoading', false)
+    //   }, 1500);
+    // }
   },
   mutations: {
     //影像搜索结果面板显示与隐藏
@@ -38,6 +38,10 @@ export default {
     //添加多边形查询坐标集合
     addPointsArr(state: any, value: []) {
       state.polygon = value;
+    },
+    //添加影像数据
+    addImageRecords(state: any, value: []) {
+      state.imageRecords = value
     }
   },
   state: () => ({
@@ -49,6 +53,7 @@ export default {
     isFilterPanel: false, //显示影像过滤条件面板
     isLoading: false,//执行查询后的加载按钮
     polygon: [],//多边形(矩形、缓冲区、shp\kml)查询坐标集合
+    imageRecords: [],//影像查询结果
   }),
   getters: {
     geometryQueryParms(state: any) {

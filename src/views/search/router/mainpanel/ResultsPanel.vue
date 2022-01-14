@@ -6,7 +6,7 @@
         ref="table"
         @update:checked-row-keys="handleCheck"
         :columns="columns"
-        :data="data"
+        :data="imageRecords"
         :pagination="pagination"
         striped
         flex-height
@@ -34,6 +34,7 @@
 import { reactive, onMounted, toRefs, computed, h } from "vue";
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
+import useMap from '@/hooks/useMap'
 
 export default {
   name: "ResultsPanel",
@@ -44,18 +45,23 @@ export default {
     NSpin
   },
   setup(props) {
+    const { map } = useMap();
     const store = useStore();
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
     const isLoading = computed(() => store.state.mapOptions.isLoading);
+    const imageRecords = computed(() => store.state.mapOptions.imageRecords);
     const state = reactive({
+      map,//leaflet地图实例
       isShowResult,//是否显示影像搜索结果面板
       isDrawPanel,//是否激活选择区域面板
       isFilterPanel,//是否激活过滤条件面板
       isLoading,//是否显示加载标志
+      imageRecords,////查询影像结果数据
       isFoldResult: true,//是否折叠搜索结果
       checkedImageKeys: [],
+      pagination: { pageSize: 20, pageSlot: 6 },
       columns: [
         {
           type: "selection",
@@ -64,6 +70,7 @@ export default {
         {
           type: 'expand',
           renderExpand: (row) => {
+            // return '123'
             return h(
               NDataTable,
               {
@@ -87,7 +94,7 @@ export default {
         },
         {
           title: "数据集",
-          key: "dataset",
+          key: "satelliteEnName",
           width: 60,
           fixed: "left",
           sorter: 'default'
@@ -101,13 +108,13 @@ export default {
         },
         {
           title: "云覆盖",
-          key: "cloudCover",
+          key: "cloudPercent",
           width: 60,
           sorter: 'default'
         },
         {
           title: "高度角",
-          key: "elevation",
+          key: "satelliteElevation",
           width: 60,
           fixed: "right",
           sorter: 'default'
@@ -125,7 +132,35 @@ export default {
       },
       //选中数据触发事件
       handleCheck(rowKeys) {
+        //先清空所有wms
+        state.map.eachLayer(function (layer) {
+          console.log(layer);
+          if (layer.wmsParams) {
+            layer.remove();
+          }
+        });
         state.checkedImageKeys = rowKeys;
+        let checkedImages = state.imageRecords.filter(image => {
+          return state.checkedImageKeys.indexOf(image.id) !== -1
+        })
+        checkedImages.forEach(image => {
+          if (!image.previewUrl) return
+          let url = image.previewUrl.split('?')[0] + '?'
+          let layers = url.split('/')[4];//newTest4
+          let layers2 = layers.split('');
+          layers2.splice(7, 0, 'Layer');
+          let layer = layers2.join('');//newTestLayer4
+          const wmsLayer = L.tileLayer.wms(
+            url,
+            {
+              layers: layers + ':' + layer, //需要加载的图层
+              format: "image/png", //返回的数据格式
+              transparent: true,
+            }
+          );
+          wmsLayer.addTo(state.map)
+        });
+        console.log(state.map);
       }
     };
     onMounted(() => {
@@ -133,22 +168,6 @@ export default {
     return {
       ...toRefs(state),
       ...methods,
-      data: Array.apply(null, { length: 30 }).map((_, index) => ({
-        key: index,
-        dataset: `RS${index}`,
-        date: `2021/12/${(index) + 1}`,
-        cloudCover: `${(index) + 2.5}%`,
-        elevation: `${(index * 1) + 2.5}°`,
-        metadata: [
-          { name: '产品ID', value: '3515110F22DJA' },
-          { name: '产品时间', value: '2021-10-05 15:08:50' },
-          { name: '海拔高度', value: '1120.12m' },
-          { name: '卫星方位角', value: '136.66°' },
-          { name: '中心点经度', value: '114.56515°' },
-          { name: '中心点纬度', value: '26.26526°' },
-        ]
-      })),
-      pagination: { pageSize: 20, pageSlot: 6 },
     };
   },
 };
