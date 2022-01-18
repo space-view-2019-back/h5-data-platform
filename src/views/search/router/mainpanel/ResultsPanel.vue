@@ -31,10 +31,11 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed, h } from "vue";
+import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch } from "vue";
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
-import useMap from '@/hooks/useMap'
+import mapUtils from "@/utils/mapUtils";
+import bus from "@/utils/bus.js";
 
 export default {
   name: "ResultsPanel",
@@ -45,13 +46,14 @@ export default {
     NSpin
   },
   setup(props) {
-    const { map } = useMap();
     const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
     const isLoading = computed(() => store.state.mapOptions.isLoading);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
+    const layerObjs = computed(() => store.state.mapOptions.layerObjs);
     const state = reactive({
       map,//leaflet地图实例
       isShowResult,//是否显示影像搜索结果面板
@@ -60,7 +62,9 @@ export default {
       isLoading,//是否显示加载标志
       imageRecords,////查询影像结果数据
       isFoldResult: true,//是否折叠搜索结果
-      checkedImageKeys: [],
+      checkedImageKeys: [],//手动选中的key值,初始值为全选
+      layerObjs,//添加到leaflet中的图层对象
+      ImageKeysChanged: [],//选出改变状态的wms图层的key值
       pagination: { pageSize: 20, pageSlot: 6 },
       columns: [
         {
@@ -132,38 +136,35 @@ export default {
       },
       //选中数据触发事件
       handleCheck(rowKeys) {
-        //先清空所有wms
-        state.map.eachLayer(function (layer) {
-          console.log(layer);
-          if (layer.wmsParams) {
-            layer.remove();
-          }
-        });
         state.checkedImageKeys = rowKeys;
-        let checkedImages = state.imageRecords.filter(image => {
-          return state.checkedImageKeys.indexOf(image.id) !== -1
-        })
-        checkedImages.forEach(image => {
-          if (!image.previewUrl) return
-          let url = image.previewUrl.split('?')[0] + '?'
-          let layers = url.split('/')[4];//newTest4
-          let layers2 = layers.split('');
-          layers2.splice(7, 0, 'Layer');
-          let layer = layers2.join('');//newTestLayer4
-          const wmsLayer = L.tileLayer.wms(
-            url,
-            {
-              layers: layers + ':' + layer, //需要加载的图层
-              format: "image/png", //返回的数据格式
-              transparent: true,
+      },
+      //图层控制
+      layerControl(ImageKeysChanged) {
+        for (let i = 0; i < state.imageRecords.length; i++) {
+          if (ImageKeysChanged.includes(state.imageRecords[i].key)) {
+            //如果是已选中状态，则删除图层，否则添加图层
+            if (state.imageRecords[i].check) {
+              let layerObj = state.layerObjs[state.imageRecords[i].key];
+              state.map.removeLayer(layerObj);
+              state.imageRecords[i].check = false;//改变状态
+            } else {
+              let layer = mapUtils.addWmsLayer(state.imageRecords[i], state.map)
+              store.commit('mapOptions/addLayerObjs', { key: state.imageRecords[i].key, val: layer });
             }
-          );
-          wmsLayer.addTo(state.map)
-        });
-        console.log(state.map);
+          };
+        }
       }
     };
+    watch(() => state.checkedImageKeys, (newValue, oldValue) => {
+      //计算两个数组的差集，对差集进行图层显示和隐藏操作
+      let ImageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
+      methods.layerControl(ImageKeysChanged)
+    }, { deep: true })
     onMounted(() => {
+      bus.$on("removeCheckedImageKeys", () => state.checkedImageKeys = []); //点击删除按钮，清空选中状态
+    });
+    onUnmounted(() => {
+      bus.$off("removeCheckedImageKeys");
     });
     return {
       ...toRefs(state),

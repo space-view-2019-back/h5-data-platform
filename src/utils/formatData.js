@@ -1,6 +1,9 @@
 const formatImageRecords = function (imageRecords) {
+  const defaultCheckedRowKeys = [];
   imageRecords.forEach(image => {
+    defaultCheckedRowKeys.push(image.id);//存储所有的id，用于初始化全选影像
     image.key = image.id;
+    image.check = false;//判断是否选定
     image.date = image.produceTime.split(" ")[0];
     image.satelliteElevation = image.satelliteElevation.toFixed(2) + '°';
     image.metadata = [];

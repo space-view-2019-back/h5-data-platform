@@ -53,4 +53,15 @@
     }
   }
 }
-
+//leaflet自定义弹出框
+.leaflet-popup-content-wrapper {
+  width: 438px;
+  td {
+    text-align: center;
+    vertical-align: middle !important;
+    padding: 0 2px;
+  }
+  .title {
+    background-color: #ddd;
+  }
+}

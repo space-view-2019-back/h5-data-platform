@@ -98,7 +98,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed } from "vue";
+import { reactive, onMounted, toRefs, computed, toRaw } from "vue";
 import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
 import { Earth, Search, TrashOutline } from '@vicons/ionicons5'
@@ -108,6 +108,7 @@ import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/globalVariable.js'
 import http from '@/utils/http'
 import formatData from '@/utils/formatData'
+import bus from "@/utils/bus.js";
 
 export default {
   name: "DrawPanel",
@@ -171,6 +172,7 @@ export default {
             state.isShowBufferBox = false;
             methods.delAoi();
             mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
+            console.log(state.map);
             let pointsArrPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
             pointsArrPromise.then(pointsArr => {
               store.commit('mapOptions/addPointsArr', pointsArr);
@@ -180,11 +182,14 @@ export default {
           }
         });
       },
-      //删除所有图形
+      //删除所有图形和wms图层
       delAoi() {
         mapUtils.removeDrawLayer(state.map);
-        store.commit('mapOptions/addPointsArr', []);
-        store.commit('mapOptions/toggleShowResult', false);
+        store.commit('mapOptions/addPointsArr', []);//清除查询参数
+        store.commit('mapOptions/addImageRecords', []);//清除影像搜索结果
+        store.commit('mapOptions/removeLayerObjs', {});//清除wms图层
+        bus.$emit('removeCheckedImageKeys')//清除ResultsPanel.vue的数据选中状态
+        store.commit('mapOptions/toggleShowResult', false);//关闭搜索结果面板
       },
       //导入kml或shp
       async handleFileSelect(evt) {
@@ -211,11 +216,12 @@ export default {
         console.log(state.geometryQueryParms);
         store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
         store.commit('mapOptions/hiddenShowLoading', true);//显示加载按钮
-        const url = 'http://192.168.10.113:9033/search/datasets/search';
+        const url = 'http://192.168.10.151:9033/search/datasets/search';
         const images = await http.post(url, {})
-        let formatImagesData = formatData.formatImageRecords(images.info.records);
-        console.log(formatImagesData);
-        store.commit('mapOptions/addImageRecords', formatImagesData);//更新查询数据
+        let formatImageRecords = formatData.formatImageRecords(images.info.records);
+        console.log(formatImageRecords);
+        mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
+        store.commit('mapOptions/addImageRecords', formatImageRecords);//更新查询数据
         store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
         store.commit('mapOptions/toggleShowResult', true);//显示查询结果
       }

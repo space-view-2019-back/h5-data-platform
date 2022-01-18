@@ -113,7 +113,7 @@
       </div>
     </div>
     <div class="filter-footer">
-      <n-button strong secondary round type="primary">更新查询结果</n-button>
+      <n-button strong secondary round type="primary" @click="updateImageRecords">更新查询结果</n-button>
     </div>
   </div>
 </template>
@@ -153,32 +153,32 @@ export default {
       gsdType: "any",
       productOptions: [
         {
-          value: "HAISI-1",
+          value: "HAISI",
           label: "海丝一号",
           disabled: false,
         },
         {
-          value: "XMU-1",
+          value: "XMU",
           label: "海丝二号",
           disabled: false,
         },
         {
-          value: "Susat-1",
+          value: "Susat",
           label: "苏丹一号",
           disabled: false,
         },
         {
-          value: "BNU-1",
+          value: "BNU",
           label: "京师一号",
           disabled: false,
         },
         {
-          value: "YW-1",
+          value: "YW",
           label: "仰望一号",
           disabled: false,
         },
         {
-          value: "QX-1",
+          value: "QX",
           label: "无锡号",
           disabled: false,
         }
@@ -217,6 +217,9 @@ export default {
         state.checkedValue = e.target.value;
         console.log(state.checkedValue);
       },
+      updateImageRecords() {
+
+      }
     };
     onMounted(() => { });
     return {
@@ -239,12 +242,15 @@ export default {
     cursor: pointer;
     height: 60px;
   }
-  .cloud-cover,
+  .cloud-cover {
+    padding: 10px 0 0 0;
+    cursor: pointer;
+    height: 44px;
+  }
   .area-off-nadir,
   .sun-elevation {
-    padding: 5px 0px;
     cursor: pointer;
-    height: 50px;
+    height: 44px;
   }
   .auto-selection {
     div {

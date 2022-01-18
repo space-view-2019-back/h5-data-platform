@@ -331,6 +331,127 @@ const addShapefile = function (file, map) {
 }
 
 /**
+ * 加载formatImageRecords下的所有的geoJson数据
+ * @param {Array} formatImageRecords 
+ * @param {Object} map 
+ */
+const addGeoJSON = function (formatImageRecords, map) {
+  formatImageRecords.forEach(imageRecord => {
+    let geoJson = JSON.parse(imageRecord.geometry)
+    geoJson.coordinates[0].forEach(coordinate => {
+      coordinate.reverse();
+    });
+    geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
+    L.geoJSON(geoJson, {
+      style: {
+        color: '#ff0000',
+        fillColor: "#ff000000",
+        weight: 1
+      },
+      onEachFeature: myonEachFeature,
+    }).addTo(map)
+    function myonEachFeature(feature, layer) {
+      let popupContent = `
+      <h3>影像详情:</h3>
+      <table border="1" cellspacing="0" width="400px" height="200px">
+        <tr>
+            <td class="title">预览数据</td>
+            <td><a href="${imageRecord.previewUrl}" target="_blank">预览</a></td>
+            <td class="title">数据名</td>
+            <td>${imageRecord.imageName}</td>
+        </tr>
+        <tr>
+          <td class="title">时间</td>
+          <td>${imageRecord.produceTime}</td>
+          <td class="title">云量</td>
+          <td>${imageRecord.cloudPercent}</td>
+        </tr>
+        <tr>
+          <td class="title">卫星方位角</td>
+          <td>${imageRecord.satelliteAzimuth.toFixed(5)}°</td>
+          <td class="title">卫星高度角</td>
+          <td>${imageRecord.satelliteElevation}</td>
+        </tr>
+        <tr>
+          <td class="title">中心点经度</td>
+          <td>${imageRecord.centerLongitude.toFixed(5)}°</td>
+          <td class="title">中心点纬度</td>
+          <td>${imageRecord.centerLatitude.toFixed(5)}°</td>
+        </tr>
+        <tr>
+          <td class="title">传感器</td>
+          <td>${imageRecord.sensor}</td>
+          <td class="title">产品等级</td>
+          <td>${imageRecord.productLevel}</td>
+        </tr>
+        <tr>
+          <td class="title">数据集</td>
+          <td>${imageRecord.satelliteEnName}</td>
+          <td class="title">数据格式</td>
+          <td>${imageRecord.productType}</td>
+        </tr>
+      </table>
+      `;
+      layer.bindPopup(popupContent)
+    }
+  })
+  return map
+
+}
+
+
+
+
+/**
+ * 添加wms服务图层，并返回存储的图层对象
+ * @param {Array} imageRecords 
+ * @param {Object} layerObjs 
+ * @param {Object} map 
+ */
+const addWmsLayers = function (imageRecords, map) {
+  let layerObjs = {}
+  imageRecords.forEach(image => {
+    if (!image.previewUrl) return
+    let url = image.previewUrl.split('?')[0] + '?'
+    let layers = url.split('/')[4];//newTest4
+    let layers2 = layers.split('');
+    layers2.splice(7, 0, 'Layer');
+    let layer = layers2.join('');//newTestLayer4
+    layerObjs[image.key] = L.tileLayer.wms(
+      url,
+      {
+        layers: layers + ':' + layer, //需要加载的图层
+        format: "image/png", //返回的数据格式
+        transparent: true,
+      }
+    );
+    layerObjs[image.key].addTo(map)
+  });
+  return layerObjs
+}
+
+const addWmsLayer = function (image, map) {
+  if (!image.previewUrl) return
+  image.check = true;
+  let url = image.previewUrl.split('?')[0] + '?'
+  let layers = url.split('/')[4];//newTest4
+  let layers2 = layers.split('');
+  layers2.splice(7, 0, 'Layer');
+  let layer = layers2.join('');//newTestLayer4
+  layer = L.tileLayer.wms(
+    url,
+    {
+      layers: layers + ':' + layer, //需要加载的图层
+      format: "image/png", //返回的数据格式
+      transparent: true,
+    }
+  );
+  layer.addTo(map)
+  return layer
+}
+
+
+/**
  * latlngs 转成 coordinates，即[{lat:32,lng:120},{lat:22,lng:125}]转成[[120,32],[125,22]]
  */
 function latlngsToCoordinates(latlngs) {
@@ -360,5 +481,8 @@ export default {
   drawRectangle,
   removeDrawLayer,
   addKml,
-  addShapefile
+  addShapefile,
+  addWmsLayers,
+  addWmsLayer,
+  addGeoJSON
 }

@@ -9,6 +9,10 @@ export default {
     // }
   },
   mutations: {
+    //更新map
+    updateMap(state: any, value: {}) {
+      state.map = value
+    },
     //影像搜索结果面板显示与隐藏
     toggleShowResult(state: any, value: boolean) {
       if (value !== undefined) {
@@ -39,9 +43,16 @@ export default {
     addPointsArr(state: any, value: []) {
       state.polygon = value;
     },
-    //添加影像数据
-    addImageRecords(state: any, value: []) {
-      state.imageRecords = value
+    //添加搜索后的影像数据
+    addImageRecords(state: any, imageRecords: []) {
+      state.imageRecords = imageRecords
+    },
+    //添加leaflet的图层对象到layerObjs中
+    addLayerObjs(state: any, value: { key: string, val: {} }) {
+      state.layerObjs[value.key] = value.val;
+    },
+    removeLayerObjs(state: any, value: {}) {
+      state.layerObjs = value;
     }
   },
   state: () => ({
@@ -54,6 +65,7 @@ export default {
     isLoading: false,//执行查询后的加载按钮
     polygon: [],//多边形(矩形、缓冲区、shp\kml)查询坐标集合
     imageRecords: [],//影像查询结果
+    layerObjs: {},//添加到leaflet中的图层对象 
   }),
   getters: {
     geometryQueryParms(state: any) {
