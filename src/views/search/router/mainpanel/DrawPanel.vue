@@ -1,12 +1,12 @@
 <template>
   <div class="draw-panel">
-    <div class="polygon" @click="drawPoly">
+    <div class="polygon" @click="drawPolygon">
       <n-icon size="28" color="#4c4c4c">
         <Hexagon />
       </n-icon>
       <span>绘制多边形</span>
     </div>
-    <div class="rectangle" @click="drawRect">
+    <div class="rectangle" @click="drawRectangle">
       <n-icon size="28" color="#4c4c4c">
         <Rectangle />
       </n-icon>
@@ -85,11 +85,11 @@
         </n-card>
       </n-modal>
     </div>
-    <div class="delAoi" @click="delAoi">
+    <div class="delAll" @click="delAll">
       <n-icon size="28" color="#4c4c4c">
         <trash-outline />
       </n-icon>
-      <span>删除已选区域</span>
+      <span>删除所有</span>
     </div>
     <div class="search">
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
@@ -108,7 +108,6 @@ import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/globalVariable.js'
 import http from '@/utils/http'
 import formatData from '@/utils/formatData'
-import bus from "@/utils/bus.js";
 
 export default {
   name: "DrawPanel",
@@ -135,10 +134,12 @@ export default {
     const map = computed(() => store.state.mapOptions.map);
     const isShowResult = store.state.mapOptions.isShowResult;
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);
+    const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs);
     const state = reactive({
       map,
       isShowResult,
       geometryQueryParms,//几何查询json参数
+      drawLayerObjs,//存储绘制图形的图层信息
       isShowBufferBox: false,
       buffer: {
         lng: "",
@@ -151,31 +152,35 @@ export default {
     });
     const methods = {
       //绘制多边形
-      async drawPoly() {
+      async drawPolygon() {
         window.$message.info("点击开始绘制，双击结束绘制");
-        let pointsArr = await mapUtils.drawPolygon(state.map);
-        let lastPoint = pointsArr.pop()
-        pointsArr.unshift(lastPoint)
-        store.commit('mapOptions/addPointsArr', pointsArr);
+        mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层(下同)
+        let { points, drawLayerObjs } = await mapUtils.drawPolygon(state.map);//绘制图形
+        store.commit('mapOptions/addPointsArr', points);//存储多边形的点集合，用于空间查询(下同)
+        store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储已经绘制图形的图层信息(下同)
       },
       //绘制矩形
-      async drawRect() {
+      async drawRectangle() {
         window.$message.info("点击拖拽完成矩形绘制");
-        let pointsArr = await mapUtils.drawRectangle(state.map);
-        pointsArr.push(pointsArr[0])
-        store.commit('mapOptions/addPointsArr', pointsArr);
+        mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
+        let { points, drawLayerObjs } = await mapUtils.drawRectangle(state.map);
+        store.commit('mapOptions/addPointsArr', points);
+        store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
       },
       //绘制点的缓冲区
       drawPointBuffer() {
         state.formRef.validate((errors) => {
           if (!errors) {
             state.isShowBufferBox = false;
-            methods.delAoi();
-            mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
-            console.log(state.map);
-            let pointsArrPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
-            pointsArrPromise.then(pointsArr => {
-              store.commit('mapOptions/addPointsArr', pointsArr);
+            mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
+            let markPromise = mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
+            let drawLayerObjs = []
+            markPromise.then(markLayerObj => drawLayerObjs.push(markLayerObj))
+            let bufferPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
+            bufferPromise.then(buffer => {
+              drawLayerObjs.push(buffer.drawLayerObj)
+              store.commit('mapOptions/addPointsArr', buffer.points);
+              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
             })
           } else {
             window.$message.error("输入不合法");
@@ -183,26 +188,29 @@ export default {
         });
       },
       //删除所有图形和wms图层
-      delAoi() {
-        mapUtils.removeDrawLayer(state.map);
+      delAll() {
+        mapUtils.removeAll(state.map)//删除所有图形和影像服务
+        store.commit('mapOptions/addDrawLayerObj', []);//清空存储绘制图形的图层信息
         store.commit('mapOptions/addPointsArr', []);//清除查询参数
         store.commit('mapOptions/addImageRecords', []);//清除影像搜索结果
-        store.commit('mapOptions/removeLayerObjs', {});//清除wms图层
-        bus.$emit('removeCheckedImageKeys')//清除ResultsPanel.vue的数据选中状态
+        store.commit('mapOptions/removeLayerObjs', {});//清除影像wms图层存储信息
+        store.commit('mapOptions/updateCheckedImageKeys', []);//清除ResultsPanel.vue的数据选中状态
         store.commit('mapOptions/toggleShowResult', false);//关闭搜索结果面板
       },
       //导入kml或shp
       async handleFileSelect(evt) {
-        methods.delAoi();
         if (evt.event) {
           let file = evt.fileList[0].file;
           let fileFormat = file.name.split('.')[1]
+          mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
           if (fileFormat === 'kml') {
-            let pointsArr = await mapUtils.addKml(file, state.map)
-            store.commit('mapOptions/addPointsArr', pointsArr);
+            let { points, drawLayerObjs } = await mapUtils.addKml(file, state.map)
+            store.commit('mapOptions/addPointsArr', points);
+            store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
           } else if (fileFormat === 'zip') {
-            let pointsArr = await mapUtils.addShapefile(file, state.map)
-            store.commit('mapOptions/addPointsArr', pointsArr);
+            let { points, drawLayerObjs } = await mapUtils.addShapefile(file, state.map)
+            store.commit('mapOptions/addPointsArr', points);
+            store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
           }
         }
       },
@@ -216,14 +224,22 @@ export default {
         console.log(state.geometryQueryParms);
         store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
         store.commit('mapOptions/hiddenShowLoading', true);//显示加载按钮
-        const url = 'http://192.168.10.151:9033/search/datasets/search';
-        const images = await http.post(url, {})
-        let formatImageRecords = formatData.formatImageRecords(images.info.records);
-        console.log(formatImageRecords);
-        mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
-        store.commit('mapOptions/addImageRecords', formatImageRecords);//更新查询数据
-        store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
-        store.commit('mapOptions/toggleShowResult', true);//显示查询结果
+        const url = 'http://192.168.10.106:9033/search/datasets/search';
+        try {
+          const images = await http.post(url, {})
+          let formatImageRecords = formatData.formatImageRecords(images.info.records);
+          let jsonLayerObjs = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
+          console.log(jsonLayerObjs);
+          console.log(formatImageRecords);
+          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新查询数据
+          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+          store.commit('mapOptions/toggleShowResult', true);//显示查询结果
+        } catch (error) {
+          window.$message.error('数据获取失败,请重试！')
+          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+        }
+
+
       }
     };
     onMounted(() => {

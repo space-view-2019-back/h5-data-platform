@@ -10,18 +10,21 @@ import 'proj4leaflet';
  * @param {Object} map 
  */
 const drawMark = function (_lng, _lat, map) {
-  let lng = Number(_lng);
-  let lat = Number(_lat);
-  const myIcon = L.icon({
-    iconUrl: 'src/assets/img/mark.png',
-    iconSize: [30, 30],
-    iconAnchor: [15, 30],
+  return new Promise(function (resolve) {
+    let lng = Number(_lng);
+    let lat = Number(_lat);
+    const myIcon = L.icon({
+      iconUrl: 'src/assets/img/mark.png',
+      iconSize: [30, 30],
+      iconAnchor: [15, 30],
+    });
+    const markLayerObj = new L.Marker({ lng, lat }, {
+      icon: myIcon,
+    }); // 添加标注
+    resolve(markLayerObj)
+    markLayerObj.addTo(map);
+    map.flyTo({ lng, lat }, 14, { duration: 1 });
   });
-  const marker = new L.Marker({ lng, lat }, {
-    icon: myIcon,
-  }); // 添加标注
-  marker.addTo(map);
-  map.flyTo({ lng, lat }, 14, { duration: 1 });
 }
 
 /**
@@ -55,13 +58,14 @@ const pointBuffer = function (_lng, _lat, _radius, map) {
     };
     const point = turf.point([lng, lat])
     const buffered = turf.buffer(point, radius, { units: 'kilometers' })
-    resolve(buffered.geometry.coordinates[0]);
-    const tempgeojsonLayer = L.Proj.geoJson(buffered, {
+    let points = buffered.geometry.coordinates[0]
+    const drawLayerObj = L.Proj.geoJson(buffered, {
       style: bufferstyle,
     });
-    const bounds = tempgeojsonLayer.getBounds();
+    resolve({ points, drawLayerObj });
+    const bounds = drawLayerObj.getBounds();
     map.fitBounds(bounds);
-    tempgeojsonLayer.addTo(map);
+    drawLayerObj.addTo(map);
   });
 }
 
@@ -82,7 +86,6 @@ const drawPmPolygon = function (map) {
 const initDraw = function (map) {
   map.off('mousedown');
   map.off('mouseup');
-  removeDrawLayer(map); //清楚所有已绘制图层
   map.dragging.disable(); //关闭拖拽
 }
 
@@ -94,6 +97,7 @@ const initDraw = function (map) {
 const drawPolygon = function (map) {
   return new Promise(function (resolve) {
     initDraw(map)
+    let drawLayerObjs = []
     var points = []
     var lines = new L.polyline([], { weight: 2 })
     var tempLines = new L.polygon([])
@@ -106,7 +110,9 @@ const drawPolygon = function (map) {
       points.push([e.latlng.lat, e.latlng.lng])
       lines.addLatLng(e.latlng)
       map.addLayer(lines)
-      map.addLayer(L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1 }))
+      let pointLayer = L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1 })
+      drawLayerObjs.push(pointLayer)
+      map.addLayer(pointLayer)
     }
 
     function onMove(e) {
@@ -120,9 +126,12 @@ const drawPolygon = function (map) {
     }
 
     function onDoubleClick(e) {
-      L.polygon([points]).addTo(map)
+      let drawLayerObj = L.polygon([points]).addTo(map)
+      drawLayerObjs.push(lines, tempLines, drawLayerObj)
       reverseLatlng(points) //反转纬经度为经纬度
-      resolve(points)
+      let lastPoint = points.pop()
+      points.unshift(lastPoint)
+      resolve({ points, drawLayerObjs })
       points = []
       lines = new L.polyline([])
       map.off('click', onClick); //点击地图
@@ -204,6 +213,7 @@ const drawPolygon = function (map) {
  */
 const drawRectangle = function (mapv) {
   return new Promise(function (resolve) {
+    let drawLayerObjs = []
     const map = mapv;
     initDraw(map)
     let rectangle
@@ -248,12 +258,14 @@ const drawRectangle = function (mapv) {
         fillOpacity: 0.2,
         weight: 2.5
       })
+      drawLayerObjs.push(rectangle)
       rectangle.addTo(map)
       map.off('click'); //点击地图
       map.off('dblclick'); //双击完成
       map.dragging.enable()
-      let coordinates = latlngsToCoordinates(rectangle._latlngs[0])
-      resolve(coordinates)
+      let points = latlngsToCoordinates(rectangle._latlngs[0])
+      points.push(points[0])
+      resolve({ points, drawLayerObjs })
       //调整view范围
       // map.fitBounds(latlngs)
     }
@@ -266,12 +278,23 @@ const drawRectangle = function (mapv) {
  * wms满足layer.wmsParams != undefined
  * @param {Object} map 
  */
-const removeDrawLayer = function (map) {
+const removeAll = function (map) {
   map.eachLayer(function (layer) {
     if (!layer._container || layer._container.tagName !== 'DIV' || layer.wmsParams) {
       layer.remove();
     }
   });
+}
+
+/**
+ * 删除所有绘制的图形，包括绘制的点线面和添加的shp、kml等
+ * @param {Object} map 
+ * @param {Array} drawLayerObjs 
+ */
+const removeDrawLayer = function (map, drawLayerObjs) {
+  drawLayerObjs.forEach(layer => {
+    map.removeLayer(layer);
+  })
 }
 
 /**
@@ -281,6 +304,7 @@ const removeDrawLayer = function (map) {
  */
 const addKml = function (file, map) {
   return new Promise(function (resolve) {
+    let drawLayerObjs = []
     const reader = new FileReader();
     reader.readAsDataURL(file)
     reader.onload = () => {
@@ -290,8 +314,9 @@ const addKml = function (file, map) {
           const parser = new DOMParser();
           const kml = parser.parseFromString(kmltext, 'text/xml');
           const track = new L.KML(kml);
-          let coordinates = latlngsToCoordinates(track.latLngs)
-          resolve(coordinates)
+          let points = latlngsToCoordinates(track.latLngs)
+          drawLayerObjs.push(track)
+          resolve({ points, drawLayerObjs })
           map.addLayer(track);
           // Adjust map to show the kml
           const bounds = track.getBounds();
@@ -309,13 +334,15 @@ const addKml = function (file, map) {
  */
 const addShapefile = function (file, map) {
   return new Promise(function (resolve) {
+    let drawLayerObjs = []
     const reader = new FileReader();
     reader.onload = function (e) {
       let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
+      drawLayerObjs.push(shpfile)
       setTimeout(() => {
         for (let key in shpfile._layers) {
-          let coordinates = shpfile._layers[key].feature.geometry.coordinates[0]
-          resolve(coordinates)
+          let points = shpfile._layers[key].feature.geometry.coordinates[0]
+          resolve({ points, drawLayerObjs })
           return
         }
       }, 0);
@@ -323,26 +350,34 @@ const addShapefile = function (file, map) {
         map.fitBounds(shpfile.getBounds());
       });
       shpfile.addTo(map);
-
     };
     reader.onerror = e => console.log(e);
     reader.readAsArrayBuffer(file);
   });
 }
-
 /**
- * 加载formatImageRecords下的所有的geoJson数据
- * @param {Array} formatImageRecords 
+ * 更新imageRecords下的所有的geoJson数据
+ * @param {Array} imageRecords 
  * @param {Object} map 
  */
-const addGeoJSON = function (formatImageRecords, map) {
-  formatImageRecords.forEach(imageRecord => {
+const updateGeoJSON = function (filterImageRecords, map) {
+
+}
+
+/**
+ * 加载imageRecords下的所有的geoJson数据
+ * @param {Array} imageRecords 
+ * @param {Object} map 
+ */
+const addGeoJSON = function (imageRecords, map) {
+  let geoJsonLayers = {};
+  imageRecords.forEach(imageRecord => {
     let geoJson = JSON.parse(imageRecord.geometry)
     geoJson.coordinates[0].forEach(coordinate => {
       coordinate.reverse();
     });
     geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
-    L.geoJSON(geoJson, {
+    geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
       style: {
         color: '#ff0000',
         fillColor: "#ff000000",
@@ -370,7 +405,7 @@ const addGeoJSON = function (formatImageRecords, map) {
           <td class="title">卫星方位角</td>
           <td>${imageRecord.satelliteAzimuth.toFixed(5)}°</td>
           <td class="title">卫星高度角</td>
-          <td>${imageRecord.satelliteElevation}</td>
+          <td>${imageRecord.satelliteElevation.toFixed(5)}°</td>
         </tr>
         <tr>
           <td class="title">中心点经度</td>
@@ -395,8 +430,7 @@ const addGeoJSON = function (formatImageRecords, map) {
       layer.bindPopup(popupContent)
     }
   })
-  return map
-
+  return geoJsonLayers
 }
 
 
@@ -479,6 +513,7 @@ export default {
   drawPmPolygon,
   drawPolygon,
   drawRectangle,
+  removeAll,
   removeDrawLayer,
   addKml,
   addShapefile,

@@ -5,7 +5,7 @@ const formatImageRecords = function (imageRecords) {
     image.key = image.id;
     image.check = false;//判断是否选定
     image.date = image.produceTime.split(" ")[0];
-    image.satelliteElevation = image.satelliteElevation.toFixed(2) + '°';
+    image.satelliteElevation2 = image.satelliteElevation.toFixed(2) + '°';
     image.metadata = [];
     image.metadata.push({ name: '任务ID', value: image.taskId });
     image.metadata.push({ name: '数据名', value: image.imageName });

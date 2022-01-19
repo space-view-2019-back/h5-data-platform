@@ -70,7 +70,7 @@ axios.interceptors.response.use(
       if (listCode.includes(code)) return data;
       if (response.data.msg) return response.data;
       if (response.data.status.infocode) return response;//天地图
-      if (response.data.status) return response;//天地图
+      if (response.data.status) return response;//请求影像数据
       checkCode(response.data.message);
     }
     return '';

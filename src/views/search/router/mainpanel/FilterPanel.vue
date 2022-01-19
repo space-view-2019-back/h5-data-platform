@@ -113,13 +113,14 @@
       </div>
     </div>
     <div class="filter-footer">
-      <n-button strong secondary round type="primary" @click="updateImageRecords">更新查询结果</n-button>
+      <n-button strong secondary round type="primary" @click="filterImageRecords">更新查询结果</n-button>
     </div>
   </div>
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, computed } from "vue";
+import { useStore } from "vuex";
 import {
   NIcon,
   NInput,
@@ -131,6 +132,7 @@ import {
   NButton,
 } from "naive-ui";
 import { InformationCircleOutline } from '@vicons/ionicons5'
+import mapUtils from "@/utils/mapUtils";
 
 export default {
   name: "FilterPanel",
@@ -146,10 +148,10 @@ export default {
     InformationCircleOutline
   },
   setup(props) {
+    const store = useStore();
+    const imageRecords = computed(() => store.state.mapOptions.imageRecords);
     const state = reactive({
-      dataType: "",
-      productType: "",
-      imageType: "",
+      productType: [],
       gsdType: "any",
       productOptions: [
         {
@@ -205,6 +207,7 @@ export default {
       satelliteAzimuth: 360,
       satelliteElevation: 90,
       checkedValue: "keepCurrent",
+      imageRecords,
     });
     const methods = {
       handleProductType(args) {
@@ -217,8 +220,17 @@ export default {
         state.checkedValue = e.target.value;
         console.log(state.checkedValue);
       },
-      updateImageRecords() {
-
+      //过滤查询结果
+      filterImageRecords() {
+        let filterParams = {
+          productType: state.productType,
+          dateRange: state.dateRange,
+          cloudCover: state.cloudCover,
+          satelliteAzimuth: state.satelliteAzimuth,
+          satelliteElevation: state.satelliteElevation,
+        }
+        store.commit('mapOptions/filterImageRecords', filterParams);
+        // mapUtils.addGeoJSON(state.imageRecords, toRaw(state.map))//更新影像外边框
       }
     };
     onMounted(() => { });

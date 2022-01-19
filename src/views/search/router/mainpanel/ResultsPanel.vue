@@ -5,8 +5,9 @@
       <n-data-table
         ref="table"
         @update:checked-row-keys="handleCheck"
+        :checked-row-keys="checkedImageKeys"
         :columns="columns"
-        :data="imageRecords"
+        :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
         :pagination="pagination"
         striped
         flex-height
@@ -35,7 +36,6 @@ import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch } from "vu
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
-import bus from "@/utils/bus.js";
 
 export default {
   name: "ResultsPanel",
@@ -53,6 +53,9 @@ export default {
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
     const isLoading = computed(() => store.state.mapOptions.isLoading);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
+    const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
+    const isFilterImageRecords = computed(() => store.state.mapOptions.isFilterImageRecords);
+    const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
     const layerObjs = computed(() => store.state.mapOptions.layerObjs);
     const state = reactive({
       map,//leaflet地图实例
@@ -61,8 +64,10 @@ export default {
       isFilterPanel,//是否激活过滤条件面板
       isLoading,//是否显示加载标志
       imageRecords,////查询影像结果数据
+      imageRecordsByFilter,//过滤后的影像查询结果
+      isFilterImageRecords,//是否过滤影像查询结果,默认false
       isFoldResult: true,//是否折叠搜索结果
-      checkedImageKeys: [],//手动选中的key值,初始值为全选
+      checkedImageKeys,//手动选中的key值,初始值为全不选[]
       layerObjs,//添加到leaflet中的图层对象
       ImageKeysChanged: [],//选出改变状态的wms图层的key值
       pagination: { pageSize: 20, pageSlot: 6 },
@@ -118,7 +123,7 @@ export default {
         },
         {
           title: "高度角",
-          key: "satelliteElevation",
+          key: "satelliteElevation2",
           width: 60,
           fixed: "right",
           sorter: 'default'
@@ -136,7 +141,7 @@ export default {
       },
       //选中数据触发事件
       handleCheck(rowKeys) {
-        state.checkedImageKeys = rowKeys;
+        store.commit('mapOptions/updateCheckedImageKeys', rowKeys);
       },
       //图层控制
       layerControl(ImageKeysChanged) {
@@ -161,10 +166,8 @@ export default {
       methods.layerControl(ImageKeysChanged)
     }, { deep: true })
     onMounted(() => {
-      bus.$on("removeCheckedImageKeys", () => state.checkedImageKeys = []); //点击删除按钮，清空选中状态
     });
     onUnmounted(() => {
-      bus.$off("removeCheckedImageKeys");
     });
     return {
       ...toRefs(state),
