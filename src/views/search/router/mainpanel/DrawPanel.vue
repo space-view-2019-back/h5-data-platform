@@ -194,12 +194,7 @@ export default {
       //删除所有图形和wms图层
       delAll() {
         mapUtils.removeAll(state.map)//删除所有图形和影像服务
-        store.commit('mapOptions/addDrawLayerObj', []);//清空存储绘制图形的图层信息
-        store.commit('mapOptions/addPointsArr', []);//清除查询参数
-        store.commit('mapOptions/addImageRecords', []);//清除影像搜索结果
-        store.commit('mapOptions/removeLayerObjs', {});//清除影像wms图层存储信息
-        store.commit('mapOptions/updateCheckedImageKeys', []);//清除ResultsPanel.vue的数据选中状态
-        store.commit('mapOptions/toggleShowResult', false);//关闭搜索结果面板
+        store.commit('mapOptions/deleteAll');//清空vuex中保存的相关数据
       },
       //导入kml或shp
       async handleFileSelect(evt) {
@@ -233,7 +228,7 @@ export default {
           const images = await http.post(url, {})
           mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)
           mapUtils.removeDrawLayer(state.map, state.layerObjs)
-          store.commit('mapOptions/initQuery');//初始化查询，清空vuex中数据保存的状态
+          store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
           let jsonLayerObjs = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
