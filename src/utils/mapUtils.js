@@ -287,14 +287,46 @@ const removeAll = function (map) {
 }
 
 /**
- * 删除所有绘制的图形，包括绘制的点线面和添加的shp、kml等
+ * 删除绘制的图形，可以选择删除drawLayerObjs数组,或jsonLayerObjs对象
  * @param {Object} map 
- * @param {Array} drawLayerObjs 
+ * @param {Array | Object} drawLayerObjs 
  */
-const removeDrawLayer = function (map, drawLayerObjs) {
-  drawLayerObjs.forEach(layer => {
-    map.removeLayer(layer);
+const removeDrawLayer = function (map, layerObjs) {
+  if (Array.isArray(layerObjs)) {
+    layerObjs.forEach(layer => {
+      layer ? map.removeLayer(layer) : '';
+    })
+  } else {
+    for (let i in layerObjs) {
+      layerObjs[i] ? map.removeLayer(layerObjs[i]) : '';
+    }
+  }
+}
+
+/**
+ * 过滤影像外边框轮廓
+ * @param {Object} map
+ * @param {Object} jsonLayerObjs 
+ * @param {Object} jsonLayerObjsByFilter 
+ * @param {Array} imageRecordsByFilter
+ */
+const filterJsonLayer = function (map, jsonLayerObjs, jsonLayerObjsByFilter, imageRecordsByFilter) {
+  //上次被过滤掉的图层，先全部加进来
+  for (let i in jsonLayerObjsByFilter) {
+    map.addLayer(jsonLayerObjsByFilter[i]);
+  }
+  let jsonLayerByRemove = {};//存储本次被过滤掉的图层
+  let filterKeys = [];//存储所有的过滤后的影像的key值
+  imageRecordsByFilter.forEach(imageRecord => {
+    filterKeys.push(imageRecord.key)
   })
+  for (let i in jsonLayerObjs) {
+    if (!filterKeys.includes(i)) {
+      map.removeLayer(jsonLayerObjs[i]);
+      jsonLayerByRemove[i] = jsonLayerObjs[i];
+    }
+  }
+  return jsonLayerByRemove
 }
 
 /**
@@ -466,7 +498,6 @@ const addWmsLayers = function (imageRecords, map) {
 
 const addWmsLayer = function (image, map) {
   if (!image.previewUrl) return
-  image.check = true;
   let url = image.previewUrl.split('?')[0] + '?'
   let layers = url.split('/')[4];//newTest4
   let layers2 = layers.split('');
@@ -519,5 +550,6 @@ export default {
   addShapefile,
   addWmsLayers,
   addWmsLayer,
-  addGeoJSON
+  addGeoJSON,
+  filterJsonLayer
 }

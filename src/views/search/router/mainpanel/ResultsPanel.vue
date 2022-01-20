@@ -69,7 +69,7 @@ export default {
       isFoldResult: true,//是否折叠搜索结果
       checkedImageKeys,//手动选中的key值,初始值为全不选[]
       layerObjs,//添加到leaflet中的图层对象
-      ImageKeysChanged: [],//选出改变状态的wms图层的key值
+      imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
       pagination: { pageSize: 20, pageSlot: 6 },
       columns: [
         {
@@ -144,16 +144,17 @@ export default {
         store.commit('mapOptions/updateCheckedImageKeys', rowKeys);
       },
       //图层控制
-      layerControl(ImageKeysChanged) {
+      layerControl(imageKeysChanged, newValue) {
         for (let i = 0; i < state.imageRecords.length; i++) {
-          if (ImageKeysChanged.includes(state.imageRecords[i].key)) {
+          if (imageKeysChanged.includes(state.imageRecords[i].key)) {
             //如果是已选中状态，则删除图层，否则添加图层
             if (state.imageRecords[i].check) {
               let layerObj = state.layerObjs[state.imageRecords[i].key];
-              state.map.removeLayer(layerObj);
-              state.imageRecords[i].check = false;//改变状态
-            } else {
-              let layer = mapUtils.addWmsLayer(state.imageRecords[i], state.map)
+              state.imageRecords[i].check = false;//标记未添加
+              layerObj ? state.map.removeLayer(layerObj) : '';
+            } else if (newValue.length > 0) {
+              let layer = mapUtils.addWmsLayer(state.imageRecords[i], state.map)//添加图层
+              state.imageRecords[i].check = true;//并标记已添加
               store.commit('mapOptions/addLayerObjs', { key: state.imageRecords[i].key, val: layer });
             }
           };
@@ -162,8 +163,9 @@ export default {
     };
     watch(() => state.checkedImageKeys, (newValue, oldValue) => {
       //计算两个数组的差集，对差集进行图层显示和隐藏操作
-      let ImageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
-      methods.layerControl(ImageKeysChanged)
+      let imageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
+      //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
+      methods.layerControl(imageKeysChanged, newValue)
     }, { deep: true })
     onMounted(() => {
     });

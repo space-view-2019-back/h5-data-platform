@@ -43,9 +43,10 @@ export default {
     addPointsArr(state: any, value: []) {
       state.polygon = value;
     },
-    //添加搜索后的影像数据
+    //添加搜索后的影像数据,并设置不过滤,设置全部不选,清空删掉的image图层轮廓对象
     addImageRecords(state: any, imageRecords: []) {
       state.imageRecords = imageRecords
+      state.isFilterImageRecords = false
     },
     //添加leaflet的图层对象到layerObjs中
     addLayerObjs(state: any, value: { key: string, val: {} }) {
@@ -59,13 +60,19 @@ export default {
       state.drawLayerObjs = value;
     },
     //添加leaflet的轮廓图层对象到layerObjs中
-    addJsonLayerObjs(state: any, value: { key: string, val: {} }) {
-      state.jsonLayerObjs[value.key] = value.val;
+    addJsonLayerObjs(state: any, value: {}) {
+      state.jsonLayerObjs = value;
     },
     //过滤影像搜索结果
-    filterImageRecords(state: any, value: { productType: string[], dateRange: Number[], cloudCover: Number, satelliteAzimuth: Number, satelliteElevation: Number }) {
-      type imageType = { satelliteEnName: string, date: string, cloudPercent: Number, satelliteAzimuth: Number, satelliteElevation: Number }
-      let updateImageRecords = state.imageRecords.filter((image: imageType) => {
+    filterImageRecords(state: any, value: { productType: string[], dateRange: number[], cloudCover: number, satelliteAzimuth: number, satelliteElevation: number }) {
+      interface Image {
+        satelliteEnName: string,
+        date: string,
+        cloudPercent: number,
+        satelliteAzimuth: number,
+        satelliteElevation: number
+      }
+      let updateImageRecords = state.imageRecords.filter((image: Image) => {
         let filterProductType = value.productType.includes(image.satelliteEnName)
         let date = new Date(image.date).getTime()
         let filterDateRange = date >= value.dateRange[0] && date <= value.dateRange[1]
@@ -76,7 +83,6 @@ export default {
       })
       state.imageRecordsByFilter = updateImageRecords
       state.isFilterImageRecords = true
-      console.log(state.imageRecordsByFilter);
       //循环过滤后的数据，去掉checkedImageKeys中被过滤掉的数据
       let newCheckedImageKeys = []
       for (let i = 0; i < state.imageRecordsByFilter.length; i++) {
@@ -85,12 +91,35 @@ export default {
         }
       }
       state.checkedImageKeys = newCheckedImageKeys
-      console.log(state.checkedImageKeys);
-
     },
     //更新影像列表选中状态
     updateCheckedImageKeys(state: any, value: []) {
       state.checkedImageKeys = value
+    },
+    //更新删掉之后的image图层轮廓对象
+    updateJsonLayerObjsByFilter(state: any, value: []) {
+      state.jsonLayerObjsByFilter = value
+    },
+    //初始化查询
+    initQuery(state: any) {
+      state.checkedImageKeys = []
+      state.polygon = []
+      state.layerObjs = {}
+      state.jsonLayerObjs = {}
+      state.jsonLayerObjsByFilter = {}
+    },
+    //删除所有
+    deleteAll(state: any) {
+      state.drawLayerObjs = [];//清空存储绘制图形的图层信息
+      state.polygon = [];//清除查询参数
+      state.checkedImageKeys = [];//清除ResultsPanel.vue的数据选中状态
+      state.imageRecords = [];//清除影像搜索结果
+      state.isFilterImageRecords = false;//默认不显示过滤后的图层
+      state.imageRecordsByFilter = [];//清空过滤后的影像查询结果
+      state.layerObjs = {};//清空leaflet中的影像图层对象
+      state.jsonLayerObjs = {};//清空leaflet中的影像轮廓图层对象
+      state.jsonLayerObjsByFilter = {};//清空上次删掉之后的影像图层轮廓对象
+      state.isShowResult = false;//关闭影像结果展示面板
     }
   },
   state: () => ({
@@ -106,9 +135,10 @@ export default {
     imageRecordsByFilter: [],//过滤后的影像查询结果
     isFilterImageRecords: false,//是否过滤影像查询结果
     checkedImageKeys: [],//手动选中的key值,初始值为全不选
-    layerObjs: {},//添加到leaflet中的图层对象
-    drawLayerObjs: [],//添加到leaflet中的绘制图层对象
-    jsonLayerObjs: {},//添加到leaflet中的图层轮廓对象 
+    layerObjs: {},//添加到leaflet中的影像图层对象
+    drawLayerObjs: [],//添加到leaflet中的用于查询的polygon图层对象
+    jsonLayerObjs: {},//添加到leaflet中的影像轮廓图层对象
+    jsonLayerObjsByFilter: {},//只存储上次删掉之后的image图层轮廓对象
   }),
   getters: {
     geometryQueryParms(state: any) {

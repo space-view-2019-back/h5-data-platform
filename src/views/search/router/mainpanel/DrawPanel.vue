@@ -135,11 +135,15 @@ export default {
     const isShowResult = store.state.mapOptions.isShowResult;
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);
     const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs);
+    const layerObjs = computed(() => store.state.mapOptions.layerObjs);
+    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
     const state = reactive({
       map,
       isShowResult,
       geometryQueryParms,//几何查询json参数
-      drawLayerObjs,//存储绘制图形的图层信息
+      drawLayerObjs,//存储绘制图形的图层信息[]
+      layerObjs,//添加到leaflet中的图层对象
+      jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
       isShowBufferBox: false,
       buffer: {
         lng: "",
@@ -227,13 +231,15 @@ export default {
         const url = 'http://192.168.10.106:9033/search/datasets/search';
         try {
           const images = await http.post(url, {})
-          let formatImageRecords = formatData.formatImageRecords(images.info.records);
+          mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)
+          mapUtils.removeDrawLayer(state.map, state.layerObjs)
+          store.commit('mapOptions/initQuery');//初始化查询，清空vuex中数据保存的状态
+          let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
           let jsonLayerObjs = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
-          console.log(jsonLayerObjs);
-          console.log(formatImageRecords);
-          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新查询数据
-          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
-          store.commit('mapOptions/toggleShowResult', true);//显示查询结果
+          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
+          store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjs);//存储影像外边框数据
+          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载动画
+          store.commit('mapOptions/toggleShowResult', true);//显示查询结果面板
         } catch (error) {
           window.$message.error('数据获取失败,请重试！')
           store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮

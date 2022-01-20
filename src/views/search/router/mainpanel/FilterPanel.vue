@@ -149,39 +149,44 @@ export default {
   },
   setup(props) {
     const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
+    const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
+    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
+    const jsonLayerObjsByFilter = computed(() => store.state.mapOptions.jsonLayerObjsByFilter);
     const state = reactive({
+      map,
       productType: [],
       gsdType: "any",
       productOptions: [
         {
           value: "HAISI",
-          label: "海丝一号",
+          label: "海丝一号(HAISI)",
           disabled: false,
         },
         {
           value: "XMU",
-          label: "海丝二号",
+          label: "海丝二号(XMU)",
           disabled: false,
         },
         {
           value: "Susat",
-          label: "苏丹一号",
+          label: "苏丹一号(Susat)",
           disabled: false,
         },
         {
           value: "BNU",
-          label: "京师一号",
+          label: "京师一号(BNU)",
           disabled: false,
         },
         {
           value: "YW",
-          label: "仰望一号",
+          label: "仰望一号(YW)",
           disabled: false,
         },
         {
           value: "QX",
-          label: "无锡号",
+          label: "无锡号(QX)",
           disabled: false,
         }
       ],
@@ -207,7 +212,10 @@ export default {
       satelliteAzimuth: 360,
       satelliteElevation: 90,
       checkedValue: "keepCurrent",
-      imageRecords,
+      imageRecords,////查询影像结果数据
+      imageRecordsByFilter,//过滤后的影像查询结果
+      jsonLayerObjs,//添加到leaflet中的image图层轮廓对象
+      jsonLayerObjsByFilter,//只存储删掉之后的image图层轮廓对象
     });
     const methods = {
       handleProductType(args) {
@@ -230,7 +238,8 @@ export default {
           satelliteElevation: state.satelliteElevation,
         }
         store.commit('mapOptions/filterImageRecords', filterParams);
-        // mapUtils.addGeoJSON(state.imageRecords, toRaw(state.map))//更新影像外边框
+        let jsonLayerObjsByFilter = mapUtils.filterJsonLayer(state.map, state.jsonLayerObjs, state.jsonLayerObjsByFilter, state.imageRecordsByFilter)
+        store.commit('mapOptions/updateJsonLayerObjsByFilter', jsonLayerObjsByFilter);
       }
     };
     onMounted(() => { });
