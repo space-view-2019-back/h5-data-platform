@@ -508,6 +508,11 @@ const addWmsLayers = function (imageRecords, map) {
   return layerObjs
 }
 
+/**
+ * 添加wms服务图层，并返回存储的图层对象
+ * @param {Object} image 
+ * @param {Object} map 
+ */
 const addWmsLayer = function (image, map) {
   if (!image.previewUrl) return
   let url = image.previewUrl.split('?')[0] + '?'

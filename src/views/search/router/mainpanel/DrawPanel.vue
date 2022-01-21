@@ -85,7 +85,7 @@
         </n-card>
       </n-modal>
     </div>
-    <div class="delAll" @click="delAll">
+    <div :class="[removable ? 'active-delete' : 'deactive-delete']" @click="delAll">
       <n-icon size="28" color="#4c4c4c">
         <trash-outline />
       </n-icon>
@@ -136,6 +136,9 @@ export default {
     const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs);
     const layerObjs = computed(() => store.state.mapOptions.layerObjs);
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
+    const removable = computed(() => {
+      return drawLayerObjs.value.length || Object.keys(layerObjs.value).length
+    })
     const state = reactive({
       map,
       pointBufferRules,//点的缓冲区表单验证
@@ -143,6 +146,7 @@ export default {
       drawLayerObjs,//存储绘制图形的图层信息[]
       layerObjs,//添加到leaflet中的影像图层对象{}
       jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
+      removable,//删除按钮是否可点击
       isShowBufferBox: false,
       buffer: {
         lng: "",
@@ -288,6 +292,20 @@ export default {
   }
   .tip {
     color: rgb(112, 112, 112);
+  }
+  .active-delete {
+    pointer-events: auto;
+    color: #333;
+    .n-icon {
+      color: #333 !important;
+    }
+  }
+  .deactive-delete {
+    pointer-events: none;
+    color: #bbb;
+    .n-icon {
+      color: #bbb !important;
+    }
   }
   .search {
     // height: 48px;
