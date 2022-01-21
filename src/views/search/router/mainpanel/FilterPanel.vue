@@ -255,6 +255,7 @@ export default {
 .filter-content {
   background-color: #fff;
   padding: 10px 15px;
+  color: #333;
   .product-type,
   .image-type,
   .max-gsd,

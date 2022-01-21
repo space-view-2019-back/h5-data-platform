@@ -132,17 +132,16 @@ export default {
   setup(props) {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
-    const isShowResult = store.state.mapOptions.isShowResult;
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);
     const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs);
     const layerObjs = computed(() => store.state.mapOptions.layerObjs);
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
     const state = reactive({
       map,
-      isShowResult,
+      pointBufferRules,//点的缓冲区表单验证
       geometryQueryParms,//几何查询json参数
       drawLayerObjs,//存储绘制图形的图层信息[]
-      layerObjs,//添加到leaflet中的图层对象
+      layerObjs,//添加到leaflet中的影像图层对象{}
       jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
       isShowBufferBox: false,
       buffer: {
@@ -248,7 +247,6 @@ export default {
     return {
       ...toRefs(state),
       ...methods,
-      pointBufferRules,
     };
   },
 };
@@ -266,6 +264,7 @@ export default {
   background-color: #00bfbf15;
 }
 .draw-panel {
+  color: #333;
   span {
     position: relative;
     left: 10px;

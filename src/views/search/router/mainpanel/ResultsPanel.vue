@@ -3,15 +3,21 @@
   <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
     <div class="table">
       <n-data-table
-        ref="table"
+        ref="tableRef"
         @update:checked-row-keys="handleCheck"
         :checked-row-keys="checkedImageKeys"
         :columns="columns"
+        :row-props="rowProps"
+        :row-key="row => row.key"
         :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
         :pagination="pagination"
         striped
         flex-height
       ></n-data-table>
+    </div>
+    <div class="selected-info">
+      <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : imageRecords.length }} 条记录，</span>
+      <span>已选择 {{ checkedImageKeys.length }} 条</span>
     </div>
     <div class="download">
       <n-button round color="#00BFBF" @click="download">下载</n-button>
@@ -32,7 +38,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch } from "vue";
+import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch, toRaw } from "vue";
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
@@ -70,16 +76,31 @@ export default {
       checkedImageKeys,//手动选中的key值,初始值为全不选[]
       layerObjs,//添加到leaflet中的图层对象
       imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
-      pagination: { pageSize: 20, pageSlot: 6 },
+      pagination: { pageSize: 15, pageSlot: 6 },
+      tableRef: null,
+      currentLayer: null,//当前鼠标经过的图层
+      rowProps: (row) => {
+        return {
+          style: 'cursor: pointer;',
+          onMouseover: () => {
+            methods.isActiveCurrentJson(row.geometry, true)
+          },
+          onMouseout: () => {
+            methods.isActiveCurrentJson(row.geometry, false)
+          },
+        }
+      },
       columns: [
         {
           type: "selection",
           fixed: "left",
+          width: 100,
         },
         {
           type: 'expand',
+          fixed: "left",
+          // width: 10,
           renderExpand: (row) => {
-            // return '123'
             return h(
               NDataTable,
               {
@@ -159,6 +180,15 @@ export default {
             }
           };
         }
+      },
+      //激活当前数据行的轮廓
+      isActiveCurrentJson(json, flag) {
+        if (flag) {
+          state.currentLayer = mapUtils.addCurrentGeoJSON(json, toRaw(state.map))
+        } else {
+          state.map.removeLayer(state.currentLayer);
+          state.currentLayer = null;
+        }
       }
     };
     watch(() => state.checkedImageKeys, (newValue, oldValue) => {
@@ -166,7 +196,7 @@ export default {
       let imageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
       //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
       methods.layerControl(imageKeysChanged, newValue)
-    }, { deep: true })
+    }, { deep: true });
     onMounted(() => {
     });
     onUnmounted(() => {
@@ -184,8 +214,14 @@ export default {
   max-height: calc(100vh - 180px);
   background-color: #fff;
   .n-data-table {
-    height: calc(100vh - 260px);
+    height: calc(100vh - 290px);
     font-size: 13px;
+  }
+  .selected-info {
+    text-align: center;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #333;
   }
   /deep/ .n-pagination {
     margin: 0 auto 10px;
@@ -194,10 +230,24 @@ export default {
     border: none;
   }
   /deep/ .n-data-table-base-table {
-    th,
-    td {
+    th {
       text-align: center;
       padding: 7px 0;
+      color: #444;
+    }
+    td {
+      text-align: center;
+      padding: 5px 0;
+      color: #444;
+      font-size: 12px;
+    }
+    .n-data-table-td--expand {
+      // background-color: pink;
+      width: 20px !important;
+    }
+    .n-data-table-th--selection {
+      // background-color: purple;
+      width: 20px !important;
     }
   }
   .download {

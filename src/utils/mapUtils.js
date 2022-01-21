@@ -387,14 +387,6 @@ const addShapefile = function (file, map) {
     reader.readAsArrayBuffer(file);
   });
 }
-/**
- * 更新imageRecords下的所有的geoJson数据
- * @param {Array} imageRecords 
- * @param {Object} map 
- */
-const updateGeoJSON = function (filterImageRecords, map) {
-
-}
 
 /**
  * 加载imageRecords下的所有的geoJson数据
@@ -411,9 +403,9 @@ const addGeoJSON = function (imageRecords, map) {
     geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
     geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
       style: {
-        color: '#ff0000',
+        color: '#ff000066',
         fillColor: "#ff000000",
-        weight: 1
+        weight: 2
       },
       onEachFeature: myonEachFeature,
     }).addTo(map)
@@ -465,6 +457,26 @@ const addGeoJSON = function (imageRecords, map) {
   return geoJsonLayers
 }
 
+/**
+ * 鼠标在表格中onmouseover时激活的图层的geoJson数据
+ * @param {JSON} json 
+ * @param {Object} map 
+ */
+const addCurrentGeoJSON = function (json, map) {
+  let geoJson = JSON.parse(json)
+  geoJson.coordinates[0].forEach(coordinate => {
+    coordinate.reverse();
+  });
+  geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
+  let layer = L.geoJSON(geoJson, {
+    style: {
+      color: '#00FF00',
+      fillColor: "#ff000000",
+      weight: 2
+    },
+  }).addTo(map)
+  return layer
+}
 
 
 
@@ -551,5 +563,6 @@ export default {
   addWmsLayers,
   addWmsLayer,
   addGeoJSON,
-  filterJsonLayer
+  filterJsonLayer,
+  addCurrentGeoJSON
 }
