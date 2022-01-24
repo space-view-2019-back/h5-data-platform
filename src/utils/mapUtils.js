@@ -86,7 +86,6 @@ const drawPmPolygon = function (map) {
 const initDraw = function (map) {
   map.off('mousedown');
   map.off('mouseup');
-  map.dragging.disable(); //关闭拖拽
 }
 
 
@@ -97,10 +96,16 @@ const initDraw = function (map) {
 const drawPolygon = function (map) {
   return new Promise(function (resolve) {
     initDraw(map)
+    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');
     let drawLayerObjs = []
     var points = []
-    var lines = new L.polyline([], { weight: 2 })
-    var tempLines = new L.polygon([])
+    var lines = new L.polyline([], {
+      weight: 2,
+      interactive: false
+    })
+    var tempLines = new L.polygon([], {
+      interactive: false
+    })
     var ls = []
     map.on('click', onClick); //点击地图
     map.on('dblclick', onDoubleClick); //双击完成
@@ -110,7 +115,7 @@ const drawPolygon = function (map) {
       points.push([e.latlng.lat, e.latlng.lng])
       lines.addLatLng(e.latlng)
       map.addLayer(lines)
-      let pointLayer = L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1 })
+      let pointLayer = L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1, interactive: false })
       drawLayerObjs.push(pointLayer)
       map.addLayer(pointLayer)
     }
@@ -136,7 +141,7 @@ const drawPolygon = function (map) {
       lines = new L.polyline([])
       map.off('click', onClick); //点击地图
       map.off('dblclick', onDoubleClick); //双击完成
-      map.dragging.enable()
+      L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
     }
   });
 }
@@ -215,6 +220,7 @@ const drawRectangle = function (mapv) {
   return new Promise(function (resolve) {
     let drawLayerObjs = []
     const map = mapv;
+    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');
     initDraw(map)
     let rectangle
     let tmprec
@@ -241,7 +247,7 @@ const drawRectangle = function (mapv) {
         tmprect.remove()
       }
       //添加临时矩形
-      tmprect = L.rectangle(latlngs, { dashArray: 5 }).addTo(map)
+      tmprect = L.rectangle(latlngs, { dashArray: 5, interactive: false }).addTo(map)
       map.on('click', onDoubleClick);
     }
 
@@ -262,9 +268,9 @@ const drawRectangle = function (mapv) {
       rectangle.addTo(map)
       map.off('click'); //点击地图
       map.off('dblclick'); //双击完成
-      map.dragging.enable()
       let points = latlngsToCoordinates(rectangle._latlngs[0])
       points.push(points[0])
+      L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
       resolve({ points, drawLayerObjs })
       //调整view范围
       // map.fitBounds(latlngs)

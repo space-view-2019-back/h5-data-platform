@@ -70,7 +70,7 @@ export default {
       isFilterPanel,//是否激活过滤条件面板
       isLoading,//是否显示加载标志
       imageRecords,////查询影像结果数据
-      imageRecordsByFilter,//过滤后的影像查询结果
+      imageRecordsByFilter,//过滤后的影像查询结果[]
       isFilterImageRecords,//是否过滤影像查询结果,默认false
       isFoldResult: true,//是否折叠搜索结果
       checkedImageKeys,//手动选中的key值,初始值为全不选[]

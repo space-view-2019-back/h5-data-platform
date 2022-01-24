@@ -65,3 +65,7 @@
     background-color: #ddd;
   }
 }
+//绘制时，鼠标变成铅笔
+.leaflet-cursor-pointer {
+  cursor:url('./assets/img/draw.png'), auto !important;
+}
