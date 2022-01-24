@@ -34,7 +34,11 @@ const drawMark = function (_lng, _lat, map) {
 const drawPoint = function (_lng, _lat, map) {
   let lng = Number(_lng);
   let lat = Number(_lat);
-  let point = L.circle({ lng, lat }, { color: '#FF0000', fillColor: '#FF0000', fillOpacity: 1 });
+  let point = L.circle({ lng, lat }, {
+    color: '#FF0000',
+    fillColor: '#FF0000',
+    fillOpacity: 1
+  });
   point.addTo(map);
 }
 
@@ -84,8 +88,11 @@ const drawPmPolygon = function (map) {
  * @param {Object} map 
  */
 const initDraw = function (map) {
+  map.off('click');
   map.off('mousedown');
   map.off('mouseup');
+  map.off('mousemove')
+  bus.$emit('getLonlat')
 }
 
 
@@ -96,31 +103,43 @@ const initDraw = function (map) {
 const drawPolygon = function (map) {
   return new Promise(function (resolve) {
     initDraw(map)
-    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');
+    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');//画图时，修改鼠标样式为自定义的图片样式
     let drawLayerObjs = []
-    var points = []
-    var lines = new L.polyline([], {
+    let points = []
+    let tempPolygon;//临时多边形
+    let lines = new L.polyline([], {
       weight: 2,
       interactive: false
     })
-    var tempLines = new L.polygon([], {
-      interactive: false
+    let tempLines = new L.polygon([], {
+      interactive: false,
     })
-    var ls = []
+    let ls = []
     map.on('click', onClick); //点击地图
     map.on('dblclick', onDoubleClick); //双击完成
     map.on('mousemove', onMove)
 
     function onClick(e) {
+      if (typeof tempPolygon != 'undefined') {
+        tempPolygon.remove()
+      }
       points.push([e.latlng.lat, e.latlng.lng])
       lines.addLatLng(e.latlng)
       map.addLayer(lines)
-      let pointLayer = L.circle(e.latlng, { color: '#ff0000', fillColor: 'ff0000', fillOpacity: 1, interactive: false })
+      let pointLayer = L.circle(e.latlng, {
+        color: '#ff0000',
+        fillColor: 'ff0000',
+        fillOpacity: 1,
+        interactive: false
+      })
       drawLayerObjs.push(pointLayer)
       map.addLayer(pointLayer)
     }
 
     function onMove(e) {
+      if (typeof tempPolygon != 'undefined') {
+        tempPolygon.remove()
+      }
       if (points.length > 0) {
         ls = [points[points.length - 1],
         [e.latlng.lat, e.latlng.lng]
@@ -128,9 +147,17 @@ const drawPolygon = function (map) {
         tempLines.setLatLngs(ls)
         map.addLayer(tempLines)
       }
+      if (points.length > 1) {
+        tempPolygon = L.polygon([...points, [e.latlng.lat, e.latlng.lng]], {
+          interactive: false
+        }).addTo(map)
+      }
     }
 
     function onDoubleClick(e) {
+      if (typeof tempPolygon != 'undefined') {
+        tempPolygon.remove()
+      }
       let drawLayerObj = L.polygon([points]).addTo(map)
       drawLayerObjs.push(lines, tempLines, drawLayerObj)
       reverseLatlng(points) //反转纬经度为经纬度
@@ -139,8 +166,8 @@ const drawPolygon = function (map) {
       resolve({ points, drawLayerObjs })
       points = []
       lines = new L.polyline([])
-      map.off('click', onClick); //点击地图
-      map.off('dblclick', onDoubleClick); //双击完成
+      map.off('click'); //点击地图
+      map.off('dblclick'); //双击完成
       L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
     }
   });
@@ -218,10 +245,10 @@ const drawPolygon = function (map) {
  */
 const drawRectangle = function (mapv) {
   return new Promise(function (resolve) {
-    let drawLayerObjs = []
     const map = mapv;
-    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');
     initDraw(map)
+    let drawLayerObjs = []
+    L.DomUtil.addClass(map._container, 'leaflet-cursor-pointer');
     let rectangle
     let tmprec
     let tmprect
