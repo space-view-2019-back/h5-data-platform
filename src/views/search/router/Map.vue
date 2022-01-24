@@ -1,11 +1,15 @@
 <template>
   <div id="map">
-    <div class="lnglat" v-show="lng">经度: {{ lng }} , 纬度: {{ lat }}</div>
+    <div class="lnglat" v-show="lng">经度 : {{ lng }} , 纬度 : {{ lat }}</div>
+    <div class="area" v-show="area">
+      <span>面积 : {{ area }}</span>
+      <sup>2</sup>
+    </div>
   </div>
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, onUnmounted } from "vue";
+import { reactive, onMounted, toRefs, onUnmounted, computed } from "vue";
 import * as L from "leaflet";
 import { useStore } from "vuex";
 import bus from "@/utils/bus.js";
@@ -14,13 +18,24 @@ export default {
   name: "Map",
   setup(props) {
     const store = useStore();
+    const area = computed(() => {
+      let tempArea = store.state.mapOptions.area;
+      if (tempArea === '') {
+        return false
+      } else {
+        let area = tempArea > 10000000 ? (tempArea / 1000000).toFixed(2) + ' Km' : tempArea.toFixed(2) + ' m'
+        return area
+      }
+
+    })
     const state = reactive({
-      map: null,
+      map: null,//地图实例
       TDTLayer: null,
       TDTLabel: null,
-      wmsLayer: null,
-      lng: "",
-      lat: "",
+      wmsLayer: null,//wms图层
+      lng: "",//经度
+      lat: "",//纬度
+      area,//感兴趣区域面积
     });
     const methods = {
       initDate() {
@@ -62,11 +77,11 @@ export default {
           }, 20);
         });
       },
-      addShpScript(){
-        let url='/src/utils/leaflet.shpfile.js'
+      addShpScript() {
+        let url = '/src/utils/leaflet.shpfile.js'
         let script = document.createElement('script')
-        script.setAttribute('type',"module")
-        script.setAttribute('src',url)
+        script.setAttribute('type', "module")
+        script.setAttribute('src', url)
         document.getElementsByTagName('body')[0].appendChild(script);
       }
     };
@@ -99,7 +114,20 @@ export default {
     z-index: 999;
     color: #fff;
     padding: 2px 6px;
-    background-color: #00BFBF;
+    background-color: #00bfbf;
+    border-radius: 5px;
+  }
+  .area {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    width: 120px;
+    margin-left: -70px;
+    text-align: center;
+    z-index: 999;
+    color: #fff;
+    padding: 2px 6px;
+    background-color: #00bfbf;
     border-radius: 5px;
   }
 }

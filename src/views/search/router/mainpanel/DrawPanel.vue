@@ -91,7 +91,7 @@
       </n-icon>
       <span>删除所有</span>
     </div>
-    <div class="search">
+    <div :class="[isShowQuery ? 'active-search' : 'deactive-search']">
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
@@ -139,6 +139,9 @@ export default {
     const removable = computed(() => {
       return drawLayerObjs.value.length || Object.keys(layerObjs.value).length
     })
+    const isShowQuery = computed(() => {
+      return store.state.mapOptions.polygon.length > 0
+    });
     const state = reactive({
       map,
       pointBufferRules,//点的缓冲区表单验证
@@ -147,6 +150,7 @@ export default {
       layerObjs,//添加到leaflet中的影像图层对象{}
       jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
       removable,//删除按钮是否可点击
+      isShowQuery,//是否激活可查询条件
       isShowBufferBox: false,
       buffer: {
         lng: "",
@@ -161,18 +165,31 @@ export default {
       //绘制多边形
       async drawPolygon() {
         window.$message.info("点击开始绘制，双击结束绘制");
-        mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层(下同)
-        let { points, drawLayerObjs } = await mapUtils.drawPolygon(state.map);//绘制图形
-        store.commit('mapOptions/addPointsArr', points);//存储多边形的点集合，用于空间查询(下同)
-        store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储已经绘制图形的图层信息(下同)
+        mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
+        let { points, drawLayerObjs, area } = await mapUtils.drawPolygon(state.map);//绘制图形
+        if (area > 1000000000000 || points.length > 1000) {
+          window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+          mapUtils.removeAll(state.map)//删除所有图形和影像服务
+        } else if (area >= 0 && points.length <= 1000) {
+          store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
+          store.commit('mapOptions/addPointsArr', points);//存储多边形的点集合，用于空间查询
+          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储已经绘制图形的图层信息
+        }
+
       },
       //绘制矩形
       async drawRectangle() {
         window.$message.info("点击拖拽完成矩形绘制");
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
-        let { points, drawLayerObjs } = await mapUtils.drawRectangle(state.map);
-        store.commit('mapOptions/addPointsArr', points);
-        store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+        let { points, drawLayerObjs, area } = await mapUtils.drawRectangle(state.map);
+        if (area > 1000000000000 || points.length > 1000) {
+          window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+          mapUtils.removeAll(state.map)//删除所有图形和影像服务
+        } else if (area >= 0 && points.length <= 1000) {
+          store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
+          store.commit('mapOptions/addPointsArr', points);
+          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+        }
       },
       //绘制点的缓冲区
       drawPointBuffer() {
@@ -185,9 +202,19 @@ export default {
             markPromise.then(markLayerObj => drawLayerObjs.push(markLayerObj))
             let bufferPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
             bufferPromise.then(buffer => {
-              drawLayerObjs.push(buffer.drawLayerObj)
-              store.commit('mapOptions/addPointsArr', buffer.points);
-              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+              // store.commit('mapOptions/addPointsArr', buffer.points);
+              // store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+
+              if (buffer.area > 1000000000000 || buffer.points.length > 1000) {
+                window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+                mapUtils.removeAll(state.map)//删除所有图形和影像服务
+              } else if (buffer.area >= 0 && buffer.points.length <= 1000) {
+                drawLayerObjs.push(buffer.drawLayerObj)
+                store.commit('mapOptions/setArea', buffer.area);//存储感兴趣区域面积
+                store.commit('mapOptions/addPointsArr', buffer.points);
+                store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+              }
+
             })
           } else {
             window.$message.error("输入不合法");
@@ -206,13 +233,25 @@ export default {
           let fileFormat = file.name.split('.')[1]
           mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
           if (fileFormat === 'kml') {
-            let { points, drawLayerObjs } = await mapUtils.addKml(file, state.map)
-            store.commit('mapOptions/addPointsArr', points);
-            store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+            let { points, drawLayerObjs, area } = await mapUtils.addKml(file, state.map)
+            if (area > 1000000000000 || points.length > 1000) {
+              window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+              mapUtils.removeAll(state.map)//删除所有图形和影像服务
+            } else if (area >= 0 && points.length <= 1000) {
+              store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
+              store.commit('mapOptions/addPointsArr', points);
+              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+            }
           } else if (fileFormat === 'zip') {
-            let { points, drawLayerObjs } = await mapUtils.addShapefile(file, state.map)
-            store.commit('mapOptions/addPointsArr', points);
-            store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+            let { points, drawLayerObjs, area } = await mapUtils.addShapefile(file, state.map)
+            if (area > 1000000000000 || points.length > 1000) {
+              window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+              mapUtils.removeAll(state.map)//删除所有图形和影像服务
+            } else if (area >= 0 && points.length <= 1000) {
+              store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
+              store.commit('mapOptions/addPointsArr', points);
+              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+            }
           }
         }
       },
@@ -307,12 +346,10 @@ export default {
       color: #bbb !important;
     }
   }
-  .search {
-    // height: 48px;
+  .active-search {
     display: flex;
     justify-content: center;
     align-items: center;
-    // background-color: #00BFBF;
     .n-button {
       color: #fff;
       font-size: 16px;
@@ -323,6 +360,18 @@ export default {
       width: 200px;
       color: #ddd;
       background-color: #009c9c;
+    }
+  }
+  .deactive-search {
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    .n-button {
+      color: #fff;
+      font-size: 16px;
+      width: 200px;
+      background-color: #bde7e7;
     }
   }
   .search:hover {

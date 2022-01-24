@@ -13,6 +13,10 @@ export default {
     updateMap(state: any, value: {}) {
       state.map = value
     },
+    //更新感兴趣区域的面积
+    setArea(state: any, value: string) {
+      state.area = value
+    },
     //影像搜索结果面板显示与隐藏
     toggleShowResult(state: any, value: boolean) {
       if (value !== undefined) {
@@ -110,6 +114,7 @@ export default {
     },
     //删除所有
     deleteAll(state: any) {
+      state.area = '';//清空感兴趣区域面积
       state.drawLayerObjs = [];//清空存储绘制图形的图层信息
       state.polygon = [];//清除查询参数
       state.checkedImageKeys = [];//清除ResultsPanel.vue的数据选中状态
@@ -126,6 +131,7 @@ export default {
     map: null,//leaflet地图实例
     lng: '',//右下角经度
     lat: '',//右下角纬度
+    area: '',//绘制图形的面积
     isShowResult: false, //搜索之后的影像结果展示面板
     isDrawPanel: false, //显示绘制面板
     isFilterPanel: false, //显示影像过滤条件面板

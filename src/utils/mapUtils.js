@@ -6,6 +6,19 @@ import * as turf from '@turf/turf'
 import 'proj4leaflet';
 
 /**
+ * 初始化绘制
+ * @param {Object} map 
+ */
+const initDraw = function (map) {
+  map.off('click');
+  map.off('mousedown');
+  map.off('mouseup');
+  map.off('mousemove')
+  bus.$emit('getLonlat')
+  L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
+}
+
+/**
  * 添加标注
  * @param {Object} map 
  */
@@ -48,6 +61,7 @@ const drawPoint = function (_lng, _lat, map) {
  */
 const pointBuffer = function (_lng, _lat, _radius, map) {
   return new Promise(function (resolve) {
+    initDraw(map)
     let lng = Number(_lng);
     let lat = Number(_lat);
     let radius = Number(_radius);
@@ -66,7 +80,8 @@ const pointBuffer = function (_lng, _lat, _radius, map) {
     const drawLayerObj = L.Proj.geoJson(buffered, {
       style: bufferstyle,
     });
-    resolve({ points, drawLayerObj });
+    let area = calArea(points);
+    resolve({ points, drawLayerObj, area });
     const bounds = drawLayerObj.getBounds();
     map.fitBounds(bounds);
     drawLayerObj.addTo(map);
@@ -82,19 +97,6 @@ const drawPmPolygon = function (map) {
     snappable: true,
   });
 }
-
-/**
- * 初始化绘制
- * @param {Object} map 
- */
-const initDraw = function (map) {
-  map.off('click');
-  map.off('mousedown');
-  map.off('mouseup');
-  map.off('mousemove')
-  bus.$emit('getLonlat')
-}
-
 
 /**
  * 独立封装画多边形
@@ -163,7 +165,8 @@ const drawPolygon = function (map) {
       reverseLatlng(points) //反转纬经度为经纬度
       let lastPoint = points.pop()
       points.unshift(lastPoint)
-      resolve({ points, drawLayerObjs })
+      let area = calArea(points);
+      resolve({ points, drawLayerObjs, area })
       points = []
       lines = new L.polyline([])
       map.off('click'); //点击地图
@@ -298,12 +301,35 @@ const drawRectangle = function (mapv) {
       let points = latlngsToCoordinates(rectangle._latlngs[0])
       points.push(points[0])
       L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
-      resolve({ points, drawLayerObjs })
+      let area = calArea(points);
+      resolve({ points, drawLayerObjs, area })
       //调整view范围
       // map.fitBounds(latlngs)
     }
   });
 }
+
+/**
+ * 根据点数组计算面积
+ * @param {Array} points 
+ */
+function calArea(points) {
+  let pointsCount = points.length,
+    area = 0.0,
+    d2r = Math.PI / 180,
+    p1, p2;
+  if (pointsCount > 2) {
+    for (var i = 0; i < pointsCount; i++) {
+      p1 = points[i];
+      p2 = points[(i + 1) % pointsCount];
+      area += ((p2[0] - p1[0]) * d2r) *
+        (2 + Math.sin(p1[1] * d2r) + Math.sin(p2[1] * d2r));
+    }
+    area = area * 6378137.0 * 6378137.0 / 2.0;
+  }
+  return Math.abs(area)
+}
+
 
 /**
  * 删除所有图形,底图满足layer._container.tagName === 'DIV'
@@ -381,7 +407,8 @@ const addKml = function (file, map) {
           const track = new L.KML(kml);
           let points = latlngsToCoordinates(track.latLngs)
           drawLayerObjs.push(track)
-          resolve({ points, drawLayerObjs })
+          let area = calArea(points);
+          resolve({ points, drawLayerObjs, area })
           map.addLayer(track);
           // Adjust map to show the kml
           const bounds = track.getBounds();
@@ -407,7 +434,8 @@ const addShapefile = function (file, map) {
       setTimeout(() => {
         for (let key in shpfile._layers) {
           let points = shpfile._layers[key].feature.geometry.coordinates[0]
-          resolve({ points, drawLayerObjs })
+          let area = calArea(points);
+          resolve({ points, drawLayerObjs, area })
           return
         }
       }, 0);
