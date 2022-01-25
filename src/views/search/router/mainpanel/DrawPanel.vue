@@ -40,7 +40,7 @@
         </n-card>
       </n-modal>
     </div>
-    <div class="upload" @click="uploadClick">
+    <div class="upload" @click.once="uploadClick">
       <n-icon size="28" color="#4c4c4c">
         <cloud-upload />
       </n-icon>
@@ -59,7 +59,7 @@
         <span>Import Session</span>
       </n-upload>
     </div>-->
-    <div class="imageID">
+    <!-- <div class="imageID">
       <div @click="isShowImageSearchBox = true">
         <n-icon size="28" color="#4c4c4c">
           <Search />
@@ -84,24 +84,42 @@
           </div>
         </n-card>
       </n-modal>
-    </div>
+    </div>-->
     <div :class="[removable ? 'active-delete' : 'deactive-delete']" @click="delAll">
       <n-icon size="28" color="#4c4c4c">
         <trash-outline />
       </n-icon>
-      <span>删除所有</span>
+      <span>重置</span>
     </div>
     <div :class="[isShowQuery ? 'active-search' : 'deactive-search']">
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
+  <n-modal v-model:show="isShowModal" :mask-closable="false">
+    <n-card style="width: 400px;height: 180px;" :bordered="false">
+      <h3 class="modal-title">
+        <n-icon size="28" color="#4c4c4c">
+          <warning-outline />
+        </n-icon>
+        <span>&nbsp;感兴趣区域规则:</span>
+      </h3>
+      <div class="modal-content">
+        <p>1. 面积必须小于100,0000Km²</p>
+        <p>2. 节点必须小于500个</p>
+        <p>3. 必须只有一个多边形</p>
+      </div>
+      <template #footer>
+        <n-button color="#00bfbf" @click="isShowModal = false">关闭</n-button>
+      </template>
+    </n-card>
+  </n-modal>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs, computed, toRaw } from "vue";
 import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
-import { Earth, Search, TrashOutline } from '@vicons/ionicons5'
+import { Earth, Search, TrashOutline, WarningOutline } from '@vicons/ionicons5'
 import { DrawPolygon } from '@vicons/fa'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
@@ -127,7 +145,8 @@ export default {
     NInput,
     NButton,
     NForm,
-    NFormItem
+    NFormItem,
+    WarningOutline
   },
   setup(props) {
     const store = useStore();
@@ -142,6 +161,8 @@ export default {
     const isShowQuery = computed(() => {
       return store.state.mapOptions.polygon.length > 0
     });
+    const MAX_AREA = 1000000000000;//感兴趣区域最大面积
+    const MAX_VERTIVES = 500;//感兴趣区域最大节点数
     const state = reactive({
       map,
       pointBufferRules,//点的缓冲区表单验证
@@ -151,6 +172,7 @@ export default {
       jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
       removable,//删除按钮是否可点击
       isShowQuery,//是否激活可查询条件
+      isShowModal: false,//是否展示多边形条件规则的模态框
       isShowBufferBox: false,
       buffer: {
         lng: "",
@@ -167,13 +189,13 @@ export default {
         window.$message.info("点击开始绘制，双击结束绘制");
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
         let { points, drawLayerObjs, area } = await mapUtils.drawPolygon(state.map);//绘制图形
-        if (area > 1000000000000 || points.length > 1000) {
-          window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+        if (area > MAX_AREA || points.length > MAX_VERTIVES) {
+          state.isShowModal = true//显示警告信息
           mapUtils.removeAll(state.map)//删除所有图形和影像服务
-        } else if (area >= 0 && points.length <= 1000) {
+        } else if (area >= 0 && points.length <= MAX_VERTIVES) {
           store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
-          store.commit('mapOptions/addPointsArr', points);//存储多边形的点集合，用于空间查询
-          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储已经绘制图形的图层信息
+          store.commit('mapOptions/addPointsArr', points);//存储感兴趣区域点集合，用于空间查询
+          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
         }
 
       },
@@ -182,10 +204,10 @@ export default {
         window.$message.info("点击拖拽完成矩形绘制");
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
         let { points, drawLayerObjs, area } = await mapUtils.drawRectangle(state.map);
-        if (area > 1000000000000 || points.length > 1000) {
-          window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+        if (area > MAX_AREA || points.length > MAX_VERTIVES) {
+          state.isShowModal = true//显示警告信息
           mapUtils.removeAll(state.map)//删除所有图形和影像服务
-        } else if (area >= 0 && points.length <= 1000) {
+        } else if (area >= 0 && points.length <= MAX_VERTIVES) {
           store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
           store.commit('mapOptions/addPointsArr', points);
           store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
@@ -202,13 +224,10 @@ export default {
             markPromise.then(markLayerObj => drawLayerObjs.push(markLayerObj))
             let bufferPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
             bufferPromise.then(buffer => {
-              // store.commit('mapOptions/addPointsArr', buffer.points);
-              // store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
-
-              if (buffer.area > 1000000000000 || buffer.points.length > 1000) {
-                window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+              if (buffer.area > MAX_AREA || buffer.points.length > MAX_VERTIVES) {
+                state.isShowModal = true//显示警告信息
                 mapUtils.removeAll(state.map)//删除所有图形和影像服务
-              } else if (buffer.area >= 0 && buffer.points.length <= 1000) {
+              } else if (buffer.area >= 0 && buffer.points.length <= MAX_VERTIVES) {
                 drawLayerObjs.push(buffer.drawLayerObj)
                 store.commit('mapOptions/setArea', buffer.area);//存储感兴趣区域面积
                 store.commit('mapOptions/addPointsArr', buffer.points);
@@ -227,6 +246,10 @@ export default {
         store.commit('mapOptions/deleteAll');//清空vuex中保存的相关数据
       },
       //导入kml或shp
+      uploadClick() {
+        window.$message.info("仅支持单个多边形");
+      },
+      //导入kml或shp
       async handleFileSelect(evt) {
         if (evt.event) {
           let file = evt.fileList[0].file;
@@ -234,20 +257,20 @@ export default {
           mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
           if (fileFormat === 'kml') {
             let { points, drawLayerObjs, area } = await mapUtils.addKml(file, state.map)
-            if (area > 1000000000000 || points.length > 1000) {
-              window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+            if (area > MAX_AREA || points.length > MAX_VERTIVES) {
+              state.isShowModal = true//显示警告信息
               mapUtils.removeAll(state.map)//删除所有图形和影像服务
-            } else if (area >= 0 && points.length <= 1000) {
+            } else if (area >= 0 && points.length <= MAX_VERTIVES) {
               store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
               store.commit('mapOptions/addPointsArr', points);
               store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
             }
           } else if (fileFormat === 'zip') {
             let { points, drawLayerObjs, area } = await mapUtils.addShapefile(file, state.map)
-            if (area > 1000000000000 || points.length > 1000) {
-              window.$message.error("面积大于100,0000Km², 或节点超过1000个");
+            if (area > MAX_AREA || points.length > MAX_VERTIVES) {
+              state.isShowModal = true//显示警告信息
               mapUtils.removeAll(state.map)//删除所有图形和影像服务
-            } else if (area >= 0 && points.length <= 1000) {
+            } else if (area >= 0 && points.length <= MAX_VERTIVES) {
               store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
               store.commit('mapOptions/addPointsArr', points);
               store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
@@ -267,7 +290,7 @@ export default {
         store.commit('mapOptions/hiddenShowLoading', true);//显示加载按钮
         const url = 'http://192.168.10.106:9033/search/datasets/search';
         try {
-          const images = await http.post(url, {})
+          const images = await http.post(url, state.geometryQueryParms)
           mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)
           mapUtils.removeDrawLayer(state.map, state.layerObjs)
           store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
@@ -347,6 +370,7 @@ export default {
     }
   }
   .active-search {
+    pointer-events: auto;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -376,6 +400,23 @@ export default {
   }
   .search:hover {
     background-color: #fff;
+  }
+}
+.n-modal {
+  /deep/ .n-card__content {
+    padding: 10px 10px 30px 20px !important;
+  }
+  .modal-title {
+    margin: 10px 0;
+  }
+  .modal-content {
+    margin-left: 5px;
+  }
+  .n-button {
+    position: absolute;
+    margin: 10px;
+    right: 10px;
+    bottom: 0;
   }
 }
 </style>

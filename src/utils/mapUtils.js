@@ -81,6 +81,7 @@ const pointBuffer = function (_lng, _lat, _radius, map) {
       style: bufferstyle,
     });
     let area = calArea(points);
+    reverseLatlng(points) //反转经纬度为纬经度
     resolve({ points, drawLayerObj, area });
     const bounds = drawLayerObj.getBounds();
     map.fitBounds(bounds);
@@ -160,9 +161,10 @@ const drawPolygon = function (map) {
       if (typeof tempPolygon != 'undefined') {
         tempPolygon.remove()
       }
-      let drawLayerObj = L.polygon([points]).addTo(map)
+      let drawLayerObj = L.polygon([points], {
+        interactive: false
+      }).addTo(map)
       drawLayerObjs.push(lines, tempLines, drawLayerObj)
-      reverseLatlng(points) //反转纬经度为经纬度
       let lastPoint = points.pop()
       points.unshift(lastPoint)
       let area = calArea(points);
@@ -299,6 +301,7 @@ const drawRectangle = function (mapv) {
       map.off('click'); //点击地图
       map.off('dblclick'); //双击完成
       let points = latlngsToCoordinates(rectangle._latlngs[0])
+      reverseLatlng(points) //反转经纬度为纬经度
       points.push(points[0])
       L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
       let area = calArea(points);
@@ -322,8 +325,8 @@ function calArea(points) {
     for (var i = 0; i < pointsCount; i++) {
       p1 = points[i];
       p2 = points[(i + 1) % pointsCount];
-      area += ((p2[0] - p1[0]) * d2r) *
-        (2 + Math.sin(p1[1] * d2r) + Math.sin(p2[1] * d2r));
+      area += ((p2[1] - p1[1]) * d2r) *
+        (2 + Math.sin(p1[0] * d2r) + Math.sin(p2[0] * d2r));
     }
     area = area * 6378137.0 * 6378137.0 / 2.0;
   }
@@ -408,6 +411,7 @@ const addKml = function (file, map) {
           let points = latlngsToCoordinates(track.latLngs)
           drawLayerObjs.push(track)
           let area = calArea(points);
+          reverseLatlng(points)
           resolve({ points, drawLayerObjs, area })
           map.addLayer(track);
           // Adjust map to show the kml
@@ -435,6 +439,7 @@ const addShapefile = function (file, map) {
         for (let key in shpfile._layers) {
           let points = shpfile._layers[key].feature.geometry.coordinates[0]
           let area = calArea(points);
+          reverseLatlng(points)
           resolve({ points, drawLayerObjs, area })
           return
         }
@@ -464,7 +469,7 @@ const addGeoJSON = function (imageRecords, map) {
     geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
     geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
       style: {
-        color: '#ff000066',
+        color: '#ff000055',
         fillColor: "#ff000000",
         weight: 2
       },
@@ -538,8 +543,6 @@ const addCurrentGeoJSON = function (json, map) {
   }).addTo(map)
   return layer
 }
-
-
 
 /**
  * 添加wms服务图层，并返回存储的图层对象

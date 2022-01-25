@@ -148,7 +148,17 @@ export default {
   }),
   getters: {
     geometryQueryParms(state: any) {
-      const polygonObj = { type: "Polygon", coordinates: state.polygon }
+      let geoJsonStr = JSON.stringify({
+        type: "Polygon",
+        coordinates: [state.polygon]
+      })
+      const polygonObj = {
+        geoJson: geoJsonStr,
+        page: {
+          size: 50,
+          current: 1
+        }
+      }
       return JSON.stringify(polygonObj)
     }
   }

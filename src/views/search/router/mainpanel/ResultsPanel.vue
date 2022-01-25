@@ -32,15 +32,18 @@
   <!-- 蒙板 -->
   <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
   <!-- 点击搜索后的加载动画 -->
-  <div v-show="isLoading" class="load-overlay">
+  <!-- <div v-show="isLoading" class="load-overlay">
     <n-spin size="large" />
-  </div>
+  </div>-->
+  <n-modal v-model:show="isLoading" :mask-closable="false">
+    <n-spin />
+  </n-modal>
 </template>
 
 <script>
 import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch, toRaw } from "vue";
 import { useStore } from "vuex";
-import { NDataTable, NButton, NCollapseTransition, NSpin } from "naive-ui";
+import { NDataTable, NButton, NCollapseTransition, NSpin, NModal } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 
 export default {
@@ -49,7 +52,8 @@ export default {
     NDataTable,
     NButton,
     NCollapseTransition,
-    NSpin
+    NSpin,
+    NModal
   },
   setup(props) {
     const store = useStore();
@@ -94,7 +98,6 @@ export default {
         {
           type: "selection",
           fixed: "left",
-          width: 100,
         },
         {
           type: 'expand',
@@ -124,13 +127,13 @@ export default {
         },
         {
           title: "数据集",
-          key: "satelliteEnName",
+          key: "satelliteCnName",
           width: 60,
           fixed: "left",
           sorter: 'default'
         },
         {
-          title: "日期",
+          title: "成像日期",
           key: "date",
           width: 70,
           fixed: "left",
@@ -230,8 +233,8 @@ export default {
     border: none;
   }
   /deep/ .n-data-table-base-table {
-    th {
-      text-align: center;
+    th:nth-of-type(n + 2) {
+      text-align: right;
       padding: 7px 0;
       color: #444;
     }
@@ -242,11 +245,9 @@ export default {
       font-size: 12px;
     }
     .n-data-table-td--expand {
-      // background-color: pink;
       width: 20px !important;
     }
     .n-data-table-th--selection {
-      // background-color: purple;
       width: 20px !important;
     }
   }
@@ -275,19 +276,6 @@ export default {
   height: 100%;
   background-color: rgba(0, 0, 0, 0.5);
 }
-.load-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  width: 100vw;
-  height: 70vh;
-  display: flex;
-  justify-content: center;
-  /deep/ .n-spin {
-    --size: 60px !important;
-  }
-}
 /deep/ .metadataTabel {
   margin: -5px auto;
   width: 300px;
@@ -299,7 +287,13 @@ export default {
   td {
     text-align: center;
     padding: 1px 5px !important;
-    background-color: rgb(228, 228, 228);
+    background-color: rgb(228, 228, 228) !important;
+  }
+}
+.n-modal {
+  box-shadow: none;
+  /deep/ .n-spin {
+    --size: 48px !important;
   }
 }
 </style>
