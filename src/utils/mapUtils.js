@@ -56,7 +56,7 @@ const drawPoint = function (_lng, _lat, map) {
 }
 
 /**
- * 缓冲区
+ * 点缓冲区，返回圆
  * @param {Object} map 
  */
 const pointBuffer = function (_lng, _lat, _radius, map) {
@@ -86,6 +86,89 @@ const pointBuffer = function (_lng, _lat, _radius, map) {
     const bounds = drawLayerObj.getBounds();
     map.fitBounds(bounds);
     drawLayerObj.addTo(map);
+  });
+}
+
+/**
+ * 墨卡托算法，面积在赤道比较准，两级依次减小
+ * 点缓冲区，返回矩形map, lng, lat, width, height
+ * @param {Object} map
+ * @param {number} lng 
+ * @param {number} lat
+ * @param {number} width
+ * @param {number} height
+ */
+const pointRectBuffer2 = function (map, lng, lat, width, height) {
+  return new Promise(function (resolve) {
+    initDraw(map)
+    let latlngs;
+    let xy = lonLat2WebMercator2(114, 23);
+    console.log(xy);
+    let ll = webMercator2lonLat(xy.x, xy.y)
+    console.log(ll);
+    let { x, y } = lonLat2WebMercator2(Number(lng), Number(lat));
+    console.log(x, y);
+    width = width * 1000 //单位转换，Km转成m
+    height = height * 1000
+    //计算左上角经纬度
+    let latlng0 = webMercator2lonLat(x - width / 2, y + height / 2)
+    //计算右下角经纬度
+    let latlng1 = webMercator2lonLat(x + width / 2, y - height / 2)
+    latlngs = [latlng0, latlng1]
+    const drawLayerObj = L.rectangle(latlngs, {
+      color: '#3388ff',
+      fillOpacity: 0.2,
+      weight: 2.5
+    })
+    drawLayerObj.addTo(map)
+
+    let points = latlngsToCoordinates(drawLayerObj._latlngs[0])
+    reverseLatlng(points)
+    points.push(points[0])
+    let area = calArea(points)
+    let bounds = drawLayerObj.getBounds()
+    map.fitBounds(bounds);
+    resolve({ points, drawLayerObj, area })
+  });
+}
+
+/**
+ * 一般算法，面积在任何地方都相等
+ * 点缓冲区，返回矩形map, lng, lat, width, height
+ * @param {Object} map
+ * @param {number} lng 
+ * @param {number} lat
+ * @param {number} width
+ * @param {number} height
+ */
+const pointRectBuffer = function (map, lng, lat, width, height) {
+  return new Promise(function (resolve) {
+    initDraw(map)
+    let latlngs
+    let drawLayerObjs = []
+    //在经线上，纬度每差1度,实地距离大约为111.32千米。即距离差1km，纬度相差1/111.32度
+    //在纬线上，经度每差1度,实际距离为111.32×cosθ千米。即经度差1km，纬度差1/(111.32*cosθ),θ代表纬度
+    let diffLat = height / 111.32;
+    let diffLng = Math.abs(width / (111.32 * Math.cos(lat / 180 * Math.PI)))
+    //计算左上角经纬度
+    let latlng0 = [Number(lat) + diffLat / 2, Number(lng) - diffLng / 2]
+    //计算右下角经纬度
+    let latlng1 = [Number(lat) - diffLat / 2, Number(lng) + diffLng / 2]
+    latlngs = [latlng0, latlng1]
+    let rectangle = L.rectangle(latlngs, {
+      color: '#3388ff',
+      fillOpacity: 0.2,
+      weight: 2.5
+    })
+    rectangle.addTo(map)
+    drawLayerObjs.push(rectangle)
+    let points = latlngsToCoordinates(rectangle._latlngs[0])
+    reverseLatlng(points)
+    points.push(points[0])
+    let area = calArea(points)
+    let bounds = rectangle.getBounds()
+    map.fitBounds(bounds);
+    resolve({ points, drawLayerObjs, area })
   });
 }
 
@@ -313,28 +396,6 @@ const drawRectangle = function (mapv) {
 }
 
 /**
- * 根据点数组计算面积
- * @param {Array} points 
- */
-function calArea(points) {
-  let pointsCount = points.length,
-    area = 0.0,
-    d2r = Math.PI / 180,
-    p1, p2;
-  if (pointsCount > 2) {
-    for (var i = 0; i < pointsCount; i++) {
-      p1 = points[i];
-      p2 = points[(i + 1) % pointsCount];
-      area += ((p2[1] - p1[1]) * d2r) *
-        (2 + Math.sin(p1[0] * d2r) + Math.sin(p2[0] * d2r));
-    }
-    area = area * 6378137.0 * 6378137.0 / 2.0;
-  }
-  return Math.abs(area)
-}
-
-
-/**
  * 删除所有图形,底图满足layer._container.tagName === 'DIV'
  * 点线面满足layer._container = undefined
  * wms满足layer.wmsParams != undefined
@@ -410,9 +471,10 @@ const addKml = function (file, map) {
           const track = new L.KML(kml);
           let points = latlngsToCoordinates(track.latLngs)
           drawLayerObjs.push(track)
-          let area = calArea(points);
           reverseLatlng(points)
-          resolve({ points, drawLayerObjs, area })
+          let multiPolygon = splitPolygon(points)
+          let area = calMultiPolygonArea(multiPolygon);
+          resolve({ points: multiPolygon, drawLayerObjs, area })
           map.addLayer(track);
           // Adjust map to show the kml
           const bounds = track.getBounds();
@@ -596,6 +658,43 @@ const addWmsLayer = function (image, map) {
   return layer
 }
 
+/**
+ * 根据点数组计算面积
+ * @param {Array<Array<number>>} points
+ */
+function calArea(points) {
+  console.log(points);
+  let pointsCount = points.length,
+    area = 0.0,
+    d2r = Math.PI / 180,
+    p1, p2;
+  if (pointsCount > 2) {
+    for (var i = 0; i < pointsCount; i++) {
+      p1 = points[i];
+      p2 = points[(i + 1) % pointsCount];
+      area += ((p2[1] - p1[1]) * d2r) * (2 + Math.sin(p1[0] * d2r) + Math.sin(p2[0] * d2r));
+    }
+    area = area * 6378137.0 * 6378137.0 / 2.0;
+  }
+  return Math.abs(area)
+}
+/**
+ * 根据点数组计算多个多边形的面积
+ * @param {Array} points 
+*/
+function calMultiPolygonArea(points) {
+  if (isNaN(points[0][0])) {
+    //多个多边形
+    let areas = 0.0;
+    points.forEach(polygon => {
+      areas += calArea(polygon)
+    })
+    return areas
+  } else {
+    //单个多边形
+    return calArea(points)
+  }
+}
 
 /**
  * latlngs 转成 coordinates，即[{lat:32,lng:120},{lat:22,lng:125}]转成[[120,32],[125,22]]
@@ -617,11 +716,62 @@ function reverseLatlng(coordinates) {
   })
 }
 
+/**
+ * 经纬度转web墨卡托
+ * [114.32894, 30.585748] => [12727039.383734727, 3579066.6894065146]
+ */
+function lonLat2WebMercator(lng, lat) {
+  let earthRad = 6378137.0;
+  let x = lng * Math.PI / 180 * earthRad;
+  let a = lat * Math.PI / 180;
+  let y = earthRad / 2 * Math.log((1.0 + Math.sin(a)) / (1.0 - Math.sin(a)));
+  return { x, y };
+}
+
+function lonLat2WebMercator2(lng, lat) {
+  var x = Number(lng) * 20037508.34 / 180;
+  var y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180);
+  y = y * 20037508.34 / 180;
+  return { x, y };
+}
+
+/**
+ * web墨卡托转经纬度
+ */
+function webMercator2lonLat(x, y) {
+  let lng = x / 20037508.34 * 180;
+  let lat = y / 20037508.34 * 180;
+  lat = 180 / Math.PI * (2 * Math.atan(Math.exp(lat * Math.PI / 180)) - Math.PI / 2);
+  return [lat, lng];
+}
+
+/**
+ * 坐标点组是否包含多个多边形判定,[ [A],[B],[C],[A],[1],[2],[3],[1] ] 转 [ [[A],[B],[C],[A]], [[1],[2],[3],[1]]]
+ */
+function splitPolygon(coordinates) {
+  let multiPolygon = []
+  let firstLat = coordinates[0][0]
+  let startIndex = 0
+  for (let i = 1; i < coordinates.length; i++) {
+    if (firstLat === coordinates[i][0]) {
+      let tempArr = coordinates.slice(startIndex, i + 1)
+      multiPolygon.push(tempArr)
+      if (i < coordinates.length - 1) {
+        startIndex = i + 1;
+        firstLat = coordinates[i + 1][0]
+        i++
+      }
+    }
+  }
+  return multiPolygon
+}
+
 
 export default {
   drawMark,
   drawPoint,
   pointBuffer,
+  pointRectBuffer,
   drawPmPolygon,
   drawPolygon,
   drawRectangle,

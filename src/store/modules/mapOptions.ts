@@ -148,10 +148,23 @@ export default {
   }),
   getters: {
     geometryQueryParms(state: any) {
-      let geoJsonStr = JSON.stringify({
-        type: "Polygon",
-        coordinates: [state.polygon]
-      })
+      let geoJsonStr = ''
+      if (state.polygon[0]) {
+        if (isNaN(state.polygon[0][0])) {
+          //多个多边形
+          geoJsonStr = JSON.stringify({
+            type: "Polygon",
+            coordinates: state.polygon
+          })
+        } else {
+          //单个多边形
+          geoJsonStr = JSON.stringify({
+            type: "Polygon",
+            coordinates: [state.polygon]
+          })
+
+        }
+      }
       const polygonObj = {
         geoJson: geoJsonStr,
         page: {

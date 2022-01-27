@@ -26,6 +26,7 @@
 
 //点的缓冲区绘制模态框
 .n-card__content {
+  padding: 20px 20px 10px !important;
   .bufferTitle,.imageIDTitle{
     color: #fff;
     background-color: #00BFBF;
@@ -36,7 +37,15 @@
     margin-bottom: 18px;
     border-radius: 3px;
   }
-  padding: 10px 50px 10px 50px !important;
+  .n-form {
+    padding: 0 20px;
+    .n-form-item-feedback-wrapper {
+      display: none;
+    }
+    .n-form-item-blank {
+      margin-bottom: 14px;
+    }
+  }
   .coor-input{
     div {
       margin-bottom: 2px;

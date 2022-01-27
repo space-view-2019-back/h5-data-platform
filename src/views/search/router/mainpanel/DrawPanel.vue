@@ -17,24 +17,27 @@
         <n-icon size="28" color="#4c4c4c">
           <Earth />
         </n-icon>
-        <span>点生成缓冲区</span>
+        <span>坐标点输入</span>
       </div>
       <n-modal v-model:show="isShowBufferBox">
         <n-card style="width: 400px;" :bordered="false">
-          <div class="bufferTitle">输入缓冲区参数</div>
+          <div class="bufferTitle">输入矩形参数</div>
           <n-form :label-width="80" :model="buffer" :rules="pointBufferRules" ref="formRef">
-            <n-form-item label="经度" path="lng">
+            <n-form-item label="感兴趣区中心点经度" path="lng">
               <n-input v-model:value="buffer.lng" placeholder="输入经度,格式如:114.2655" clearable />
             </n-form-item>
-            <n-form-item label="纬度" path="lat">
+            <n-form-item label="感兴趣区中心点纬度" path="lat">
               <n-input v-model:value="buffer.lat" placeholder="输入纬度,格式如:23.2214" clearable />
             </n-form-item>
-            <n-form-item label="缓冲半径(单位Km)" path="radius">
-              <n-input v-model:value="buffer.radius" placeholder="输入缓冲半径,格式如:12.15" clearable />
+            <n-form-item label="感兴趣区长度(单位Km)" path="width">
+              <n-input v-model:value="buffer.width" placeholder="输入长度,格式如:20.15" clearable />
+            </n-form-item>
+            <n-form-item label="感兴趣区高度(单位Km)" path="height">
+              <n-input v-model:value="buffer.height" placeholder="输入高度,格式如:20.15" clearable />
             </n-form-item>
             <n-form-item class="bufferFooter">
               <n-button @click="isShowBufferBox = false">取消</n-button>
-              <n-button color="#00BFBF" @click="drawPointBuffer">确定</n-button>
+              <n-button color="#00BFBF" @click="drawPointRectBuffer">确定</n-button>
             </n-form-item>
           </n-form>
         </n-card>
@@ -51,14 +54,14 @@
         </span>
       </n-upload>
     </div>
-    <!-- <div class="session">
+    <div class="session" @click="test">
       <n-icon size="28" color="#4c4c4c">
-       <Download/>
+        <Download />
       </n-icon>
       <n-upload>
         <span>Import Session</span>
       </n-upload>
-    </div>-->
+    </div>
     <!-- <div class="imageID">
       <div @click="isShowImageSearchBox = true">
         <n-icon size="28" color="#4c4c4c">
@@ -95,7 +98,7 @@
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
-  <n-modal v-model:show="isShowModal" :mask-closable="false">
+  <n-modal class="aoi-error-tip" v-model:show="isShowModal" :mask-closable="false">
     <n-card style="width: 400px;height: 180px;" :bordered="false">
       <h3 class="modal-title">
         <n-icon size="28" color="#4c4c4c">
@@ -177,21 +180,27 @@ export default {
       buffer: {
         lng: "",
         lat: "",
-        radius: "",
+        width: "",
+        height: ""
       },
       isShowImageSearchBox: false,
       imageID: '',
       formRef: null,
     });
     const methods = {
+      //测试
+      test() {
+        mapUtils.pointRectBuffer(toRaw(state.map), 114, 23, 100, 50)
+      },
       //绘制多边形
       async drawPolygon() {
         window.$message.info("点击开始绘制，双击结束绘制");
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
-        let { points, drawLayerObjs, area } = await mapUtils.drawPolygon(state.map);//绘制图形
+        let { points, drawLayerObjs, area } = await mapUtils.drawPolygon(toRaw(state.map));//绘制图形
         if (area > MAX_AREA || points.length > MAX_VERTIVES) {
           state.isShowModal = true//显示警告信息
-          mapUtils.removeAll(state.map)//删除所有图形和影像服务
+          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
+          methods.delAllLayers()
         } else if (area >= 0 && points.length <= MAX_VERTIVES) {
           store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
           store.commit('mapOptions/addPointsArr', points);//存储感兴趣区域点集合，用于空间查询
@@ -203,10 +212,11 @@ export default {
       async drawRectangle() {
         window.$message.info("点击拖拽完成矩形绘制");
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
-        let { points, drawLayerObjs, area } = await mapUtils.drawRectangle(state.map);
+        let { points, drawLayerObjs, area } = await mapUtils.drawRectangle(toRaw(state.map));
         if (area > MAX_AREA || points.length > MAX_VERTIVES) {
           state.isShowModal = true//显示警告信息
-          mapUtils.removeAll(state.map)//删除所有图形和影像服务
+          store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
+          methods.delAllLayers()
         } else if (area >= 0 && points.length <= MAX_VERTIVES) {
           store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
           store.commit('mapOptions/addPointsArr', points);
@@ -214,36 +224,37 @@ export default {
         }
       },
       //绘制点的缓冲区
-      drawPointBuffer() {
+      drawPointRectBuffer() {
         state.formRef.validate((errors) => {
           if (!errors) {
             state.isShowBufferBox = false;
             mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
-            let markPromise = mapUtils.drawMark(state.buffer.lng, state.buffer.lat, state.map)
-            let drawLayerObjs = []
-            markPromise.then(markLayerObj => drawLayerObjs.push(markLayerObj))
-            let bufferPromise = mapUtils.pointBuffer(state.buffer.lng, state.buffer.lat, state.buffer.radius, state.map);
+            let bufferPromise = mapUtils.pointRectBuffer(toRaw(state.map), state.buffer.lng, state.buffer.lat, state.buffer.width, state.buffer.height);
             bufferPromise.then(buffer => {
               if (buffer.area > MAX_AREA || buffer.points.length > MAX_VERTIVES) {
                 state.isShowModal = true//显示警告信息
-                mapUtils.removeAll(state.map)//删除所有图形和影像服务
+                store.commit('mapOptions/addDrawLayerObj', buffer.drawLayerObjs);//存储感兴趣区域的图层信息
+                methods.delAllLayers()
               } else if (buffer.area >= 0 && buffer.points.length <= MAX_VERTIVES) {
-                drawLayerObjs.push(buffer.drawLayerObj)
                 store.commit('mapOptions/setArea', buffer.area);//存储感兴趣区域面积
                 store.commit('mapOptions/addPointsArr', buffer.points);
-                store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
+                store.commit('mapOptions/addDrawLayerObj', buffer.drawLayerObjs);
               }
-
             })
           } else {
             window.$message.error("输入不合法");
           }
         });
       },
-      //删除所有图形和wms图层
+      //重置，删除所有图形和wms图层
       delAll() {
-        mapUtils.removeAll(state.map)//删除所有图形和影像服务
+        methods.delAllLayers()
         store.commit('mapOptions/deleteAll');//清空vuex中保存的相关数据
+      },
+      delAllLayers() {
+        mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
+        mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)//删除影像外轮廓
+        mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除影像图层对象
       },
       //导入kml或shp
       uploadClick() {
@@ -256,20 +267,22 @@ export default {
           let fileFormat = file.name.split('.')[1]
           mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)
           if (fileFormat === 'kml') {
-            let { points, drawLayerObjs, area } = await mapUtils.addKml(file, state.map)
+            let { points, drawLayerObjs, area } = await mapUtils.addKml(file, toRaw(state.map))
             if (area > MAX_AREA || points.length > MAX_VERTIVES) {
               state.isShowModal = true//显示警告信息
-              mapUtils.removeAll(state.map)//删除所有图形和影像服务
+              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
+              methods.delAllLayers()//删除所有图形和影像服务
             } else if (area >= 0 && points.length <= MAX_VERTIVES) {
               store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
               store.commit('mapOptions/addPointsArr', points);
               store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);
             }
           } else if (fileFormat === 'zip') {
-            let { points, drawLayerObjs, area } = await mapUtils.addShapefile(file, state.map)
+            let { points, drawLayerObjs, area } = await mapUtils.addShapefile(file, toRaw(state.map))
             if (area > MAX_AREA || points.length > MAX_VERTIVES) {
               state.isShowModal = true//显示警告信息
-              mapUtils.removeAll(state.map)//删除所有图形和影像服务
+              store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
+              methods.delAllLayers()//删除所有图形和影像服务
             } else if (area >= 0 && points.length <= MAX_VERTIVES) {
               store.commit('mapOptions/setArea', area);//存储感兴趣区域面积
               store.commit('mapOptions/addPointsArr', points);
@@ -325,8 +338,6 @@ export default {
   cursor: pointer;
 }
 .draw-panel > div:hover {
-  // padding: 8px 16px;
-  cursor: pointer;
   background-color: #00bfbf15;
 }
 .draw-panel {
@@ -354,6 +365,11 @@ export default {
   }
   .tip {
     color: rgb(112, 112, 112);
+  }
+  .coordinate {
+    .n-modal {
+      height: 380px;
+    }
   }
   .active-delete {
     pointer-events: auto;
@@ -402,15 +418,23 @@ export default {
     background-color: #fff;
   }
 }
-.n-modal {
+.aoi-error-tip {
   /deep/ .n-card__content {
-    padding: 10px 10px 30px 20px !important;
+    padding: 10px 10px 30px 10px !important;
   }
   .modal-title {
-    margin: 10px 0;
+    height: 40px;
+    line-height: 40px;
+    vertical-align: middle;
+    background-color: rgb(233, 233, 233);
+    margin: 10px 10px;
+    .n-icon {
+      position: relative;
+      top: 5px;
+    }
   }
   .modal-content {
-    margin-left: 5px;
+    margin-left: 15px;
   }
   .n-button {
     position: absolute;
