@@ -1,17 +1,9 @@
 <template>
-  <div class="navbar">
-    <div class="login">
-      <span>
-        <n-avatar
-          round
-          size="small"
-          src="https://07akioni.oss-cn-beijing.aliyuncs.com/07akioni.jpeg"
-        />
-        <span class="signin">登录</span>
-      </span>
+  <div class="header">
+    <div class="header-title">
+      <router-link to="/index" class="header-title-text">千星世界</router-link>
     </div>
-
-    <div class="help">
+    <div class="header-help">
       <span>反馈</span>
       <span>|</span>
       <span>帮助</span>
@@ -31,7 +23,7 @@ export default {
   setup(props) {
     const state = reactive({});
     const methods = {};
-    onMounted(() => {});
+    onMounted(() => { });
     return {
       ...toRefs(state),
       ...methods,
@@ -41,26 +33,24 @@ export default {
 </script>
 
 <style lang="less" scoped>
-.navbar {
+.header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 5px 20px;
   height: 38px;
 
-  .login {
-    padding-top: 10px;
+  .header-title {
     cursor: pointer;
-    .signin {
-      position: relative;
-      font-size: 14px;
-      left: 8px;
-      top: -8px;
+    .header-title-text {
+      font-weight: 700;
+      font-size: 18px;
       color: #fff;
+      text-shadow: 2px 2px 1px #666666;
     }
   }
 
-  .help {
+  .header-help {
     display: flex;
     justify-content: space-between;
     color: #fff;

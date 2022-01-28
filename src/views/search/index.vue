@@ -12,7 +12,8 @@
 import { useMessage, NDialog } from "naive-ui";
 import Map from "./router/Map.vue";
 import MainPanel from "./router/MainPanel.vue";
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, onBeforeUnmount } from "vue";
+import { useStore } from 'vuex'
 
 export default {
   components: {
@@ -22,6 +23,7 @@ export default {
     MainPanel,
   },
   setup(props) {
+    const store = useStore()
     const state = reactive({});
     const methods = {
       handleChange(file) {
@@ -51,6 +53,9 @@ export default {
 
     };
     onMounted(() => { });
+    onBeforeUnmount(() => {
+      store.commit('mapOptions/deleteAll')
+    })
     return {
       ...toRefs(state),
       ...methods,

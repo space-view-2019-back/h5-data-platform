@@ -25,47 +25,54 @@
 }
 
 //点的缓冲区绘制模态框
-.n-card__content {
-  padding: 20px 20px 10px !important;
-  .bufferTitle,.imageIDTitle{
-    color: #fff;
-    background-color: #00BFBF;
-    height: 40px;
-    line-height: 40px;
-    text-align: center;
-    font-size: 16px;
-    margin-bottom: 18px;
-    border-radius: 3px;
-  }
-  .n-form {
-    padding: 0 20px;
-    .n-form-item-feedback-wrapper {
-      display: none;
+.buffer-modal {
+  .n-card__content {
+    padding: 20px 20px 10px !important;
+    .bufferTitle,.imageIDTitle{
+      color: #fff;
+      background-color: #00BFBF;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 18px;
+      border-radius: 3px;
     }
-    .n-form-item-blank {
-      margin-bottom: 14px;
+    .n-form {
+      padding: 0 20px;
+      .n-form-item-blank {
+        margin-bottom: 0 !important;
+      }
+      .n-form-item-feedback-wrapper {
+        padding-top: 0;
+        font-size: 12px;
+        --feedback-height: 16px;
+      }
+      .n-form-item-blank {
+        margin-bottom: 14px;
+      }
     }
-  }
-  .coor-input{
-    div {
-      margin-bottom: 2px;
+    .coor-input{
+      div {
+        margin-bottom: 2px;
+      }
     }
-  }
-  .imageIDInput{
-    margin: 20px 0;
-  }
-  .bufferFooter,
-  .imageIDFooter{
-    float: right;
-    * {
-      margin-left: 5px;
+    .imageIDInput{
+      margin: 20px 0;
+    }
+    .bufferFooter,
+    .imageIDFooter{
+      float: right;
+      * {
+        margin-left: 5px;
+      }
     }
   }
 }
+
 //leaflet自定义弹出框
 .leaflet-popup-content-wrapper {
   width: 438px;
-  text-align: center;
   td {
     text-align: center;
     vertical-align: middle !important;

@@ -214,10 +214,10 @@ export default {
 
 <style lang="less" scoped>
 .results-panel {
-  max-height: calc(100vh - 180px);
+  max-height: calc(100vh - 200px);
   background-color: #fff;
   .n-data-table {
-    height: calc(100vh - 290px);
+    height: calc(100vh - 310px);
     font-size: 13px;
   }
   .selected-info {

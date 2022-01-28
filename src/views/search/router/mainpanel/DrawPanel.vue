@@ -19,7 +19,7 @@
         </n-icon>
         <span>坐标点输入</span>
       </div>
-      <n-modal v-model:show="isShowBufferBox">
+      <n-modal v-model:show="isShowBufferBox" class="buffer-modal">
         <n-card style="width: 400px;" :bordered="false">
           <div class="bufferTitle">输入矩形参数</div>
           <n-form :label-width="80" :model="buffer" :rules="pointBufferRules" ref="formRef">
