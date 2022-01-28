@@ -308,11 +308,10 @@ export default {
     font-size: 16px;
     width: 200px;
     background-color: #00aaaa;
-  }
-  .n-button:hover {
-    width: 200px;
-    color: #ddd;
-    background-color: #009c9c;
+    &:hover {
+      color: #ddd;
+      background-color: #009c9c;
+    }
   }
 }
 </style>

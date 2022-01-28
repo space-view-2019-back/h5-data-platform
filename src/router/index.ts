@@ -7,11 +7,11 @@ const Blog = () => import("@/views/blog/index.vue");
 const DataPage = () => import("@/views/dataPage/index.vue");
 const Project = () => import("@/views/project/index.vue");
 
-const routesModules = import.meta.globEager("../views/**/*.js");
-const modules: any[] = [];
-Object.keys(routesModules).forEach((key) => {
-  modules.push(...routesModules[key].default);
-});
+// const routesModules = import.meta.globEager("../views/**/*.js");
+// const modules: any[] = [];
+// Object.keys(routesModules).forEach((key) => {
+//   modules.push(...routesModules[key].default);
+// });
 
 const routes = [
   // {
@@ -48,7 +48,12 @@ const routes = [
       },
     ],
   },
-  ...modules,
+  {
+    name: "Search",
+    path: "/search",
+    component: () => import("@/views/search/index.vue"),
+  },
+  // ...modules,
   {
     path: "/:w+",
     name: "*",

@@ -4,9 +4,9 @@
       <router-link to="/index" class="header-title-text">千星世界</router-link>
     </div>
     <div class="header-help">
-      <span>反馈</span>
+      <span class="header-help-item">反馈</span>
       <span>|</span>
-      <span>帮助</span>
+      <span class="header-help-item">帮助</span>
     </div>
   </div>
 </template>
@@ -32,33 +32,34 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 5px 20px;
   height: 38px;
-
-  .header-title {
+  &-title {
     cursor: pointer;
-    .header-title-text {
-      font-weight: 700;
+    &-text {
+      font-weight: 400;
       font-size: 18px;
       color: #fff;
-      text-shadow: 2px 2px 1px #666666;
+      text-shadow: 1px 1px 1px #666666;
     }
   }
-
   .header-help {
     display: flex;
     justify-content: space-between;
     color: #fff;
     width: 80px;
-    span {
+    &-item {
       color: #fff;
       font-size: 14px;
       cursor: pointer;
+      &:hover {
+        color: #ddd;
+      }
     }
   }
 }

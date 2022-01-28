@@ -314,11 +314,9 @@ export default {
           store.commit('mapOptions/hiddenShowLoading', false);//关闭加载动画
           store.commit('mapOptions/toggleShowResult', true);//显示查询结果面板
         } catch (error) {
-          window.$message.error('数据获取失败,请重试！')
+          window.$message.error('数据获取失败，请重试！')
           store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
         }
-
-
       }
     };
     onMounted(() => {
@@ -395,11 +393,10 @@ export default {
       font-size: 16px;
       width: 200px;
       background-color: #00aaaa;
-    }
-    .n-button:hover {
-      width: 200px;
-      color: #ddd;
-      background-color: #009c9c;
+      &:hover {
+        color: #ddd;
+        background-color: #009c9c;
+      }
     }
   }
   .deactive-search {
@@ -414,9 +411,6 @@ export default {
       background-color: #bde7e7;
     }
   }
-  .search:hover {
-    background-color: #fff;
-  }
 }
 .aoi-error-tip {
   /deep/ .n-card__content {
@@ -426,6 +420,7 @@ export default {
     height: 40px;
     line-height: 40px;
     vertical-align: middle;
+    text-align: center;
     background-color: rgb(233, 233, 233);
     margin: 10px 10px;
     .n-icon {

@@ -1,22 +1,14 @@
 <template>
   <div class="footbar">
-    <div
-      class="interest-area"
-      @click="isIntArea"
-      :class="[isDrawPanel ? 'active' : 'notactive']"
-    >
+    <div class="interest-area" @click="isIntArea" :class="[isDrawPanel ? 'active' : 'notactive']">
       <n-icon size="22">
-        <draw-polygon/>
+        <draw-polygon />
       </n-icon>
       <span>选择区域</span>
     </div>
-    <div
-      class="filter"
-      @click="isFilter"
-      :class="[isFilterPanel ? 'active' : 'notactive']"
-    >
+    <div class="filter" @click="isFilter" :class="[isFilterPanel ? 'active' : 'notactive']">
       <n-icon size="18">
-        <Filter/>
+        <Filter />
       </n-icon>
       <span>过滤条件</span>
     </div>
@@ -67,7 +59,7 @@ export default {
         store.commit('mapOptions/toggleShowFilterPanel');
       },
     };
-    onMounted(() => {});
+    onMounted(() => { });
     return {
       ...toRefs(state),
       ...methods,
@@ -97,6 +89,9 @@ export default {
     height: 30px;
     line-height: 30px;
     padding: 5px 10px 0px 10px;
+    &:hover {
+      color: #ddd;
+    }
   }
   .filter {
     margin-left: 50px;
@@ -105,6 +100,9 @@ export default {
     height: 30px;
     line-height: 30px;
     padding: 5px 10px 0px 10px;
+    &:hover {
+      color: #ddd;
+    }
   }
   .active {
     border-bottom: 2px solid orange;
@@ -116,10 +114,6 @@ export default {
     position: relative;
     left: 5px;
     bottom: 5px;
-  }
-  .interest-area:hover,
-  .filter:hover {
-    color: #ddd;
   }
 }
 
