@@ -1,7 +1,11 @@
 <template>
   <div class="header">
     <div class="header-title">
-      <router-link to="/index" class="header-title-text">千星世界</router-link>
+      <router-link to="/index" class="header-title-text">
+        <n-icon size="28">
+          <home-outline />
+        </n-icon>
+      </router-link>
     </div>
     <div class="header-help">
       <span class="header-help-item">反馈</span>
@@ -13,12 +17,14 @@
 
 <script>
 import { reactive, onMounted, toRefs } from "vue";
-import { NAvatar } from "naive-ui";
+import { HomeOutline } from '@vicons/ionicons5'
+import { NIcon } from "naive-ui";
 
 export default {
   name: "NavBar",
   components: {
-    NAvatar,
+    NIcon,
+    HomeOutline
   },
   setup(props) {
     const state = reactive({});
@@ -41,11 +47,9 @@ export default {
   height: 38px;
   &-title {
     cursor: pointer;
+    margin-top: 6px;
     &-text {
-      font-weight: 400;
-      font-size: 18px;
       color: #fff;
-      text-shadow: 1px 1px 1px #666666;
     }
   }
   .header-help {

@@ -54,14 +54,14 @@
         </span>
       </n-upload>
     </div>
-    <div class="session" @click="test">
+    <!-- <div class="session">
       <n-icon size="28" color="#4c4c4c">
         <Download />
       </n-icon>
       <n-upload>
         <span>Import Session</span>
       </n-upload>
-    </div>
+    </div>-->
     <!-- <div class="imageID">
       <div @click="isShowImageSearchBox = true">
         <n-icon size="28" color="#4c4c4c">
@@ -188,10 +188,6 @@ export default {
       formRef: null,
     });
     const methods = {
-      //测试
-      test() {
-        mapUtils.pointRectBuffer(toRaw(state.map), 114, 23, 100, 50)
-      },
       //绘制多边形
       async drawPolygon() {
         window.$message.info("点击开始绘制，双击结束绘制");

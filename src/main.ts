@@ -4,8 +4,8 @@ import store from "./store";
 import App from "./App.vue";
 
 import "leaflet/dist/leaflet.css";
-import "./index.scss";
 import "./assets/style/common.less";
+import "@/styles/search.scss";
 
 import "@/utils/shp";
 import "@/utils/L.KML.js";

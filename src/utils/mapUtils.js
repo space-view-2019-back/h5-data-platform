@@ -2,8 +2,9 @@ import * as L from "leaflet";
 import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
 import bus from "@/utils/bus.js";
-import * as turf from '@turf/turf'
 import 'proj4leaflet';
+// import * as turf from '@turf/turf'
+
 
 /**
  * 初始化绘制
@@ -59,35 +60,35 @@ const drawPoint = function (_lng, _lat, map) {
  * 点缓冲区，返回圆
  * @param {Object} map 
  */
-const pointBuffer = function (_lng, _lat, _radius, map) {
-  return new Promise(function (resolve) {
-    initDraw(map)
-    let lng = Number(_lng);
-    let lat = Number(_lat);
-    let radius = Number(_radius);
-    const bufferstyle = {
-      fillColor: "#0000FF",
-      fillOpacity: 0.2,
-      stroke: true,
-      fill: true,
-      color: "#0000FF",
-      opacity: 1,
-      weight: 2,
-    };
-    const point = turf.point([lng, lat])
-    const buffered = turf.buffer(point, radius, { units: 'kilometers' })
-    let points = buffered.geometry.coordinates[0]
-    const drawLayerObj = L.Proj.geoJson(buffered, {
-      style: bufferstyle,
-    });
-    let area = calArea(points);
-    reverseLatlng(points) //反转经纬度为纬经度
-    resolve({ points, drawLayerObj, area });
-    const bounds = drawLayerObj.getBounds();
-    map.fitBounds(bounds);
-    drawLayerObj.addTo(map);
-  });
-}
+// const pointBuffer = function (_lng, _lat, _radius, map) {
+//   return new Promise(function (resolve) {
+//     initDraw(map)
+//     let lng = Number(_lng);
+//     let lat = Number(_lat);
+//     let radius = Number(_radius);
+//     const bufferstyle = {
+//       fillColor: "#0000FF",
+//       fillOpacity: 0.2,
+//       stroke: true,
+//       fill: true,
+//       color: "#0000FF",
+//       opacity: 1,
+//       weight: 2,
+//     };
+//     const point = turf.point([lng, lat])
+//     const buffered = turf.buffer(point, radius, { units: 'kilometers' })
+//     let points = buffered.geometry.coordinates[0]
+//     const drawLayerObj = L.Proj.geoJson(buffered, {
+//       style: bufferstyle,
+//     });
+//     let area = calArea(points);
+//     reverseLatlng(points) //反转经纬度为纬经度
+//     resolve({ points, drawLayerObj, area });
+//     const bounds = drawLayerObj.getBounds();
+//     map.fitBounds(bounds);
+//     drawLayerObj.addTo(map);
+//   });
+// }
 
 /**
  * 墨卡托算法，面积在赤道比较准，两级依次减小
@@ -770,7 +771,6 @@ function splitPolygon(coordinates) {
 export default {
   drawMark,
   drawPoint,
-  pointBuffer,
   pointRectBuffer,
   drawPmPolygon,
   drawPolygon,

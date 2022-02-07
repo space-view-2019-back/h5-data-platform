@@ -11,12 +11,17 @@ function pathResolve(dir) {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue(), vueJsx(), visualizer()],
+  base: './',
   resolve: {
     alias: {
       "@": pathResolve("src"),
     },
   },
   build: {
+    // 指定输出路径，默认'dist'
+    outDir: 'dist',
+    // 指定生成静态资源的存放路径(相对于build.outDir)
+    assetsDir: 'assets',
     rollupOptions: {
       output: {
         manualChunks(id) {
