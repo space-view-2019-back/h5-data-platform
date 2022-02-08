@@ -8,7 +8,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { useMessage, NDialog } from "naive-ui";
 import Map from "./components/Map.vue";
 import MainPanel from "./components/MainPanel.vue";

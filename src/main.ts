@@ -6,6 +6,7 @@ import App from "./App.vue";
 import "leaflet/dist/leaflet.css";
 import "./assets/style/common.less";
 import "@/styles/search.scss";
+import "@/styles/login.scss";
 
 import "@/utils/shp";
 import "@/utils/L.KML.js";

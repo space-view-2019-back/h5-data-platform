@@ -6,6 +6,8 @@ import Page404 from "@/views/404.vue";
 const Blog = () => import("@/views/blog/index.vue");
 const DataPage = () => import("@/views/dataPage/index.vue");
 const Project = () => import("@/views/project/index.vue");
+const Search = () => import("@/views/search/index.vue");
+const Login = () => import("@/views/login/Login.vue");
 
 // const routesModules = import.meta.globEager("../views/**/*.js");
 // const modules: any[] = [];
@@ -51,7 +53,12 @@ const routes = [
   {
     name: "Search",
     path: "/search",
-    component: () => import("@/views/search/index.vue"),
+    component: Search
+  },
+  {
+    name: "Login",
+    path: "/login",
+    component: Login
   },
   // ...modules,
   {

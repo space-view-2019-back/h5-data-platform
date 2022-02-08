@@ -9,7 +9,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import { reactive, onMounted, toRefs } from "vue";
 import NavBar from "./mainpanel/NavBar.vue";
 import FootBar from "./mainpanel/FootBar.vue";
@@ -19,7 +19,7 @@ import ResultsPanel from "./mainpanel/ResultsPanel.vue";
 export default {
   components: { FootBar, SearchBar, ResultsPanel, NavBar },
   name: "MainPanel",
-  setup(props) {
+  setup() {
     const state = reactive({});
     const methods = {};
     onMounted(() => { });

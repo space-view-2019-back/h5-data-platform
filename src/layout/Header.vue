@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { headerItem } from "@/types/header";
 import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
+import router from '@/router';
 const headerList = ref<headerItem[]>([
   { name: "数据", path: "/data" },
   { name: "项目", path: "/project" },
@@ -13,6 +14,9 @@ const activeTab = ref<number | null>(0);
 const changeTab = (index: number) => {
   activeTab.value = index;
 };
+const login = () => {
+  router.push({ path: '/login' })
+}
 </script>
 <template>
   <header>
@@ -20,17 +24,12 @@ const changeTab = (index: number) => {
       <router-link to="/index" class="header-title-text">千星世界</router-link>
     </div>
     <div class="header-content">
-      <div
-        class="header-con-item"
-        v-for="(item, index) in headerList"
-        @click="changeTab(index)"
-      >
+      <div class="header-con-item" v-for="(item, index) in headerList" @click="changeTab(index)">
         <router-link
           :to="item.path"
           :key="index"
           :style="{ color: index === activeTab ? '#fff' : '' }"
-          >{{ item.name }}</router-link
-        >
+        >{{ item.name }}</router-link>
       </div>
     </div>
     <div class="header-right-tip">
@@ -44,7 +43,7 @@ const changeTab = (index: number) => {
           <bell-filled />
         </n-icon>
       </div>
-      <div class="header-tip-item">
+      <div class="header-tip-item" @click="login">
         <n-avatar
           round
           size="large"

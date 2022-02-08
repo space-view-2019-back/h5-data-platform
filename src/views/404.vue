@@ -10,7 +10,7 @@ const goHome = () => {
   <div class="no-router">
     <div class="center">
       <div>
-        <img src="../assets/img/404.png" alt="" />
+        <img src="../assets/img/404.png" alt />
       </div>
       <span>抱歉，您访问的页面不存在。</span>
     </div>

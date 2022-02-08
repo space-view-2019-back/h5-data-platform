@@ -126,7 +126,7 @@ import { Earth, Search, TrashOutline, WarningOutline } from '@vicons/ionicons5'
 import { DrawPolygon } from '@vicons/fa'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
-import { pointBufferRules } from '@/utils/globalVariable.js'
+import { pointBufferRules } from '@/utils/validate.ts'
 import http from '@/utils/http'
 import formatData from '@/utils/formatData'
 
