@@ -14,15 +14,16 @@
 
 <style scoped lang="less">
 .index-body {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   display: flex;
-  height: 420px;
+  justify-content: center;
+  align-items: center;
   .index-body-left,
   .index-body-right {
-    flex: 1;
-    margin: 0 5px;
-    padding: 15px;
-    background-color: #ccc;
+    width: 700px;
+    height: 600px;
+    margin: 0 3px;
+    background-color: #f2f2f2;
   }
 }
 </style>
