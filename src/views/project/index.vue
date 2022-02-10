@@ -1,32 +1,16 @@
 <script setup lang="ts">
 import { defineComponent, ref, reactive } from "vue";
-import { NButton, NSelect, NGrid, NGi } from "naive-ui";
+import { NButton } from "naive-ui";
 import ProjectItem from "./components/ProjectItem.vue";
 import PersonItem from "./components/PersonItem.vue";
-const options = [
-  {
-    label: "Norwegian Wood",
-    value: "song2",
-  },
-  {
-    label: "You Won't See",
-    value: "song3",
-    disabled: true,
-  },
-  {
-    label: "In My Life",
-    value: "song11",
-  },
-];
-const value = ref<string | number | null>();
+import ProjectListSearch from "./components/ProjectListSearch.vue";
+
 </script>
 <template>
   <div class="project-container">
     <div class="project-header flex align">
       <h3 class="project-header-title">项目需求对接</h3>
-      <div class="project-header-content f-20px">
-        项目轻松发布，专业人员快速对接
-      </div>
+      <div class="project-header-content f-20px">项目轻松发布，专业人员快速对接</div>
       <div class="project-header-btn f-20px">
         <n-button type="info">查看</n-button>
       </div>
@@ -35,42 +19,9 @@ const value = ref<string | number | null>();
       <div class="project-list">
         <div class="project-list-box">
           <span class="block project-list-title">需求项目列表</span>
-          <div class="project-list-search flex">
-            <n-grid :x-gap="150" :cols="3">
-              <n-gi>
-                <div class="project-list-search-item flex align">
-                  <div>项目类型:</div>
-                  <n-select
-                    v-model:value="value"
-                    class="m-l-10px"
-                    :options="options"
-                  />
-                </div>
-              </n-gi>
-              <n-gi>
-                <div class="project-list-search-item common-flex">
-                  <div>项目状态</div>
-                  <n-select
-                    v-model:value="value"
-                    class="m-l-10px"
-                    :options="options"
-                  />
-                </div>
-              </n-gi>
-              <n-gi>
-                <div class="project-list-search-item flex align flex-right">
-                  <div>发布时间</div>
-                  <n-select
-                    v-model:value="value"
-                    class="m-l-10px"
-                    :options="options"
-                  />
-                </div>
-              </n-gi>
-            </n-grid>
-          </div>
+          <project-list-search />
           <div class="project-list-item">
-            <template v-for="item in 8" :key="item">
+            <template v-for="item in 7" :key="item">
               <project-item></project-item>
             </template>
           </div>
@@ -80,8 +31,8 @@ const value = ref<string | number | null>();
         </div>
       </div>
       <div class="person-list">
-        <div class="project-list-box">
-          <span class="block project-list-title">专业开发人员</span>
+        <div class="person-list-box">
+          <span class="block person-list-title">专业开发人员</span>
         </div>
         <div class="person-list-item">
           <template v-for="item in 6" :key="item">
@@ -114,6 +65,8 @@ const value = ref<string | number | null>();
     }
     &-btn {
       button {
+        width: 140px;
+        height: 40px;
         font-size: 100%;
         padding: 10px 18px;
       }
@@ -126,39 +79,46 @@ const value = ref<string | number | null>();
     .project-list {
       margin-bottom: 20px;
       &-box {
-        width: 80%;
+        width: 65%;
         margin: 0 auto;
       }
       &-title {
         font-size: 32px;
         font-weight: bold;
-        line-height: 64px;
-      }
-      &-search {
-        margin: 10px 0;
+        margin: 40px 0 15px;
       }
       &-item {
-        margin: 10px 0;
+        // margin: 10px 0;
         display: grid;
         grid-template-columns: repeat(4, auto); //同上
-        row-gap: 15px;
-        column-gap: 15px;
+        row-gap: 10px;
+        column-gap: 10px;
       }
     }
     .btn {
       margin: 50px 0;
+      button {
+        width: 140px;
+        height: 40px;
+        border: 1px solid #797979;
+      }
     }
   }
   .person-list {
-    padding: 50px 0 100px;
+    padding: 80px 100px 100px;
+    margin: 0 250px;
+    min-width: 1200px;
     background-color: #f2f2f2;
+    &-title {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 50px;
+    }
     &-item {
-      width: 80%;
-      margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, auto); //同上
-      row-gap: 80px;
-      column-gap: 60px;
+      row-gap: 60px;
+      column-gap: 80px;
     }
   }
 }

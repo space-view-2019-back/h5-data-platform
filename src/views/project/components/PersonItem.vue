@@ -3,7 +3,7 @@ import { defineComponent, ref, reactive } from "vue";
 import { NAvatar } from "naive-ui";
 export default {
   name: "PersonItem",
-  setup() {},
+  setup() { },
   components: {
     NAvatar,
   },
@@ -20,29 +20,34 @@ export default {
         />
       </div>
       <div class="project-person-info flex-1">
-        <span class="project-person-name block f-18px">小花花</span>
-        <span class="project-person-post block"
-          >10年大数据开发经验、时间管理大师</span
-        >
-        <span class="project-person-detail block">
-          专业从事遥感数据处理十余年，项目经验丰富，开发团队成熟</span
-        >
+        <span class="project-person-name block f-18px">Aaron Law</span>
+        <span class="project-person-post">10年大数据开发经验、时间管理大师</span>
+        <span class="project-person-detail">专业从事遥感数据处理十余年，项目经验丰富，开发团队成熟</span>
       </div>
     </div>
-    <div class="project-person-bottom between">
-      <div class="center flex-1"><span class="border-right">咨询</span></div>
-      <div class="center flex-1"><span>邀请</span></div>
+
+    <div class="project-person-bottom">
+      <div class="center flex-1">
+        <span class="border-right">咨询</span>
+      </div>
+      <div class="center flex-1">
+        <span>邀请</span>
+      </div>
     </div>
   </div>
 </template>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 .pro-person-content {
+  position: relative;
   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.15);
+  width: 361px;
+  height: 182px;
+  background-color: #fff;
+  border-radius: 2px;
+  overflow: hidden;
   .project-person {
-    padding: 30px;
-    background-color: #fff;
-    border-bottom: 1px solid #e9e9e9;
+    padding: 20px 20px 0;
     &-icon {
       width: 70px;
     }
@@ -53,19 +58,31 @@ export default {
       color: #333;
       font-weight: bold;
     }
+    &-post {
+      font-size: 12px;
+      display: block;
+    }
     &-detail {
+      display: block;
       margin: 10px 0;
-      font-size: 15px;
+      font-size: 14px;
     }
   }
   .project-person-bottom {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    height: 44px;
     background-color: #f7f9fa;
-    line-height: 65px;
-    border-radius: 4px;
+    border-top: 1px solid #ddd;
     .flex-1 > span {
       display: inline-block;
       line-height: 32px;
       width: 100%;
+      color: #0000006d;
     }
     .border-right {
       border-right: 1px solid #e9e9e9;
