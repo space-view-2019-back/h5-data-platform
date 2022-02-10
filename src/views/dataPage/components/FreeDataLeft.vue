@@ -1,0 +1,101 @@
+<template>
+  <div class="free-left">
+    <h3 class="free-left-title">免费遥感数据</h3>
+    <div class="free-left-header">
+      <span class="free-left-header-num">233.33</span>
+      <sup class="free-left-header-tb">TB</sup>
+    </div>
+    <div class="free-left-tip">存档数据总量，持续更新中</div>
+    <div class="free-left-screen">
+      <span free-left-screen-tilte>数据筛选</span>
+      <div class="free-left-screen-item">
+        <check-group :screens-item="screensItem.list" @getValue="getValue"></check-group>
+      </div>
+      <div class="free-left-screen-btn">
+        <n-button>快速检索</n-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { reactive, onMounted, toRefs } from "vue";
+import { NButton } from 'naive-ui'
+import CheckGroup from "./CheckGroup.vue";
+
+
+export default {
+  components: { NButton, CheckGroup },
+  name: "FreeDataLeft",
+  setup() {
+    const state = reactive({
+      screensItem: {
+        list: [
+          { value: "landsat", label: "Landsat系列" },
+          { value: "Sentinel", label: "Sentinel系列" },
+          { value: "MODIS", label: "MODIS系列" },
+        ],
+      }
+    });
+    const methods = {
+      getValue(value) {
+        console.log(value);
+      }
+    };
+    onMounted(() => { });
+    return {
+      ...toRefs(state),
+      ...methods,
+    };
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+.free-left {
+  overflow: hidden;
+  width: 250px;
+  padding: 0 20px 0 80px;
+  &-title {
+    margin: 50px 0;
+    font-size: 32px;
+  }
+  &-header-num {
+    color: #333;
+    font-size: 32px;
+    font-family: "Bahnschrift Light", "Bahnschrift", sans-serif;
+  }
+  &-header-tb {
+    position: relative;
+    left: 10px;
+    bottom: 10px;
+    color: #555;
+    font-size: 14px;
+  }
+  &-item {
+    display: flex;
+    align-items: center;
+    border: 1px solid #999;
+    padding: 10px;
+  }
+  &-tip {
+    font-size: 15px;
+    color: #7f7f7f;
+  }
+  &-screen {
+    margin-top: 60px;
+    &-tilte {
+      color: #333;
+      font-size: 15px;
+    }
+    &-btn {
+      margin-top: 80px;
+      .n-button {
+        width: 140px;
+        height: 40px;
+        border: 1px solid #000;
+      }
+    }
+  }
+}
+</style>
