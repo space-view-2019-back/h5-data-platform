@@ -3,10 +3,6 @@ import { defineComponent, ref, reactive } from "vue";
 import { } from "naive-ui";
 export default {
   name: "ProjectItem",
-  setup() { },
-  components: {
-
-  },
 };
 </script>
 <template>
@@ -20,7 +16,7 @@ export default {
         <span class="project-item-main-content-status block c-white">任务状态</span>
       </div>
       <div class="project-item-main-content-text">
-        <span>任务描述: more name is name</span>
+        <span>任务描述: more name is namemore name is namemore name is namemore name is namemore name is name</span>
       </div>
     </div>
     <div class="project-item-main-bottom">
@@ -34,7 +30,7 @@ export default {
 .project-item-main {
   position: relative;
   border: 1px solid #f2f2f2;
-  width: 298px;
+  max-width: 298px;
   height: 360px;
   &-title-img {
     img {
@@ -52,6 +48,8 @@ export default {
     &-text {
       margin: 15px 0;
       color: #a3a3a3;
+      max-height: 50px;
+      overflow: hidden;
     }
   }
   &-bottom {

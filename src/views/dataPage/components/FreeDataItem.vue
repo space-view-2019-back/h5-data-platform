@@ -36,7 +36,8 @@ export default {
 
 <style lang="scss" scoped>
 .free-item {
-  width: 263px;
+  position: relative;
+  max-width: 263px;
   height: 283px;
   display: flex;
   flex-direction: column;
@@ -55,11 +56,14 @@ export default {
     margin: 8px 20px;
   }
   &-info {
+    position: absolute;
+    bottom: 20px;
+    width: calc(100% - 40px);
     display: flex;
-    margin: 5px 0 0 20px;
+    justify-content: space-between;
     align-items: center;
+    padding: 0 20px;
     span {
-      flex: 1;
       color: #0000003f;
       font-size: 12px;
     }

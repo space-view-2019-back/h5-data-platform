@@ -66,7 +66,8 @@ header {
   font-weight: 400;
   justify-content: space-between;
   .header-title {
-    width: 320px;
+    // width: 320px;
+    min-width: 110px;
     .header-title-text {
       font-size: 26px;
       color: #fff;
@@ -75,7 +76,7 @@ header {
   .header-content {
     display: flex;
     line-height: 70px;
-    flex: 1;
+    // flex: 1;
     font-size: 20px;
     color: #d7d7d7;
     height: 100%;
@@ -85,7 +86,7 @@ header {
       cursor: pointer;
       a {
         color: #d7d7d7;
-        widows: 100%;
+        widows: 2;
         height: 100%;
         display: block;
         padding: 0 20px;

@@ -1,7 +1,7 @@
 <template>
   <div class="search">
     <div class="search-item">
-      <div>项目类型:</div>
+      <div class="single-text">项目类型:</div>
       <n-select v-model:value="value" :options="options" />
     </div>
     <div class="search-item">
@@ -65,6 +65,7 @@ export default {
   }
 }
 .n-select {
+  // min-width: 120px;
   width: 212px;
   margin-left: 15px;
 }

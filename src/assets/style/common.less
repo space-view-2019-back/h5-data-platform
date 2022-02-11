@@ -114,12 +114,14 @@ select {
   float: right;
 }
 
-html,
-body {
-  height: 100%;
+html{
   width: 100%;
   font-family: "微软雅黑";
-  min-width: 1200px;
+  // overflow: auto;
+}
+body {
+  width: 100%;
+  font-family: "微软雅黑";
 }
 
 input,
@@ -197,4 +199,18 @@ textarea {
   justify-content: space-between;
   display: flex;
   align-items: center;
+}
+// 单行文字超出显示省略号
+.single-text{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+// 多行文字超出显示省略号
+.multi-text{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
 }

@@ -69,7 +69,7 @@ export default {
   .data-content {
     &-free {
       width: 80%;
-      min-width: 1200px;
+      min-width: 600px;
       margin: 0 auto;
       background-color: #f2f2f2;
       margin-bottom: 50px;
@@ -94,9 +94,8 @@ export default {
   .data-content {
     &-business {
       width: 80%;
-      min-width: 1200px;
+      min-width: 600px;
       margin: 0 auto;
-      // background-color: #f2f2f2;
       margin-bottom: 50px;
       &-title {
         display: block;
@@ -106,8 +105,7 @@ export default {
         margin: 0 0 60px 80px;
       }
       &-left {
-        min-width: 650px;
-        // background-color: pink;
+        // min-width: 650px;
         border-right: 1px solid #333;
       }
       &-content-title {
@@ -116,7 +114,6 @@ export default {
       }
       &-right {
         margin-left: 100px;
-        // background-color: purple;
       }
       &-content-info {
         margin: 10px 0;

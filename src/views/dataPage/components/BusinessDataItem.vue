@@ -44,9 +44,9 @@ export default {
   margin: 20px 0 50px 0;
   &-left {
     margin-right: 20px;
-    width: 233px;
+    max-width: 233px;
     height: 200px;
-    border: 1px solid #999;
+    // border: 1px solid #999;
     img {
       width: 100%;
     }
@@ -56,7 +56,7 @@ export default {
     margin: 10px 0 0 40px;
     color: #333;
     font-size: 13px;
-    width: 260px;
+    max-width: 260px;
   }
   &-btn {
     position: absolute;
@@ -64,7 +64,7 @@ export default {
     left: 50%;
     transform: translateX(-50%);
     .n-button {
-      width: 140px;
+      max-width: 140px;
       height: 40px;
       border: 1px solid #797979;
     }
