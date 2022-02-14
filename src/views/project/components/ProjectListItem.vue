@@ -2,7 +2,7 @@
 import { defineComponent, ref, reactive } from "vue";
 import { } from "naive-ui";
 export default {
-  name: "ProjectItem",
+  name: "ProjectListItem",
 };
 </script>
 <template>

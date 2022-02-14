@@ -5,7 +5,7 @@
     </div>
     <div class="person-list-item">
       <template v-for="item in 6" :key="item">
-        <person-item></person-item>
+        <person-list-item></person-list-item>
       </template>
     </div>
     <div class="btn center">
@@ -17,13 +17,13 @@
 <script>
 import { reactive, onMounted, toRefs } from "vue";
 import { NButton } from "naive-ui";
-import PersonItem from "./PersonItem.vue";
+import PersonListItem from "./PersonListItem.vue";
 
 
 
 export default {
-  name: "PersnList",
-  components: { NButton, PersonItem },
+  name: "PersonList",
+  components: { NButton, PersonListItem },
   setup() {
     const state = reactive({});
     const methods = {};
@@ -40,7 +40,6 @@ export default {
 .person-list {
   padding: 80px 100px 100px;
   margin: 0 250px;
-  // min-width: 1200px;
   background-color: #f2f2f2;
   &-title {
     font-size: 32px;

@@ -4,6 +4,9 @@ import { headerItem } from "@/types/header";
 import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
 import router from '@/router';
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
+const { isLargeDisplay } = useIsLargeDisplay();
+
 const headerList = ref<headerItem[]>([
   { name: "数据", path: "/data" },
   { name: "项目", path: "/project" },
@@ -18,8 +21,9 @@ const login = () => {
   router.push({ path: '/login' })
 }
 </script>
+
 <template>
-  <header>
+  <header :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
     <div class="header-title">
       <router-link to="/index" class="header-title-text">千星世界</router-link>
     </div>
@@ -44,18 +48,15 @@ const login = () => {
         </n-icon>
       </div>
       <div class="header-tip-item" @click="login">
-        <n-avatar
-          round
-          size="large"
-          src="https://07akioni.oss-cn-beijing.aliyuncs.com/07akioni.jpeg"
-        />
+        <n-avatar round src="https://07akioni.oss-cn-beijing.aliyuncs.com/07akioni.jpeg" />
       </div>
     </div>
   </header>
 </template>
 
 <style scoped lang="less">
-header {
+//pc
+.container-pc {
   background-color: #00bfbf;
   color: #ffffff;
   display: flex;
@@ -104,6 +105,62 @@ header {
       cursor: pointer;
       &:hover {
         color: #fff;
+      }
+      .n-avatar {
+        width: 40px;
+        height: 40px;
+      }
+    }
+  }
+}
+//mobile
+.container-mobile {
+  background-color: #00bfbf;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  width: 100%;
+  .header-title {
+    margin-left: 10px;
+    .header-title-text {
+      font-size: 18px;
+      color: #fff;
+    }
+  }
+  .header-content {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    color: #d7d7d7;
+    height: 100%;
+    .header-con-item {
+      margin: 0 6px;
+      a {
+        color: #d7d7d7;
+        widows: 2;
+        height: 100%;
+        display: block;
+      }
+    }
+  }
+  .header-right-tip {
+    margin-top: 5px;
+    color: #d7d7d7;
+    display: flex;
+    align-items: center;
+    margin-right: 10px;
+    .header-tip-item {
+      &:hover {
+        color: #fff;
+      }
+      .n-icon {
+        margin-right: 5px;
+      }
+      .n-avatar {
+        width: 30px;
+        height: 30px;
       }
     }
   }

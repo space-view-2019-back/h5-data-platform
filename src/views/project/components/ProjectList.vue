@@ -5,7 +5,7 @@
       <project-list-search />
       <div class="project-list-item">
         <template v-for="item in 7" :key="item">
-          <project-item></project-item>
+          <project-list-item></project-list-item>
         </template>
       </div>
       <div class="btn center">
@@ -19,12 +19,12 @@
 import { reactive, onMounted, toRefs } from "vue";
 import { NButton } from "naive-ui";
 import ProjectListSearch from "./ProjectListSearch.vue";
-import ProjectItem from "./ProjectItem.vue";
+import ProjectListItem from "./ProjectListItem.vue";
 
 
 export default {
   name: "ProjectList",
-  components: { NButton, ProjectListSearch, ProjectItem },
+  components: { NButton, ProjectListSearch, ProjectListItem },
   setup() {
     const state = reactive({});
     const methods = {};

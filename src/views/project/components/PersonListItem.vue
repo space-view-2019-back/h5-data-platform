@@ -2,7 +2,7 @@
 import { defineComponent, ref, reactive } from "vue";
 import { NAvatar } from "naive-ui";
 export default {
-  name: "PersonItem",
+  name: "PersonListItem",
   setup() { },
   components: {
     NAvatar,

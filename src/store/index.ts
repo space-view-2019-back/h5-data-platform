@@ -4,11 +4,17 @@ import mapOptions from './modules/mapOptions'
 const store = createStore({
   state: {
     count: 0,
+    isLargeDisplay:true,
   },
   mutations: {
     increment(state) {
       state.count++;
     },
+    // 设置屏幕尺寸是否为大尺寸
+    setLargeDisplay(state:any,value:boolean){
+      state.isLargeDisplay = value;
+    }
+    
   },
   getters: {},
   actions: {},
