@@ -1,54 +1,77 @@
 <template>
-  <div class="project-header flex align">
+  <div :class="isLargeDisplay ? 'project-header-pc' : 'project-header-mobile'">
     <h3 class="project-header-title">项目需求对接</h3>
-    <div class="project-header-content f-20px">项目轻松发布，专业人员快速对接</div>
-    <div class="project-header-btn f-20px">
+    <div class="project-header-content">项目轻松发布，专业人员快速对接</div>
+    <div class="project-header-btn">
       <n-button type="info">查看</n-button>
     </div>
   </div>
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { } from "vue";
 import { NButton } from "naive-ui";
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
 
 
 export default {
   name: "ProjectHeader",
   components: { NButton },
   setup() {
-    const state = reactive({});
-    const methods = {};
-    onMounted(() => { });
+    const { isLargeDisplay } = useIsLargeDisplay();
     return {
-      ...toRefs(state),
-      ...methods,
+      isLargeDisplay,
     };
   },
 };
 </script>
 
 <style scoped lang="scss">
-.project-header {
+//pc
+.project-header-pc {
   height: 320px;
   width: 100%;
   background-color: #24bfbe;
   color: #ffffff;
+  display: flex;
+  align-items: center;
   flex-direction: column;
   padding: 20px;
-  &-content {
+  .project-header-content {
+    font-size: 20px;
     line-height: 62px;
   }
-  &-title {
+  .project-header-title {
     line-height: 54px;
     font-size: 48px;
   }
-  &-btn {
+  .project-header-btn {
     button {
+      font-size: 20px;
       width: 140px;
       height: 40px;
       font-size: 100%;
       padding: 10px 18px;
+    }
+  }
+}
+//mobile
+.project-header-mobile {
+  height: 140px;
+  background-color: #24bfbe;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 10px 20px;
+  .project-header-title {
+    font-size: 18px;
+    margin: 10px 0;
+  }
+  .project-header-btn {
+    button {
+      width: 80px;
+      margin-top: 20px;
     }
   }
 }

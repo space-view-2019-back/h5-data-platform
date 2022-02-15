@@ -1,7 +1,7 @@
 <template>
-  <div class="search">
+  <div :class="isLargeDisplay ? 'search-pc' : 'search-mobile'">
     <div class="search-item">
-      <div class="single-text">项目类型:</div>
+      <div>项目类型:</div>
       <n-select v-model:value="value" :options="options" />
     </div>
     <div class="search-item">
@@ -18,12 +18,14 @@
 <script>
 import { reactive, onMounted, toRefs } from "vue";
 import { NSelect } from 'naive-ui'
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
 
 
 export default {
   components: { NSelect },
   name: "ProjectListSearch",
   setup() {
+    const { isLargeDisplay } = useIsLargeDisplay();
     const state = reactive({
       value: null,
       options: [
@@ -45,6 +47,7 @@ export default {
     const methods = {};
     onMounted(() => { });
     return {
+      isLargeDisplay,
       ...toRefs(state),
       ...methods,
     };
@@ -53,20 +56,37 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.search {
+//pc
+.search-pc {
   display: flex;
   justify-content: space-between;
   margin-bottom: 26px;
   // padding-right: 25px;
-  &-item {
+  .search-item {
     display: flex;
     align-items: center;
     font-size: 16px;
   }
+  .n-select {
+    width: 212px;
+    margin-left: 15px;
+  }
 }
-.n-select {
-  // min-width: 120px;
-  width: 212px;
-  margin-left: 15px;
+//mobile
+.search-mobile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 10px;
+  .search-item {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .n-select {
+    width: 180px;
+    margin-left: 10px;
+  }
 }
 </style>

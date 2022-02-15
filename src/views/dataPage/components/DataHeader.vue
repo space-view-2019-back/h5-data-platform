@@ -22,6 +22,7 @@ const searchFun = () => {
 </script>
 
 <style lang="scss" scoped>
+//pc
 .data-header-pc {
   height: 320px;
   width: 100%;
@@ -45,8 +46,9 @@ const searchFun = () => {
     }
   }
 }
+//mobile
 .data-header-mobile {
-  height: 120px;
+  height: 140px;
   background-color: #24bfbe;
   color: #ffffff;
   display: flex;
@@ -55,6 +57,7 @@ const searchFun = () => {
   padding: 10px 20px;
   .data-header-title {
     font-size: 18px;
+    margin: 10px 0;
   }
   .data-header-btn {
     button {
