@@ -60,8 +60,7 @@ const allCheck = (e: boolean) => {
     v-model:checked="screensValue"
     :indeterminate="indeterminate"
     @update:checked="allCheck"
-    >全选框</n-checkbox
-  >
+  >全选框</n-checkbox>
   <n-checkbox-group v-model:value="screens" @update:value="changeScreen">
     <n-space vertical>
       <template v-for="(item, index) in props.screensItem" :key="index">

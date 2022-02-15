@@ -1,60 +1,64 @@
 <template>
-  <div class="data-header flex align">
+  <div :class="isLargeDisplay ? 'data-header-pc' : 'data-header-mobile'">
     <h3 class="data-header-title">遥感影像数据</h3>
     <div class="data-header-content">国内外最新免费存档数据、商业遥感卫星数据、自营星座定制拍摄遥感数据，满足多样需求</div>
-    <div class="data-header-btn f-20px">
+    <div class="data-header-btn">
       <n-button type="info" @click="searchFun">数据检索</n-button>
     </div>
   </div>
 </template>
 
-<script>
-import { reactive, onMounted, toRefs } from "vue";
-import { NButton } from 'naive-ui'
-import { useRouter } from "vue-router";
+<script setup lang="ts">
+import { } from "vue";
+import { NButton } from "naive-ui";
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
+import router from '@/router'
 
-export default {
-  components: { NButton },
-  name: "DataHeader",
-  setup() {
-    const router = useRouter();
-    const state = reactive({});
-    const methods = {
-      searchFun() {
-        router.push({
-          name: "Search",
-          path: "/search",
-        });
-      }
-    };
-    onMounted(() => { });
-    return {
-      ...toRefs(state),
-      ...methods,
-    };
-  },
-};
+
+const { isLargeDisplay } = useIsLargeDisplay();
+const searchFun = () => {
+  router.push({ path: '/search' })
+}
 </script>
 
 <style lang="scss" scoped>
-.data-header {
+.data-header-pc {
   height: 320px;
   width: 100%;
   background-color: #24bfbe;
   color: #ffffff;
+  display: flex;
+  align-items: center;
   flex-direction: column;
   padding: 20px;
-  &-content {
-    line-height: 48px;
-  }
-  &-title {
+  .data-header-title {
     line-height: 54px;
     font-size: 32px;
   }
-  &-btn {
+  .data-header-content {
+    line-height: 48px;
+  }
+  .data-header-btn {
     button {
       font-size: 100%;
       padding: 10px 18px;
+    }
+  }
+}
+.data-header-mobile {
+  height: 120px;
+  background-color: #24bfbe;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 10px 20px;
+  .data-header-title {
+    font-size: 18px;
+  }
+  .data-header-btn {
+    button {
+      margin-top: 10px;
     }
   }
 }

@@ -120,7 +120,7 @@ const login = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 40px;
+  height: 48px;
   width: 100%;
   .header-title {
     margin-left: 10px;

@@ -1,5 +1,5 @@
 <template>
-  <div class="free-left">
+  <div :class="isLargeDisplay ? 'free-left-pc' : 'free-left-mobile'">
     <h3 class="free-left-title">免费遥感数据</h3>
     <div class="free-left-header">
       <span class="free-left-header-num">233.33</span>
@@ -7,7 +7,7 @@
     </div>
     <div class="free-left-tip">存档数据总量，持续更新中</div>
     <div class="free-left-screen">
-      <span free-left-screen-tilte>数据筛选</span>
+      <span class="free-left-screen-tilte">数据筛选</span>
       <div class="free-left-screen-item">
         <check-group :screens-item="screensItem.list" @getValue="getValue"></check-group>
       </div>
@@ -22,12 +22,13 @@
 import { reactive, onMounted, toRefs } from "vue";
 import { NButton } from 'naive-ui'
 import CheckGroup from "./CheckGroup.vue";
-
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
 
 export default {
   components: { NButton, CheckGroup },
   name: "FreeDataLeft",
   setup() {
+    const { isLargeDisplay } = useIsLargeDisplay();
     const state = reactive({
       screensItem: {
         list: [
@@ -44,6 +45,7 @@ export default {
     };
     onMounted(() => { });
     return {
+      isLargeDisplay,
       ...toRefs(state),
       ...methods,
     };
@@ -52,48 +54,103 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.free-left {
+.free-left-pc {
   overflow: hidden;
   width: 250px;
   padding: 0 20px 0 80px;
-  &-title {
-    margin: 50px 0;
-    font-size: 32px;
-  }
-  &-header-num {
-    color: #333;
-    font-size: 32px;
-    font-family: "Bahnschrift Light", "Bahnschrift", sans-serif;
-  }
-  &-header-tb {
-    position: relative;
-    left: 10px;
-    bottom: 10px;
-    color: #555;
-    font-size: 14px;
-  }
-  &-item {
-    display: flex;
-    align-items: center;
-    border: 1px solid #999;
-    padding: 10px;
-  }
-  &-tip {
-    font-size: 15px;
-    color: #7f7f7f;
-  }
-  &-screen {
-    margin-top: 60px;
-    &-tilte {
-      color: #333;
-      font-size: 15px;
+  .free-left {
+    &-title {
+      margin: 50px 0;
+      font-size: 32px;
     }
-    &-btn {
-      margin-top: 80px;
-      .n-button {
-        width: 140px;
-        height: 40px;
-        border: 1px solid #000;
+    &-header-num {
+      color: #333;
+      font-size: 32px;
+      font-family: "Bahnschrift Light", "Bahnschrift", sans-serif;
+    }
+    &-header-tb {
+      position: relative;
+      left: 10px;
+      bottom: 10px;
+      color: #555;
+      font-size: 14px;
+    }
+    &-item {
+      display: flex;
+      align-items: center;
+      border: 1px solid #999;
+      padding: 10px;
+    }
+    &-tip {
+      font-size: 15px;
+      color: #7f7f7f;
+    }
+    &-screen {
+      margin-top: 60px;
+      &-tilte {
+        color: #333;
+        font-size: 15px;
+      }
+      &-btn {
+        margin-top: 80px;
+        .n-button {
+          width: 140px;
+          height: 40px;
+          border: 1px solid #000;
+        }
+      }
+    }
+  }
+}
+
+.free-left-mobile {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  .free-left {
+    &-title {
+      margin: 10px 0;
+      font-size: 20px;
+    }
+    &-header-num {
+      color: #333;
+      font-size: 32px;
+      font-family: "Bahnschrift Light", "Bahnschrift", sans-serif;
+    }
+    &-header-tb {
+      position: relative;
+      left: 5px;
+      bottom: 10px;
+      color: #555;
+      font-size: 14px;
+    }
+    &-item {
+      display: flex;
+      align-items: center;
+      border: 1px solid #999;
+      padding: 10px;
+    }
+    &-tip {
+      font-size: 14px;
+      color: #7f7f7f;
+    }
+    &-screen {
+      margin-top: 10px;
+      &-tilte {
+        width: 100%;
+        text-align: center;
+        display: block;
+        color: #333;
+        font-size: 16px;
+      }
+      &-btn {
+        margin-top: 10px;
+        text-align: center;
+        .n-button {
+          width: 80px;
+          height: 30px;
+          border: 1px solid #000;
+        }
       }
     }
   }
