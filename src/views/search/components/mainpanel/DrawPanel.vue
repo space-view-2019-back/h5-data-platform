@@ -409,7 +409,7 @@ export default {
   }
 }
 .aoi-error-tip {
-  /deep/ .n-card__content {
+  :deep(.n-card__content) {
     padding: 10px 10px 30px 10px !important;
   }
   .modal-title {

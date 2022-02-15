@@ -58,6 +58,7 @@ export default {
   .btn {
     margin: 50px 0;
     text-align: center;
+    padding-bottom: 10px;
     button {
       width: 140px;
       height: 40px;
@@ -84,6 +85,7 @@ export default {
   }
   .btn {
     margin: 10px 0;
+    padding-bottom: 10px;
     text-align: center;
     button {
       border: 1px solid #797979;

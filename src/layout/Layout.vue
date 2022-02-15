@@ -22,7 +22,7 @@ import Header from "./Header.vue";
 </template>
 
 <style lang="scss" scoped>
-:deep.n-space {
+:deep(.n-space) {
   overflow-x: hidden;
   height: 100vh;
 }

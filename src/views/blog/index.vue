@@ -1,18 +1,42 @@
-<script setup lang="ts">
-import { defineComponent, ref, reactive } from "vue";
-import { UpdateLog, Introduction } from "./Components";
-</script>
 <template>
-  <div class="blog-container">
+  <div :class="isLargeDisplay ? 'blog-container-pc' : 'blog-container-mobile'">
     <div class="flex blog-container-box">
-      <div class="blog-update"><update-log></update-log></div>
-      <div class="blog-introduction"><introduction></introduction></div>
+      <div class="blog-update">
+        <update-log />
+      </div>
+      <div class="blog-introduction">
+        <div class="introduction-content-box">
+          <introduction />
+          <introduction />
+          <div class="load-more">
+            <NButton>加载更多...</NButton>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
+<script>
+import { defineComponent, ref, reactive } from "vue";
+import { NButton } from "naive-ui";
+import UpdateLog from "./components/UpdateLog.vue";
+import Introduction from "./components/Introduction.vue";
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+export default {
+  components: { NButton, UpdateLog, Introduction },
+  setup() {
+    const { isLargeDisplay } = useIsLargeDisplay();
+    return {
+      isLargeDisplay
+    }
+  },
+}
+</script>
+
 <style scoped lang="scss">
-.blog-container {
+//pc
+.blog-container-pc {
   width: 80%;
   margin: 0 auto;
   .blog-container-box {
@@ -26,6 +50,29 @@ import { UpdateLog, Introduction } from "./Components";
   .blog-introduction {
     flex: 5;
     margin-left: 50px;
+    .load-more {
+      margin: 20px;
+      text-align: center;
+    }
+  }
+}
+//mobile
+.blog-container-mobile {
+  margin: 0 10px;
+  .blog-container-box {
+    margin-top: 20px;
+  }
+  .blog-update {
+    flex: 2;
+    border-right: 1px solid #ccc;
+  }
+  .blog-introduction {
+    flex: 5;
+    margin-left: 10px;
+    .load-more {
+      margin: 10px;
+      text-align: center;
+    }
   }
 }
 </style>

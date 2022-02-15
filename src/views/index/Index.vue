@@ -1,17 +1,3 @@
-<script setup lang="ts">
-import { defineComponent, ref, reactive } from "vue";
-import { NCarousel, NButton } from "naive-ui";
-import IndexBody from "@/components/IndexBody/Index.vue";
-import router from '@/router'
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
-const { isLargeDisplay } = useIsLargeDisplay();
-const downloadFreeProducts = () => {
-  router.push({ path: '/search' })
-}
-const goProject = () => {
-  router.push({ path: '/project' })
-}
-</script>
 <template>
   <div :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
     <div class="banner">
@@ -142,7 +128,22 @@ const goProject = () => {
   </div>
 </template>
 
-<style scoped lang="less">
+<script setup lang="ts">
+import { defineComponent, ref, reactive } from "vue";
+import { NCarousel, NButton } from "naive-ui";
+import IndexBody from "@/components/IndexBody/Index.vue";
+import router from '@/router'
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
+const { isLargeDisplay } = useIsLargeDisplay();
+const downloadFreeProducts = () => {
+  router.push({ path: '/search' })
+}
+const goProject = () => {
+  router.push({ path: '/project' })
+}
+</script>
+
+<style scoped lang="scss">
 //pc
 .container-pc {
   .banner {

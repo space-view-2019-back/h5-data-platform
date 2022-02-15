@@ -1,27 +1,3 @@
-<script setup lang="ts">
-import { ref } from "vue";
-import { headerItem } from "@/types/header";
-import { SearchOutlined, BellFilled } from "@vicons/antd";
-import { NIcon, NAvatar } from "naive-ui";
-import router from '@/router';
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
-const { isLargeDisplay } = useIsLargeDisplay();
-
-const headerList = ref<headerItem[]>([
-  { name: "数据", path: "/data" },
-  { name: "项目", path: "/project" },
-  { name: "应用", path: "/search" },
-  { name: "博客", path: "/blog" },
-]);
-const activeTab = ref<number | null>(0);
-const changeTab = (index: number) => {
-  activeTab.value = index;
-};
-const login = () => {
-  router.push({ path: '/login' })
-}
-</script>
-
 <template>
   <header :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
     <div class="header-title">
@@ -53,6 +29,30 @@ const login = () => {
     </div>
   </header>
 </template>
+
+<script setup lang="ts">
+import { ref } from "vue";
+import { headerItem } from "@/types/header";
+import { SearchOutlined, BellFilled } from "@vicons/antd";
+import { NIcon, NAvatar } from "naive-ui";
+import router from '@/router';
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
+const { isLargeDisplay } = useIsLargeDisplay();
+
+const headerList = ref<headerItem[]>([
+  { name: "数据", path: "/data" },
+  { name: "项目", path: "/project" },
+  { name: "应用", path: "/search" },
+  { name: "博客", path: "/blog" },
+]);
+const activeTab = ref<number | null>(0);
+const changeTab = (index: number) => {
+  activeTab.value = index;
+};
+const login = () => {
+  router.push({ path: '/login' })
+}
+</script>
 
 <style scoped lang="less">
 //pc
@@ -115,6 +115,8 @@ const login = () => {
 }
 //mobile
 .container-mobile {
+  position: fixed;
+  z-index: 999;
   background-color: #00bfbf;
   color: #ffffff;
   display: flex;
@@ -125,7 +127,7 @@ const login = () => {
   .header-title {
     margin-left: 10px;
     .header-title-text {
-      font-size: 18px;
+      font-size: 16px;
       color: #fff;
     }
   }
