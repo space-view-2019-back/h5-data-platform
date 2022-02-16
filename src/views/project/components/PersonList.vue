@@ -41,6 +41,7 @@ export default {
 //pc
 .person-list-pc {
   padding: 80px 100px 100px;
+  min-width: 900px;
   margin: 0 250px;
   background-color: #f2f2f2;
   .person-list-title {

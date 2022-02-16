@@ -51,8 +51,8 @@ export default {
   setup() {
     const state = reactive({
       form: {
-        username: '',
-        password: '',
+        username: 'admin',
+        password: '123456',
       },
       formRef: null,
       loginRules,

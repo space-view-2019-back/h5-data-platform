@@ -75,7 +75,8 @@ export default {
 .data-content-pc {
   .data-content-free {
     width: 80%;
-    min-width: 600px;
+    // min-width: 600px;
+    min-width: 1200px;
     margin: 0 auto;
     background-color: #f2f2f2;
     margin-bottom: 50px;

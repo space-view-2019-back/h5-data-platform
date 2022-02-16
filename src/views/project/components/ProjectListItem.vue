@@ -41,6 +41,7 @@ export default {
   position: relative;
   border: 1px solid #f2f2f2;
   max-width: 298px;
+  min-width: 240px;
   height: 360px;
   .project-item-title-img {
     img {

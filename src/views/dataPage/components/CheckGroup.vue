@@ -74,4 +74,7 @@ const allCheck = (e: boolean) => {
 .all-select {
   margin: 10px;
 }
+.n-space {
+  height: 100px;
+}
 </style>

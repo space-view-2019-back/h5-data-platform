@@ -39,6 +39,7 @@ export default {
 .free-item-pc {
   position: relative;
   max-width: 263px;
+  min-width: 240px;
   height: 283px;
   display: flex;
   flex-direction: column;

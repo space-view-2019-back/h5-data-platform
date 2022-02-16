@@ -57,6 +57,7 @@ export default {
 .free-left-pc {
   overflow: hidden;
   width: 250px;
+  min-width: 200px;
   padding: 0 20px 0 80px;
   .free-left {
     &-title {
