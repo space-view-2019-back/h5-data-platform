@@ -1,7 +1,7 @@
 <template>
   <div id="map">
     <div class="lnglat" v-show="lng">经度 : {{ lng }} , 纬度 : {{ lat }}</div>
-    <div class="area" v-show="area">
+    <div :class="isLargeDisplay ? 'area-pc' : 'area-mobile'" v-show="area">
       <span>面积 : {{ area }}</span>
       <sup>2</sup>
     </div>
@@ -13,10 +13,12 @@ import { reactive, onMounted, toRefs, onUnmounted, computed } from "vue";
 import * as L from "leaflet";
 import { useStore } from "vuex";
 import bus from "@/utils/bus.js";
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 
 export default {
   name: "Map",
   setup(props) {
+    const { isLargeDisplay } = useIsLargeDisplay();
     const store = useStore();
     const area = computed(() => {
       let tempArea = store.state.mapOptions.area;
@@ -94,6 +96,7 @@ export default {
       bus.$off("getLonlat");
     });
     return {
+      isLargeDisplay,
       ...toRefs(state),
       ...methods,
       store,
@@ -117,7 +120,8 @@ export default {
     background-color: #00bfbf;
     border-radius: 5px;
   }
-  .area {
+  //pc
+  .area-pc {
     position: absolute;
     bottom: 10px;
     left: 50%;
@@ -129,6 +133,22 @@ export default {
     padding: 2px 6px;
     background-color: #00bfbf;
     border-radius: 5px;
+  }
+  //mobile
+  .area-mobile {
+    position: absolute;
+    bottom: 38px;
+    left: 6px;
+    width: 120px;
+    text-align: center;
+    z-index: 999;
+    color: #fff;
+    padding: 0 4px;
+    background-color: #00bfbf;
+    border-radius: 2px;
+    span {
+      font-size: 12px;
+    }
   }
 }
 </style>

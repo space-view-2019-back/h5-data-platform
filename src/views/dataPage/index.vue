@@ -123,7 +123,7 @@ export default {
     }
   }
 }
-
+//mobile
 .data-content-mobile {
   .data-content-free {
     background-color: #f2f2f2;
@@ -134,9 +134,9 @@ export default {
       flex-direction: column;
       &-right {
         &-box {
-          margin: 10px 0;
+          margin: 10px 6px;
           padding: 0 4px;
-          width: calc(100% - 8px);
+          width: calc(100% - 20px);
           display: grid;
           grid-template-columns: repeat(3, auto); //同上
           row-gap: 4px;

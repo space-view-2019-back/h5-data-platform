@@ -1,43 +1,45 @@
 <template>
-  <!-- 影像搜索结果表格 -->
-  <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
-    <div class="table">
-      <n-data-table
-        ref="tableRef"
-        @update:checked-row-keys="handleCheck"
-        :checked-row-keys="checkedImageKeys"
-        :columns="columns"
-        :row-props="rowProps"
-        :row-key="row => row.key"
-        :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
-        :pagination="pagination"
-        striped
-        flex-height
-      ></n-data-table>
-    </div>
-    <div class="selected-info">
-      <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : imageRecords.length }} 条记录，</span>
-      <span>已选择 {{ checkedImageKeys.length }} 条</span>
-    </div>
-    <div class="download">
-      <n-button round color="#00BFBF" @click="download">下载</n-button>
-    </div>
-  </n-collapse-transition>
-  <!-- 折叠结果开关 -->
-  <div
-    class="fold-results"
-    v-if="isShowResult"
-    @click="toggleFoldResults"
-  >{{ isFoldResult ? '↑↑↑ 折叠结果' : '↓↓↓ 展开结果' }}</div>
-  <!-- 蒙板 -->
-  <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
-  <!-- 点击搜索后的加载动画 -->
-  <!-- <div v-show="isLoading" class="load-overlay">
+  <div :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
+    <!-- 影像搜索结果表格 -->
+    <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
+      <div class="table">
+        <n-data-table
+          ref="tableRef"
+          @update:checked-row-keys="handleCheck"
+          :checked-row-keys="checkedImageKeys"
+          :columns="columns"
+          :row-props="rowProps"
+          :row-key="row => row.key"
+          :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
+          :pagination="pagination"
+          striped
+          flex-height
+        ></n-data-table>
+      </div>
+      <div class="selected-info">
+        <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : imageRecords.length }} 条记录，</span>
+        <span>已选择 {{ checkedImageKeys.length }} 条</span>
+      </div>
+      <div class="download">
+        <n-button round color="#00BFBF" @click="download">下载</n-button>
+      </div>
+    </n-collapse-transition>
+    <!-- 折叠结果开关 -->
+    <div
+      class="fold-results"
+      v-if="isShowResult"
+      @click="toggleFoldResults"
+    >{{ isFoldResult ? '↑↑↑ 折叠结果' : '↓↓↓ 展开结果' }}</div>
+    <!-- 蒙板 -->
+    <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
+    <!-- 点击搜索后的加载动画 -->
+    <!-- <div v-show="isLoading" class="load-overlay">
     <n-spin size="large" />
-  </div>-->
-  <n-modal v-model:show="isLoading" :mask-closable="false">
-    <n-spin />
-  </n-modal>
+    </div>-->
+    <n-modal v-model:show="isLoading" :mask-closable="false">
+      <n-spin />
+    </n-modal>
+  </div>
 </template>
 
 <script>
@@ -45,6 +47,7 @@ import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch, toRaw } f
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin, NModal } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 
 export default {
   name: "ResultsPanel",
@@ -57,6 +60,7 @@ export default {
   },
   setup(props) {
     const store = useStore();
+    const { isLargeDisplay } = useIsLargeDisplay();
     const map = computed(() => store.state.mapOptions.map);
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
@@ -205,6 +209,7 @@ export default {
     onUnmounted(() => {
     });
     return {
+      isLargeDisplay,
       ...toRefs(state),
       ...methods,
     };
@@ -212,88 +217,176 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
-.results-panel {
-  max-height: calc(100vh - 200px);
-  background-color: #fff;
-  .n-data-table {
-    height: calc(100vh - 310px);
-    font-size: 13px;
+<style lang="scss" scoped>
+.container-pc {
+  .results-panel {
+    max-height: calc(100vh - 200px);
+    background-color: #fff;
+    .n-data-table {
+      height: calc(100vh - 310px);
+      font-size: 13px;
+    }
+    .selected-info {
+      text-align: center;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #333;
+    }
+    :deep(.n-pagination) {
+      margin: 0 auto 10px;
+    }
+    :deep(.n-data-table-wrapper) {
+      border: none;
+    }
+    :deep(.n-data-table-base-table) {
+      th:nth-of-type(n + 2) {
+        text-align: right;
+        padding: 7px 0;
+        color: #444;
+      }
+      td {
+        text-align: center;
+        padding: 5px 0;
+        color: #444;
+        font-size: 12px;
+      }
+      .n-data-table-td--expand {
+        width: 20px !important;
+      }
+      .n-data-table-th--selection {
+        width: 20px !important;
+      }
+    }
+    .download {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .n-button {
+        width: 120px;
+        margin-bottom: 10px;
+      }
+    }
   }
-  .selected-info {
+  .fold-results {
+    color: #fff;
+    background-color: #00bfbf9f;
     text-align: center;
-    margin-bottom: 5px;
-    font-size: 13px;
-    color: #333;
+    cursor: pointer;
+    border-top: 1px solid #fff;
   }
-  /deep/ .n-pagination {
-    margin: 0 auto 10px;
+  .results-panel-overlay {
+    position: absolute;
+    z-index: 998;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
   }
-  /deep/ .n-data-table-wrapper {
-    border: none;
-  }
-  /deep/ .n-data-table-base-table {
-    th:nth-of-type(n + 2) {
-      text-align: right;
-      padding: 7px 0;
-      color: #444;
+  :deep(.metadataTabel) {
+    margin: -5px auto;
+    width: 300px;
+    font-size: 12px;
+    border: 1px solid #eee;
+    .n-data-table-thead {
+      display: none; //隐藏表头
     }
     td {
       text-align: center;
-      padding: 5px 0;
-      color: #444;
-      font-size: 12px;
-    }
-    .n-data-table-td--expand {
-      width: 20px !important;
-    }
-    .n-data-table-th--selection {
-      width: 20px !important;
+      padding: 1px 5px !important;
+      background-color: rgb(228, 228, 228) !important;
     }
   }
-  .download {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    .n-button {
-      width: 120px;
-      margin-bottom: 10px;
+  .n-modal {
+    box-shadow: none;
+    :deep(.n-spin) {
+      --size: 48px !important;
     }
   }
 }
-.fold-results {
-  color: #fff;
-  background-color: #00bfbf9f;
-  text-align: center;
-  cursor: pointer;
-  border-top: 1px solid #fff;
-}
-.results-panel-overlay {
-  position: absolute;
-  z-index: 998;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-}
-/deep/ .metadataTabel {
-  margin: -5px auto;
-  width: 300px;
-  font-size: 12px;
-  border: 1px solid #eee;
-  .n-data-table-thead {
-    display: none; //隐藏表头
+//mobile
+.container-mobile {
+  .results-panel {
+    max-height: calc(100vh - 400px);
+    background-color: #fff;
+    .n-data-table {
+      height: calc(100vh - 510px);
+      font-size: 13px;
+    }
+    .selected-info {
+      text-align: center;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #333;
+    }
+    :deep(.n-pagination) {
+      margin: 0 auto 10px;
+    }
+    :deep(.n-data-table-wrapper) {
+      border: none;
+    }
+    :deep(.n-data-table-base-table) {
+      th:nth-of-type(n + 2) {
+        text-align: right;
+        padding: 7px 0;
+        color: #444;
+      }
+      td {
+        text-align: center;
+        padding: 5px 0;
+        color: #444;
+        font-size: 12px;
+      }
+      .n-data-table-td--expand {
+        width: 20px !important;
+      }
+      .n-data-table-th--selection {
+        width: 20px !important;
+      }
+    }
+    .download {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      .n-button {
+        width: 120px;
+        margin-bottom: 10px;
+      }
+    }
   }
-  td {
+  .fold-results {
+    color: #fff;
+    background-color: #00bfbf9f;
     text-align: center;
-    padding: 1px 5px !important;
-    background-color: rgb(228, 228, 228) !important;
+    cursor: pointer;
+    border-top: 1px solid #fff;
   }
-}
-.n-modal {
-  box-shadow: none;
-  /deep/ .n-spin {
-    --size: 48px !important;
+  .results-panel-overlay {
+    position: absolute;
+    z-index: 998;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+  :deep(.metadataTabel) {
+    margin: -5px auto;
+    width: 80%;
+    font-size: 12px;
+    border: 1px solid #eee;
+    .n-data-table-thead {
+      display: none; //隐藏表头
+    }
+    td {
+      text-align: center;
+      padding: 1px 5px !important;
+      background-color: rgb(228, 228, 228) !important;
+    }
+  }
+  .n-modal {
+    box-shadow: none;
+    :deep(.n-spin) {
+      --size: 48px !important;
+    }
   }
 }
 </style>

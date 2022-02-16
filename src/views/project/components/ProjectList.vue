@@ -74,7 +74,7 @@ export default {
 .project-list-mobile {
   margin-bottom: 00px;
   .project-list-box {
-    margin: 0 4px;
+    margin: 0 6px;
   }
   .project-list-title {
     display: block;

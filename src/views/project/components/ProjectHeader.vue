@@ -57,6 +57,7 @@ export default {
 }
 //mobile
 .project-header-mobile {
+  margin-top: 48px;
   height: 140px;
   background-color: #24bfbe;
   color: #ffffff;

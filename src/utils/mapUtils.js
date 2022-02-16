@@ -664,7 +664,6 @@ const addWmsLayer = function (image, map) {
  * @param {Array<Array<number>>} points
  */
 function calArea(points) {
-  console.log(points);
   let pointsCount = points.length,
     area = 0.0,
     d2r = Math.PI / 180,

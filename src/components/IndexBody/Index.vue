@@ -29,7 +29,7 @@ const { isLargeDisplay } = useIsLargeDisplay();
 }
 
 .index-body-mobile {
-  margin: 0 2px 2px;
+  margin: 0 6px 2px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -37,11 +37,12 @@ const { isLargeDisplay } = useIsLargeDisplay();
   .index-body-right {
     width: 50%;
     height: 160px;
-    // margin: 0 3px;
+    border-radius: 5px;
+    overflow: hidden;
     background-color: #f2f2f2;
   }
   .index-body-left {
-    margin-right: 3px;
+    margin-right: 6px;
   }
 }
 </style>

@@ -1,19 +1,20 @@
 <template>
-  <div class="search">
+  <div :class="isLargeDisplay ? 'search-pc' : 'search-mobile'">
     <Map />
     <MainPanel class="main-panel" />
-    <div class="logo">
+    <div v-if="isLargeDisplay" class="logo">
       <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt />
     </div>
   </div>
 </template>
 
-<script lang="ts">
+<script>
 import { useMessage, NDialog } from "naive-ui";
 import Map from "./components/Map.vue";
 import MainPanel from "./components/MainPanel.vue";
 import { onBeforeUnmount } from "vue";
 import { useStore } from 'vuex'
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 
 export default {
   components: {
@@ -23,18 +24,21 @@ export default {
     MainPanel,
   },
   setup() {
+    const { isLargeDisplay } = useIsLargeDisplay();
     const store = useStore()
     onBeforeUnmount(() => {
       store.commit('mapOptions/deleteAll')
     })
     return {
+      isLargeDisplay,
     };
   },
 };
 </script>
 
-<style lang="less" scoped>
-.search {
+<style lang="scss" scoped>
+//PC
+.search-pc {
   .main-panel {
     position: absolute;
     left: 7px;
@@ -50,6 +54,16 @@ export default {
       width: 80px;
       height: 80px;
     }
+  }
+}
+//mobile
+.search-mobile {
+  .main-panel {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 0;
+    z-index: 9;
   }
 }
 </style>

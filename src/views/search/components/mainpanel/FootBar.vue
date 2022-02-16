@@ -68,38 +68,31 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .footbar {
   color: #fff !important;
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  height: 40px;
-  padding: 8px 0px 1px 30px;
-  -webkit-touch-callout: none; /* iOS Safari */
-  -webkit-user-select: none; /* Chrome/Safari/Opera */
-  -khtml-user-select: none; /* Konqueror */
-  -moz-user-select: none; /* Firefox */
-  -ms-user-select: none; /* Internet Explorer/Edge */
-  user-select: none; /* Non-prefixed version, currently
-  not supported by any browser */
+  // align-items: center;
+  height: 45px;
   .interest-area {
+    height: 100%;
+    // background-color: purple;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    width: 90px;
-    height: 30px;
-    line-height: 30px;
-    padding: 5px 10px 0px 10px;
     &:hover {
       color: #ddd;
     }
   }
   .filter {
-    margin-left: 50px;
+    height: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    width: 90px;
-    height: 30px;
-    line-height: 30px;
-    padding: 5px 10px 0px 10px;
     &:hover {
       color: #ddd;
     }
@@ -110,15 +103,10 @@ export default {
   .notactive {
     border-bottom: 2px solid transparent;
   }
-  span {
-    position: relative;
-    left: 5px;
-    bottom: 5px;
-  }
 }
 
 .drawpanel {
   background-color: #fff;
-  padding: 10px 0 0 0;
+  // padding: 10px 0 0 0;
 }
 </style>

@@ -68,7 +68,7 @@ export default {
 }
 //mobile
 .person-list-mobile {
-  padding: 0 4px;
+  padding: 0 6px;
   background-color: #f2f2f2;
   .person-list-title {
     padding: 10px 0;

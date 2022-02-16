@@ -71,7 +71,7 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .search {
   padding: 8px 18px;
   background-color: #00b6b6;

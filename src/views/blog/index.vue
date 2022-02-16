@@ -58,7 +58,7 @@ export default {
 }
 //mobile
 .blog-container-mobile {
-  margin: 0 10px;
+  margin: 48px 10px 0;
   .blog-container-box {
     margin-top: 20px;
   }

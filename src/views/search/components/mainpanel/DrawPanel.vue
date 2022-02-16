@@ -325,42 +325,47 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
-.draw-panel > div {
-  z-index: 9;
-  padding: 8px 16px;
-  cursor: pointer;
+<style lang="scss" scoped>
+.draw-panel {
+  padding-top: 8px;
+  & > div {
+    z-index: 9;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    span {
+      margin-left: 8px;
+    }
+  }
 }
 .draw-panel > div:hover {
   background-color: #00bfbf15;
 }
 .draw-panel {
   color: #333;
-  span {
-    position: relative;
-    left: 10px;
-    bottom: 6px;
-  }
+  // span {
+  //   position: relative;
+  //   left: 10px;
+  //   bottom: 6px;
+  // }
   .upload,
   .session {
-    padding: 0px 16px;
     display: flex;
-    justify-content: center;
     align-items: center;
     span {
-      display: inline-block;
-      padding: 1px 0px 1px 0;
-      height: 40px;
-      line-height: 45px;
-      width: 280px;
-      left: 8px;
-      bottom: -4px;
+      position: relative;
+      bottom: -5px;
     }
   }
   .tip {
     color: rgb(112, 112, 112);
   }
   .coordinate {
+    div {
+      display: flex;
+      align-items: center;
+    }
     .n-modal {
       height: 380px;
     }
