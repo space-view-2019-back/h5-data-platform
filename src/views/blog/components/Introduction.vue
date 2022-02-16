@@ -2,13 +2,9 @@
   <div :class="isLargeDisplay ? 'introduction-main-pc' : 'introduction-main-mobile'">
     <span class="introduction-title">平台简介</span>
     <div class="tag">
-      <NSpace>
-        <NTag>爱在西元前</NTag>
-        <NTag>不该</NTag>
-        <NTag>超人不会飞</NTag>
-        <NTag>手写的从前</NTag>
-        <NTag>哪里都是你</NTag>
-      </NSpace>
+      <n-tag>Ant Design</n-tag>
+      <n-tag>设计语言</n-tag>
+      <n-tag>平台建设</n-tag>
     </div>
     <div>
       <p class="content">
@@ -27,21 +23,21 @@
     </div>
     <div class="introduction-footer">
       <div class="align flex border introduction-icon-item">
-        <NIcon size="16">
-          <StarOutlined />
-        </NIcon>
+        <n-icon size="16">
+          <star-outlined />
+        </n-icon>
         <span>156</span>
       </div>
       <div class="align flex border introduction-icon-item">
         <NIcon size="16">
-          <LikeOutlined />
+          <like-outlined />
         </NIcon>
         <span>156</span>
       </div>
       <div class="align flex introduction-icon-item">
-        <NIcon size="16">
-          <MessageOutlined />
-        </NIcon>
+        <n-icon size="16">
+          <message-outlined />
+        </n-icon>
         <span>1</span>
       </div>
     </div>
@@ -68,10 +64,9 @@ const { isLargeDisplay } = useIsLargeDisplay();
     font-size: 20px;
   }
   .tag {
-    :deep(.n-tag) {
+    .n-tag {
       border-radius: 3px;
-    }
-    :deep(.n-tag__content) {
+      margin-right: 5px;
       color: #000000a5;
     }
   }
@@ -116,12 +111,10 @@ const { isLargeDisplay } = useIsLargeDisplay();
     font-size: 16px;
   }
   .tag {
-    :deep(.n-tag) {
+    .n-tag {
       height: 24px;
       border-radius: 3px;
-    }
-    :deep(.n-tag__content) {
-      font-size: 12px;
+      margin-left: 4px;
       color: #000000a5;
     }
   }

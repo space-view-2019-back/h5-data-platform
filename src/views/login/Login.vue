@@ -65,9 +65,11 @@ export default {
       submit() {
         state.formRef.validate((errors) => {
           if (!errors) {
+            window.sessionStorage.setItem('token', '测试用户')
             router.push({ path: '/' })
+            window.$message.success("登录成功！");
           } else {
-            window.$message.error("输入不合法");
+            window.$message.error("输入不合法！");
           }
         });
       }

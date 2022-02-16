@@ -1,13 +1,12 @@
 <template>
   <div :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
     <h3 class="title">更新日志</h3>
-    <NTimeline>
-      <NTimelineItem content="啊" />
-      <NTimelineItem type="success" title="成功" content="哪里成功" time="2018-04-03 20:46" />
-      <NTimelineItem type="error" content="哪里错误" time="2018-04-03 20:46" />
-      <NTimelineItem type="warning" title="警告" content="哪里警告" time="2018-04-03 20:46" />
-      <NTimelineItem type="info" title="信息" content="是的" time="2018-04-03 20:46" />
-    </NTimeline>
+    <n-timeline>
+      <n-timeline-item type="success" title="创建服务现场" time="2018-04-03 20:46" />
+      <n-timeline-item type="success" content="创建服务现场" time="2018-04-03 20:46" />
+      <n-timeline-item type="error" title="初步排除网络异常1" content="初步排除网络异常2" time="2018-04-03 20:46" />
+      <n-timeline-item type="info" title="技术测试异常1" content="技术测试异常2" time="2018-04-03 20:46" />
+    </n-timeline>
   </div>
 </template>
 

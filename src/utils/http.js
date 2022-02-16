@@ -2,6 +2,9 @@
  * @file axios请求封装
  */
 import axios from 'axios';
+import NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
+
 // import { ElMessage } from 'element-plus';
 // import { store } from '../store';
 
@@ -40,6 +43,7 @@ const removePending = (config) => {
 // 添加请求拦截器
 axios.interceptors.request.use(
   (config) => {
+    NProgress.start()
     // 获取token
     // if (store.state.common.token) {
     //   // 判断是否存在token，如果存在的话，则每个http header都加上token
@@ -62,6 +66,7 @@ axios.interceptors.request.use(
 // 添加返回拦截器
 axios.interceptors.response.use(
   (response) => {
+    NProgress.done()
     // endLoading()
     removePending(response.config); // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
     const { data, data: { code } } = response || {};

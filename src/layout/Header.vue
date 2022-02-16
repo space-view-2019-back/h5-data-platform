@@ -1,14 +1,14 @@
 <template>
   <header :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
     <div class="header-title">
-      <router-link to="/index" class="header-title-text">千星世界</router-link>
+      <router-link to="/index" class="header-title-text" @click="changeTab('/index')">千星世界</router-link>
     </div>
     <div class="header-content">
-      <div class="header-con-item" v-for="(item, index) in headerList" @click="changeTab(index)">
+      <div class="header-con-item" v-for="item in headerList" @click="changeTab(item.path)">
         <router-link
           :to="item.path"
-          :key="index"
-          :style="{ color: index === activeTab ? '#fff' : '' }"
+          :key="item.path"
+          :style="{ color: item.path === activeTab ? '#fff' : '' }"
         >{{ item.name }}</router-link>
       </div>
     </div>
@@ -31,11 +31,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { headerItem } from "@/types/header";
 import { SearchOutlined, BellFilled } from "@vicons/antd";
 import { NIcon, NAvatar } from "naive-ui";
 import router from '@/router';
+import { useRoute } from 'vue-router'
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
 const { isLargeDisplay } = useIsLargeDisplay();
 
@@ -45,16 +46,20 @@ const headerList = ref<headerItem[]>([
   { name: "应用", path: "/search" },
   { name: "博客", path: "/blog" },
 ]);
-const activeTab = ref<number | null>(0);
-const changeTab = (index: number) => {
-  activeTab.value = index;
+const activeTab = ref<string | null>('');
+const changeTab = (path: string) => {
+  activeTab.value = path;
 };
 const login = () => {
   router.push({ path: '/login' })
-}
+};
+onMounted(() => {
+  const route = useRoute();
+  activeTab.value = route.path;
+});
 </script>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 //pc
 .container-pc {
   background-color: #00bfbf;
@@ -77,7 +82,6 @@ const login = () => {
   .header-content {
     display: flex;
     line-height: 70px;
-    // flex: 1;
     font-size: 20px;
     color: #d7d7d7;
     height: 100%;

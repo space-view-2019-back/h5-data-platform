@@ -33,9 +33,6 @@
     <!-- 蒙板 -->
     <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
     <!-- 点击搜索后的加载动画 -->
-    <!-- <div v-show="isLoading" class="load-overlay">
-    <n-spin size="large" />
-    </div>-->
     <n-modal v-model:show="isLoading" :mask-closable="false">
       <n-spin />
     </n-modal>
