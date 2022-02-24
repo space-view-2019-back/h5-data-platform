@@ -49,12 +49,14 @@ export default {
           "https://t4.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=vec_w矢量
           {
             maxZoom: 20,
+            minZoom: 3,
           }
         );
         state.TDTLabel = L.tileLayer(
           "https://t4.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=cva_w注记
           {
             maxZoom: 20,
+            minZoom: 3,
           }
         );
         state.map = L.map("map", {

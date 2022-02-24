@@ -99,7 +99,7 @@
 
 //leaflet自定义弹出框
 .leaflet-popup-content-wrapper {
-  width: 438px;
+  width: 538px;
   td {
     text-align: center;
     vertical-align: middle !important;
@@ -109,6 +109,7 @@
     background-color: #ddd;
   }
 }
+
 //绘制时，鼠标变成铅笔
 .leaflet-cursor-pointer {
   cursor: url("@/assets/img/draw.png"), auto !important;

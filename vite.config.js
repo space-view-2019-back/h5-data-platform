@@ -11,6 +11,15 @@ function pathResolve(dir) {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue(), vueJsx(), visualizer()],
+  server: {
+    host: '0.0.0.0',
+    // proxy: {
+    //   "/search": {
+    //     target: "http://192.168.10.206:9033",
+    //     changeOrigin: true
+    //   },
+    // },
+  },
   base: './',
   resolve: {
     alias: {

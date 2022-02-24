@@ -104,6 +104,10 @@ export default {
     updateJsonLayerObjsByFilter(state: any, value: []) {
       state.jsonLayerObjsByFilter = value
     },
+    //更新卫星产品id
+    updateSatelliteId(state: any, value: string) {
+      state.satelliteId = value
+    },
     //初始化查询
     initQuery(state: any) {
       state.checkedImageKeys = []
@@ -125,6 +129,7 @@ export default {
       state.jsonLayerObjs = {};//清空leaflet中的影像轮廓图层对象
       state.jsonLayerObjsByFilter = {};//清空上次删掉之后的影像图层轮廓对象
       state.isShowResult = false;//关闭影像结果展示面板
+      state.satelliteId='11';//重置默认选中的卫星产品种类
     }
   },
   state: () => ({
@@ -145,6 +150,7 @@ export default {
     drawLayerObjs: [],//添加到leaflet中的用于查询的polygon图层对象
     jsonLayerObjs: {},//添加到leaflet中的影像轮廓图层对象
     jsonLayerObjsByFilter: {},//只存储上次删掉之后的image图层轮廓对象
+    satelliteId:'11',//默认选中的卫星产品种类
   }),
   getters: {
     geometryQueryParms(state: any) {
@@ -170,7 +176,8 @@ export default {
         page: {
           size: 50,
           current: 1
-        }
+        },
+        satelliteId:state.satelliteId,
       }
       return JSON.stringify(polygonObj)
     }

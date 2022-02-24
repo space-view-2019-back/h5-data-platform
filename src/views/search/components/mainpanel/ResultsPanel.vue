@@ -20,9 +20,9 @@
         <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : imageRecords.length }} 条记录，</span>
         <span>已选择 {{ checkedImageKeys.length }} 条</span>
       </div>
-      <div class="download">
+      <!-- <div class="download">
         <n-button round color="#00BFBF" @click="download">下载</n-button>
-      </div>
+      </div>-->
     </n-collapse-transition>
     <!-- 折叠结果开关 -->
     <div
@@ -40,11 +40,13 @@
 </template>
 
 <script>
-import { reactive, onMounted, onUnmounted, toRefs, computed, h, watch, toRaw } from "vue";
+import { reactive, toRefs, computed, h, watch, toRaw } from "vue";
 import { useStore } from "vuex";
-import { NDataTable, NButton, NCollapseTransition, NSpin, NModal } from "naive-ui";
+import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+import { getloadImgurls, downloadImg } from '@/api/search'
+import { Eye, Download } from '@vicons/tabler'
 
 export default {
   name: "ResultsPanel",
@@ -53,7 +55,10 @@ export default {
     NButton,
     NCollapseTransition,
     NSpin,
-    NModal
+    NModal,
+    Eye,
+    Download,
+    NImage
   },
   setup(props) {
     const store = useStore();
@@ -81,7 +86,6 @@ export default {
       checkedImageKeys,//手动选中的key值,初始值为全不选[]
       layerObjs,//添加到leaflet中的图层对象
       imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
-      pagination: { pageSize: 15, pageSlot: 6 },
       tableRef: null,
       currentLayer: null,//当前鼠标经过的图层
       rowProps: (row) => {
@@ -103,7 +107,6 @@ export default {
         {
           type: 'expand',
           fixed: "left",
-          // width: 10,
           renderExpand: (row) => {
             return h(
               NDataTable,
@@ -126,12 +129,29 @@ export default {
             )
           }
         },
+        // {
+        //   title: "数据集",
+        //   key: "satelliteEnName",
+        //   width: 60,
+        //   fixed: "left",
+        //   sorter: 'default'
+        // },
         {
-          title: "数据集",
-          key: "satelliteCnName",
+          title: "点击预览",
+          key: "preview",
           width: 60,
           fixed: "left",
-          sorter: 'default'
+          render(row) {
+            return h(
+              NImage,
+              {
+                width: '30',
+                alt: " ",
+                title: row.satelliteCnName || '',
+                src: row.imagePath || "require'../../../../src/assets/img/fallbackImg.png",
+              }
+            )
+          }
         },
         {
           title: "成像日期",
@@ -147,22 +167,87 @@ export default {
           sorter: 'default'
         },
         {
-          title: "高度角",
-          key: "satelliteElevation2",
+          title: "下载 ",
+          key: "download",
           width: 60,
           fixed: "right",
-          sorter: 'default'
+          render(row) {
+            return [
+              h(
+                'a',
+                {
+                  href: row.downloadUrl,
+                  className: 'download-icon',
+                },
+                [
+                  h(
+                    Download,
+                    {
+                      // onClick: () => methods.downloadCurrent(row),
+                      width: '16px',
+                      height: '18px',
+                      color: '#555',
+                    }
+                  )
+                ]
+              )
+            ]
+          }
         },
       ],
     });
+    const paginationReactive = reactive({
+      page: 1,//当前页
+      pageSize: 10,//分页大小
+      showSizePicker: true,
+      pageSizes: [10, 20, 30],
+      onChange: (page) => {
+        methods.changeCurrentPage(page)
+      },
+      onUpdatePageSize: (pageSize) => {
+        methods.changePageSize(pageSize)
+      }
+    })
     const methods = {
+      //当前页码改变事件
+      changeCurrentPage(page) {
+        paginationReactive.page = page
+        console.log(paginationReactive.page);
+      },
+      //分页大小改变事件
+      changePageSize(pageSize) {
+        paginationReactive.pageSize = pageSize
+        paginationReactive.page = 1
+        console.log(paginationReactive.pageSize);
+      },
       //折叠搜索结果
       toggleFoldResults() {
         state.isFoldResult = !state.isFoldResult;
       },
       //下载选中的数据
       download() {
-        console.log(state.checkedImageKeys);
+        try {
+          console.log(state.checkedImageKeys);
+          let selectedKeys = '';
+          for (let i = 0; i < state.checkedImageKeys.length; i++) {
+            if (i < state.checkedImageKeys.length - 1) {
+              selectedKeys += state.checkedImageKeys[i] + ','
+            } else {
+              selectedKeys += state.checkedImageKeys[i];
+            }
+          }
+          const downloadUrlsPromise = getloadImgurls({ ids: selectedKeys })
+          downloadUrlsPromise.then(res => {
+            console.log(res);
+            res.info.forEach(imgUrl => {
+              downloadImg(imgUrl)
+              // window.location.href = imgUrl
+            })
+          }).catch(e => console.log(e))
+        } catch (error) {
+          window.$message.error('请求失败！')
+          console.log(error);
+        }
       },
       //选中数据触发事件
       handleCheck(rowKeys) {
@@ -195,18 +280,19 @@ export default {
         }
       }
     };
+    //监听数据列表勾选
     watch(() => state.checkedImageKeys, (newValue, oldValue) => {
       //计算两个数组的差集，对差集进行图层显示和隐藏操作
       let imageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
       //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
       methods.layerControl(imageKeysChanged, newValue)
     }, { deep: true });
-    onMounted(() => {
-    });
-    onUnmounted(() => {
-    });
+    watch(() => state.pagination, (newValue, oldValue) => {
+      console.log(newValue);
+    }, { deep: true });
     return {
       isLargeDisplay,
+      pagination: paginationReactive,
       ...toRefs(state),
       ...methods,
     };
@@ -220,30 +306,30 @@ export default {
     max-height: calc(100vh - 200px);
     background-color: #fff;
     .n-data-table {
-      height: calc(100vh - 310px);
+      height: calc(100vh - 320px);
       font-size: 13px;
     }
     .selected-info {
       text-align: center;
-      margin-bottom: 5px;
+      padding: 4px 0;
       font-size: 13px;
       color: #333;
     }
     :deep(.n-pagination) {
-      margin: 0 auto 10px;
+      margin: 0 auto;
     }
     :deep(.n-data-table-wrapper) {
-      border: none;
+      // border: none;
     }
     :deep(.n-data-table-base-table) {
       th:nth-of-type(n + 2) {
-        text-align: right;
+        text-align: center;
         padding: 7px 0;
         color: #444;
       }
       td {
         text-align: center;
-        padding: 5px 0;
+        padding: 2px 0 0 0;
         color: #444;
         font-size: 12px;
       }
@@ -296,7 +382,18 @@ export default {
   .n-modal {
     box-shadow: none;
     :deep(.n-spin) {
-      --size: 48px !important;
+      --size: 60px !important;
+    }
+  }
+  //h函数的下载按钮
+  :deep(.download-icon) {
+    display: inline-block;
+    background-color: #eee;
+    width: 24px;
+    height: 20px;
+    border-radius: 3px;
+    &:hover {
+      background-color: #d2d2d2;
     }
   }
 }

@@ -4,14 +4,23 @@
       <div class="product-type">
         <span>选择卫星</span>
         <div>
-          <n-cascader
+          <!-- <n-cascader
             v-model:value="productType"
             placeholder="卫星选择"
             expand-trigger="click"
             :options="productOptions"
             @update:value="handleProductType"
-            :multiple="true"
+            :multiple="false"
             max-tag-count="responsive"
+          />-->
+          <n-tree-select
+            v-model:value="productType"
+            check-strategy="child"
+            placeholder="卫星选择"
+            checkable
+            clearable
+            :options="productOptions"
+            @update:value="handleProductType"
           />
         </div>
       </div>
@@ -119,12 +128,13 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed } from "vue";
+import { reactive, onMounted, toRefs, computed, watch } from "vue";
 import { useStore } from "vuex";
 import {
   NIcon,
   NInput,
   NDatePicker,
+  NTreeSelect,
   NCascader,
   NSlider,
   NRadio,
@@ -140,6 +150,7 @@ export default {
     NIcon,
     NInput,
     NDatePicker,
+    NTreeSelect,
     NCascader,
     NSlider,
     NRadio,
@@ -154,41 +165,132 @@ export default {
     const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
     const jsonLayerObjsByFilter = computed(() => store.state.mapOptions.jsonLayerObjsByFilter);
+    const satelliteId = computed(() => store.state.mapOptions.satelliteId);
     const state = reactive({
       map,
-      productType: [],
+      productType: null,
       gsdType: "any",
       productOptions: [
         {
-          value: "HAISI",
-          label: "海丝一号(HAISI)",
-          disabled: false,
+          key: '0',
+          label: '自有数据',
+          children: [{
+            key: "HAISI",
+            label: "海丝一号(HAISI)",
+            disabled: false,
+          },
+          {
+            key: "1",
+            label: "海丝二号(XMU)",
+            disabled: false,
+          },
+          {
+            key: "Susat",
+            label: "苏丹一号(Susat)",
+            disabled: false,
+          },
+          {
+            key: "BNU",
+            label: "京师一号(BNU)",
+            disabled: false,
+          },
+          {
+            key: "YW",
+            label: "仰望一号(YW)",
+            disabled: false,
+          },
+          {
+            key: "QX",
+            label: "无锡号(QX)",
+            disabled: false,
+          },
+          {
+            key: "244",
+            label: "Landsat4-5 MSS 卫星数字产品",
+            disabled: false,
+          },
+          {
+            key: "242",
+            label: "Landsat4-5 MSS 卫星数字产品",
+            disabled: false,
+          }]
         },
         {
-          value: "XMU",
-          label: "海丝二号(XMU)",
-          disabled: false,
+          key: '263',
+          label: 'LANDSAT系列数据',
+          children: [
+            {
+              key: '245',
+              label: 'Landsat1-3 MSS 卫星数字产品',
+            },
+            {
+              key: '243',
+              label: 'Landsat4-5 TM 卫星数字产品',
+            },
+            {
+              key: '411',
+              label: 'Landsat 8 OLI_TIRS 卫星数字产品',
+            },
+            {
+              key: '246',
+              label: 'Landsat 中国内陆水体信息产品',
+            }
+          ]
         },
         {
-          value: "Susat",
-          label: "苏丹一号(Susat)",
-          disabled: false,
+          key: '265',
+          label: 'MODIS 陆地标准产品',
+          children: [
+            {
+              key: '276',
+              label: 'MYD09A1 500M 地表反射率8天合成产品',
+            },
+            {
+              key: '270',
+              label: 'MOD13Q1 250M 植被指数16天合成产品',
+            },
+            {
+              key: '267',
+              label: 'MOD13A1 500M 植被指数16天合成产品',
+            }
+          ]
         },
         {
-          value: "BNU",
-          label: "京师一号(BNU)",
-          disabled: false,
+          key: '302',
+          label: 'DEM 数字高程数据',
+          children: [
+            {
+              key: '421',
+              label: 'GDEMV2 30M 分辨率数字高程数据',
+            },
+            {
+              key: '308',
+              label: 'SRTMTPI 90M 分辨率坡位数据产品',
+            },
+            {
+              key: '306',
+              label: 'SRTMDEMUTM 90M 分辨率数字高程数据产品',
+            }
+          ]
         },
         {
-          value: "YW",
-          label: "仰望一号(YW)",
-          disabled: false,
+          key: '0eea91e8686949e4a410440bd3fc30d8',
+          label: '高分四号数据产品',
+          children: [
+            {
+              key: '84d209ab00614b39a9dc9e66352c08ef',
+              label: '高分四号 pms',
+            },
+            {
+              key: 'ac606d56198e4fcfb63cd303610cf295',
+              label: '高分四号 b5',
+            },
+            {
+              key: '52595e75957945809d71946cd63127b7',
+              label: '高分四号 pmi',
+            }
+          ]
         },
-        {
-          value: "QX",
-          label: "无锡号(QX)",
-          disabled: false,
-        }
       ],
       gsdOptions: [
         {
@@ -218,8 +320,9 @@ export default {
       jsonLayerObjsByFilter,//只存储删掉之后的image图层轮廓对象
     });
     const methods = {
-      handleProductType(args) {
-        console.log(args);
+      handleProductType(satelliteId) {
+        console.log(satelliteId);
+        store.commit('mapOptions/updateSatelliteId', satelliteId);
       },
       handleGsdType(args) {
         console.log(args);
@@ -242,6 +345,9 @@ export default {
         store.commit('mapOptions/updateJsonLayerObjsByFilter', jsonLayerObjsByFilter);
       }
     };
+    watch(satelliteId, (newValue, oldValue) => {
+      state.productType = newValue
+    })
     onMounted(() => { });
     return {
       ...toRefs(state),
@@ -251,11 +357,12 @@ export default {
 };
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .filter-content {
   background-color: #fff;
   padding: 10px 15px;
   color: #333;
+
   .product-type,
   .image-type,
   .max-gsd,

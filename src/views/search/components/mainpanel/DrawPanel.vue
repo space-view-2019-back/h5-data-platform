@@ -164,7 +164,8 @@ export default {
     const isShowQuery = computed(() => {
       return store.state.mapOptions.polygon.length > 0
     });
-    const MAX_AREA = 1000000000000;//感兴趣区域最大面积
+    // const MAX_AREA = 1000000000000;//感兴趣区域最大面积
+    const MAX_AREA = 100000000000000000;//感兴趣区域最大面积,不限制
     const MAX_VERTIVES = 500;//感兴趣区域最大节点数
     const state = reactive({
       map,
@@ -300,10 +301,17 @@ export default {
         const url = 'http://192.168.10.106:9033/search/datasets/search';
         try {
           const images = await http.post(url, state.geometryQueryParms)
+          console.log(images);
           mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)
           mapUtils.removeDrawLayer(state.map, state.layerObjs)
           store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
+          console.log(formatImageRecords);
+          if (!formatImageRecords.length) {
+            window.$message.warning('该区域无数据，请选中其它区域。')
+            store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+            return false
+          }
           let jsonLayerObjs = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjs);//存储影像外边框数据

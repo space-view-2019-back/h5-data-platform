@@ -16,6 +16,7 @@
     "leaflet-draw": "^1.0.4",
     "leaflet.pm": "^2.2.0",
     "less": "^4.1.2",
+    "lodash": "^4.17.21",
     "mitt": "^3.0.0",
     "nprogress": "^0.2.0",
     "pinia": "^2.0.6",

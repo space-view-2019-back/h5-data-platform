@@ -2,31 +2,35 @@
   <n-message-provider>
     <MessageApi />
   </n-message-provider>
-  <router-view />
+
+  <n-config-provider :locale="zhCN">
+    <router-view />
+  </n-config-provider>
 </template>
 
-<script lang="ts">
+<script>
 import { onMounted } from 'vue'
 import MessageApi from "@/components/message-api.vue";
-import { NMessageProvider } from "naive-ui";
+import { NConfigProvider, NMessageProvider, zhCN } from "naive-ui";
 import { useStore } from "vuex";
 
 
 export default {
   name: "App",
-  components: { MessageApi, NMessageProvider },
-  setup(props: any) {
+  components: { NConfigProvider, MessageApi, NMessageProvider },
+  setup() {
     const store = useStore();
     onMounted(() => {
       let dislpayWidth = document.body.offsetWidth
       if (dislpayWidth >= 1024) {
-        console.log(dislpayWidth);
         store.commit('setLargeDisplay', true);//存储感兴趣区域的图层信息
       } else {
-        console.log(dislpayWidth);
         store.commit('setLargeDisplay', false);//存储感兴趣区域的图层信息
       }
     });
+    return {
+      zhCN
+    }
   },
 };
 </script>

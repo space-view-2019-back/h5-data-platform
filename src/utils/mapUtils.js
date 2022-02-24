@@ -3,6 +3,7 @@ import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
 import bus from "@/utils/bus.js";
 import 'proj4leaflet';
+import { cloneDeep } from 'lodash'
 // import * as turf from '@turf/turf'
 
 
@@ -249,9 +250,10 @@ const drawPolygon = function (map) {
         interactive: false
       }).addTo(map)
       drawLayerObjs.push(lines, tempLines, drawLayerObj)
-      let lastPoint = points.pop()
+      let lastPoint = cloneDeep(points.pop())
       points.unshift(lastPoint)
       let area = calArea(points);
+      reverseLatlng(points) //反转经纬度为纬经度
       resolve({ points, drawLayerObjs, area })
       points = []
       lines = new L.polyline([])
@@ -385,10 +387,12 @@ const drawRectangle = function (mapv) {
       map.off('click'); //点击地图
       map.off('dblclick'); //双击完成
       let points = latlngsToCoordinates(rectangle._latlngs[0])
-      reverseLatlng(points) //反转经纬度为纬经度
-      points.push(points[0])
-      L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer');
-      let area = calArea(points);
+      // reverseLatlng(points) //反转经纬度为纬经度
+      points.push(cloneDeep(points[0]))
+      L.DomUtil.removeClass(map._container, 'leaflet-cursor-pointer')
+      let tempPoints = cloneDeep(points)
+      reverseLatlng(tempPoints)
+      let area = calArea(tempPoints);
       resolve({ points, drawLayerObjs, area })
       //调整view范围
       // map.fitBounds(latlngs)
@@ -527,7 +531,7 @@ const addGeoJSON = function (imageRecords, map) {
   imageRecords.forEach(imageRecord => {
     let geoJson = JSON.parse(imageRecord.geometry)
     geoJson.coordinates[0].forEach(coordinate => {
-      coordinate.reverse();
+      // coordinate.reverse();
     });
     geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
     geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
@@ -537,46 +541,55 @@ const addGeoJSON = function (imageRecords, map) {
         weight: 2
       },
       onEachFeature: myonEachFeature,
-    }).addTo(map)
+    })
+    .on('click', function(e) { console.log(e);})
+    .addTo(map)
     function myonEachFeature(feature, layer) {
       let popupContent = `
       <h3>影像详情:</h3>
-      <table border="1" cellspacing="0" width="400px" height="200px">
+      <table border="1" cellspacing="0" width="500px" height="240px">
         <tr>
-            <td class="title">预览数据</td>
-            <td><a href="${imageRecord.previewUrl}" target="_blank">预览</a></td>
-            <td class="title">数据名</td>
-            <td>${imageRecord.imageName}</td>
+            <td class="title"  style="height:52px;">预览数据</td>
+            <td style="height:52px;">
+              <div style="height:48px;">
+                <img src="${imageRecord.imagePath||'-'}" alt="预览数据" height="98%"/>
+                <a href="${imageRecord.imagePath||''}"  target="_blank">预览</a>
+                <a href="${imageRecord.downloadUrl||''}"  target="tempiframe">下载</a>
+                <iframe name="tempiframe" style="display:none;"></iframe>
+              </div>
+            </td>
+            <td class="title"  style="height:52px;">数据名</td>
+            <td  style="height:52px;">${imageRecord.imageName||'-'}</td>
         </tr>
         <tr>
           <td class="title">时间</td>
-          <td>${imageRecord.produceTime}</td>
+          <td>${imageRecord.produceTime||'-'}</td>
           <td class="title">云量</td>
-          <td>${imageRecord.cloudPercent}</td>
+          <td>${imageRecord.cloudPercent||0}</td>
         </tr>
         <tr>
           <td class="title">卫星方位角</td>
-          <td>${imageRecord.satelliteAzimuth.toFixed(5)}°</td>
+          <td>${imageRecord.satelliteAzimuth||0}°</td>
           <td class="title">卫星高度角</td>
-          <td>${imageRecord.satelliteElevation.toFixed(5)}°</td>
+          <td>${imageRecord.satelliteElevation|| 0}°</td>
         </tr>
         <tr>
           <td class="title">中心点经度</td>
-          <td>${imageRecord.centerLongitude.toFixed(5)}°</td>
+          <td>${imageRecord.centerLongitude||'0'}°</td>
           <td class="title">中心点纬度</td>
-          <td>${imageRecord.centerLatitude.toFixed(5)}°</td>
+          <td>${imageRecord.centerLatitude||'0'}°</td>
         </tr>
         <tr>
           <td class="title">传感器</td>
-          <td>${imageRecord.sensor}</td>
+          <td>${imageRecord.sensor||'-'}</td>
           <td class="title">产品等级</td>
-          <td>${imageRecord.productLevel}</td>
+          <td>${imageRecord.productLevel||'-'}</td>
         </tr>
         <tr>
-          <td class="title">数据集</td>
-          <td>${imageRecord.satelliteEnName}</td>
+          <td class="title">数据位</td>
+          <td>${imageRecord.dataBits||'-'}</td>
           <td class="title">数据格式</td>
-          <td>${imageRecord.productType}</td>
+          <td>${imageRecord.productType||'-'}</td>
         </tr>
       </table>
       `;
@@ -594,7 +607,7 @@ const addGeoJSON = function (imageRecords, map) {
 const addCurrentGeoJSON = function (json, map) {
   let geoJson = JSON.parse(json)
   geoJson.coordinates[0].forEach(coordinate => {
-    coordinate.reverse();
+    // coordinate.reverse();
   });
   geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(3, 1, geoJson.coordinates[0][2])[0]//index的2和3互换
   let layer = L.geoJSON(geoJson, {
@@ -660,7 +673,7 @@ const addWmsLayer = function (image, map) {
 }
 
 /**
- * 根据点数组计算面积
+ * 根据点数组计算面积,[][纬度，经度]
  * @param {Array<Array<number>>} points
  */
 function calArea(points) {
@@ -711,9 +724,9 @@ function latlngsToCoordinates(latlngs) {
  * 经纬度反转，即[[32,120],[22,125]]转成[[120,32],[125,22]]
  */
 function reverseLatlng(coordinates) {
-  coordinates.forEach(item => {
-    item.reverse()
-  })
+  for (let i = 0; i < coordinates.length; i++) {
+    coordinates[i].reverse()
+  }
 }
 
 /**

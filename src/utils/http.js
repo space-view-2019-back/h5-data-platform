@@ -81,6 +81,7 @@ axios.interceptors.response.use(
     return '';
   },
   (error) => {
+    NProgress.done()
     if (error && error.response) {
       switch (error.response.status) {
         case 400:

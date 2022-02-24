@@ -1,6 +1,11 @@
 <template>
   <div class="search">
-    <n-dropdown trigger="hover" @select="goAddress" :options="options" placement="bottom-start">
+    <n-dropdown
+      :show="showDropdown"
+      @select="goAddress"
+      :options="options"
+      placement="bottom-start"
+    >
       <n-input
         round
         v-model:value="searchValue"
@@ -8,21 +13,28 @@
         type="text"
         placeholder="地址搜索"
         :clearable="true"
-      />
+      >
+        <template #prefix>
+          <n-icon>
+            <Search />
+          </n-icon>
+        </template>
+      </n-input>
     </n-dropdown>
   </div>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs } from "vue";
-import { NDropdown, NInput } from "naive-ui";
+import { NDropdown, NInput, NIcon } from "naive-ui";
+import { Search } from '@vicons/ionicons5'
 import http from '@/utils/http'
 import useMap from '@/hooks/useMap'
 import mapUtils from "@/utils/mapUtils.js";
 
 export default {
   name: "SearchBar",
-  components: { NDropdown, NInput },
+  components: { NDropdown, NInput, NIcon, Search },
   setup(props) {
     const { map } = useMap();
     const state = reactive({
@@ -30,30 +42,42 @@ export default {
       searchShow: false,
       userAddress: [],
       options: [],
-      map
+      map,
+      showDropdown: false,//搜索地址结果面板
+      timeout: null,//地址搜索防抖
     });
     const methods = {
       //搜索框内容变化时触发
       async input() {
         //地理编码查询
         let resServer = `https://api.tianditu.gov.cn/v2/search?type=query&postStr={"keyWord":"${state.searchValue}","queryType":"7","start":0,"mapBound":"-180,-90,180,90","level":18,"count":8,"specify":156330100}&tk=d5bfee021b7bd548a4c24cd3fe22031c`;
-        let res = await http.get(resServer);
-        state.userAddress = [];
-        if (res && res.lineData != null) {
-          state.userAddress = res.lineData
-        } else if (res && res.pois) {
-          state.userAddress = res.pois
-        }
-        state.options = []
-        if (state.userAddress) {
-          state.userAddress.forEach(item => {
-            console.log(item);
-            state.options.push({ label: item.name + ',' + item.address, key: item.lonlat });
-          });
-        }
+        clearTimeout(state.timeout)
+        state.timeout = setTimeout(async () => {
+          let res = await http.get(resServer);
+          state.userAddress = [];
+          if (res && res.lineData != null) {
+            state.userAddress = res.lineData
+          } else if (res && res.pois) {
+            state.userAddress = res.pois
+          }
+          state.options = []
+          if (state.userAddress.length >= 1) {
+            state.showDropdown = true
+            state.userAddress.forEach(item => {
+              state.options.push({ label: item.name + ',' + item.address, key: item.lonlat });
+            });
+          } else if (state.searchValue) {
+            window.$message.warning('要搜索的地址不存在 ！');
+            state.showDropdown = false;
+          } else {
+            state.showDropdown = false;
+          }
+        }, 300)
       },
       //点击地址条目，跳转,画点标注
       goAddress(value) {
+        state.options = [];
+        state.showDropdown = false;
         mapUtils.removeDrawLayer(state.map);
         let lnglat = value.split(',');
         let lng = Number(lnglat[0]);
@@ -75,5 +99,8 @@ export default {
 .search {
   padding: 8px 18px;
   background-color: #00b6b6;
+  .n-dropdown {
+    background-color: pink;
+  }
 }
 </style>
