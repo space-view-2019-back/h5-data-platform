@@ -127,7 +127,6 @@ export default {
     position: absolute;
     bottom: 10px;
     left: 50%;
-    width: 120px;
     margin-left: -70px;
     text-align: center;
     z-index: 999;

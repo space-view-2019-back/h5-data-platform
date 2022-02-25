@@ -1,6 +1,6 @@
 import http from '@/utils/http'
 
-const baseUrl = 'http://192.168.10.106:9033/search/datasets'
+export const baseUrl = 'http://192.168.10.106:9033/search/datasets'
 //请求影像数据集
 export function getImageRecords (params) {
   return http.post(`${baseUrl}/search`,params)
@@ -14,4 +14,10 @@ export function getloadImgurls (params) {
 export function downloadImg (url) {
   return http.get(url)
 }
+
+//请求数据集列表
+export function getDataList () {
+  return http.get(`${baseUrl}/list`)
+}
+
 

@@ -39,10 +39,6 @@ export default {
       state.isDrawPanel = false;
       state.isFilterPanel = !state.isFilterPanel;
     },
-    //加载动画显示与隐藏
-    hiddenShowLoading(state: any, value: boolean) {
-      state.isLoading = value;
-    },
     //添加多边形查询坐标集合
     addPointsArr(state: any, value: []) {
       state.polygon = value;
@@ -110,11 +106,29 @@ export default {
     },
     //初始化查询
     initQuery(state: any) {
+      state.currentPage = 1
+      state.pageSize = 10
       state.checkedImageKeys = []
-      state.polygon = []
       state.layerObjs = {}
-      state.jsonLayerObjs = {}
       state.jsonLayerObjsByFilter = {}
+    },
+    //页面更新初始化
+    initPageQuery(state: any) {
+      state.checkedImageKeys = []
+      state.layerObjs = {}
+      state.jsonLayerObjsByFilter = {}
+    },
+    //更新影像总数
+    updateImageTotal(state: any, value: string) {
+      state.imageTotal = value
+    },
+    //更新页码
+    updatePage(state: any, value: string) {
+      state.currentPage = value
+    },
+    //更新分页大小
+    updatePagesize(state: any, value: string) {
+      state.pageSize = value
     },
     //删除所有
     deleteAll(state: any) {
@@ -129,7 +143,7 @@ export default {
       state.jsonLayerObjs = {};//清空leaflet中的影像轮廓图层对象
       state.jsonLayerObjsByFilter = {};//清空上次删掉之后的影像图层轮廓对象
       state.isShowResult = false;//关闭影像结果展示面板
-      state.satelliteId='11';//重置默认选中的卫星产品种类
+      state.satelliteId='9';//重置默认选中的卫星产品种类
     }
   },
   state: () => ({
@@ -140,19 +154,22 @@ export default {
     isShowResult: false, //搜索之后的影像结果展示面板
     isDrawPanel: false, //显示绘制面板
     isFilterPanel: false, //显示影像过滤条件面板
-    isLoading: false,//执行查询后的加载按钮
     polygon: [],//多边形(矩形、缓冲区、shp\kml)查询坐标集合
     imageRecords: [],//影像查询结果
     imageRecordsByFilter: [],//过滤后的影像查询结果
     isFilterImageRecords: false,//是否过滤影像查询结果
     checkedImageKeys: [],//手动选中的key值,初始值为全不选
-    layerObjs: {},//添加到leaflet中的影像图层对象
+    layerObjs: {},//添加到leaflet中的影像瓦片对象
     drawLayerObjs: [],//添加到leaflet中的用于查询的polygon图层对象
     jsonLayerObjs: {},//添加到leaflet中的影像轮廓图层对象
     jsonLayerObjsByFilter: {},//只存储上次删掉之后的image图层轮廓对象
-    satelliteId:'11',//默认选中的卫星产品种类
+    satelliteId:'9',//默认选中的卫星产品种类
+    imageTotal:0,//影像总数
+    currentPage:1,//默认当前页
+    pageSize:10,//默认分页大小
   }),
   getters: {
+    //搜索影像的请求参数
     geometryQueryParms(state: any) {
       let geoJsonStr = ''
       if (state.polygon[0]) {
@@ -168,14 +185,13 @@ export default {
             type: "Polygon",
             coordinates: [state.polygon]
           })
-
         }
       }
       const polygonObj = {
         geoJson: geoJsonStr,
         page: {
-          size: 50,
-          current: 1
+          size: state.pageSize,
+          current: state.currentPage
         },
         satelliteId:state.satelliteId,
       }

@@ -128,7 +128,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed, watch } from "vue";
+import { reactive, onMounted, onBeforeMount, toRefs, computed, watch } from "vue";
 import { useStore } from "vuex";
 import {
   NIcon,
@@ -143,6 +143,7 @@ import {
 } from "naive-ui";
 import { InformationCircleOutline } from '@vicons/ionicons5'
 import mapUtils from "@/utils/mapUtils";
+import { getDataList } from "@/api/search";
 
 export default {
   name: "FilterPanel",
@@ -159,6 +160,7 @@ export default {
     InformationCircleOutline
   },
   setup(props) {
+
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
@@ -168,130 +170,9 @@ export default {
     const satelliteId = computed(() => store.state.mapOptions.satelliteId);
     const state = reactive({
       map,
-      productType: null,
-      gsdType: "any",
-      productOptions: [
-        {
-          key: '0',
-          label: '自有数据',
-          children: [{
-            key: "HAISI",
-            label: "海丝一号(HAISI)",
-            disabled: false,
-          },
-          {
-            key: "1",
-            label: "海丝二号(XMU)",
-            disabled: false,
-          },
-          {
-            key: "Susat",
-            label: "苏丹一号(Susat)",
-            disabled: false,
-          },
-          {
-            key: "BNU",
-            label: "京师一号(BNU)",
-            disabled: false,
-          },
-          {
-            key: "YW",
-            label: "仰望一号(YW)",
-            disabled: false,
-          },
-          {
-            key: "QX",
-            label: "无锡号(QX)",
-            disabled: false,
-          },
-          {
-            key: "244",
-            label: "Landsat4-5 MSS 卫星数字产品",
-            disabled: false,
-          },
-          {
-            key: "242",
-            label: "Landsat4-5 MSS 卫星数字产品",
-            disabled: false,
-          }]
-        },
-        {
-          key: '263',
-          label: 'LANDSAT系列数据',
-          children: [
-            {
-              key: '245',
-              label: 'Landsat1-3 MSS 卫星数字产品',
-            },
-            {
-              key: '243',
-              label: 'Landsat4-5 TM 卫星数字产品',
-            },
-            {
-              key: '411',
-              label: 'Landsat 8 OLI_TIRS 卫星数字产品',
-            },
-            {
-              key: '246',
-              label: 'Landsat 中国内陆水体信息产品',
-            }
-          ]
-        },
-        {
-          key: '265',
-          label: 'MODIS 陆地标准产品',
-          children: [
-            {
-              key: '276',
-              label: 'MYD09A1 500M 地表反射率8天合成产品',
-            },
-            {
-              key: '270',
-              label: 'MOD13Q1 250M 植被指数16天合成产品',
-            },
-            {
-              key: '267',
-              label: 'MOD13A1 500M 植被指数16天合成产品',
-            }
-          ]
-        },
-        {
-          key: '302',
-          label: 'DEM 数字高程数据',
-          children: [
-            {
-              key: '421',
-              label: 'GDEMV2 30M 分辨率数字高程数据',
-            },
-            {
-              key: '308',
-              label: 'SRTMTPI 90M 分辨率坡位数据产品',
-            },
-            {
-              key: '306',
-              label: 'SRTMDEMUTM 90M 分辨率数字高程数据产品',
-            }
-          ]
-        },
-        {
-          key: '0eea91e8686949e4a410440bd3fc30d8',
-          label: '高分四号数据产品',
-          children: [
-            {
-              key: '84d209ab00614b39a9dc9e66352c08ef',
-              label: '高分四号 pms',
-            },
-            {
-              key: 'ac606d56198e4fcfb63cd303610cf295',
-              label: '高分四号 b5',
-            },
-            {
-              key: '52595e75957945809d71946cd63127b7',
-              label: '高分四号 pmi',
-            }
-          ]
-        },
-      ],
+      productType: null,//已选产品种类
+      gsdType: "any",//分辨率
+      productOptions: null,//产品数据集
       gsdOptions: [
         {
           value: "any",
@@ -349,6 +230,12 @@ export default {
       state.productType = newValue
     })
     onMounted(() => { });
+    onBeforeMount(() => {
+      const productOptionsPromise = getDataList();
+      productOptionsPromise.then(res => {
+        state.productOptions = res.info;
+      })
+    });
     return {
       ...toRefs(state),
       ...methods,

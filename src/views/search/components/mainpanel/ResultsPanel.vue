@@ -10,14 +10,26 @@
           :columns="columns"
           :row-props="rowProps"
           :row-key="row => row.key"
+          :loading="tableLoading"
           :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
-          :pagination="pagination"
           striped
           flex-height
         ></n-data-table>
       </div>
+      <div class="table-pagination">
+        <n-pagination
+          v-model:page="pagination.page"
+          :item-count="pagination.itemCount"
+          show-size-picker
+          :page-size="pagination.pageSize"
+          :page-sizes="pagination.pageSizes"
+          :page-slot="4"
+          :on-update:page="changeCurrentPage"
+          :on-update:page-size="changePageSize"
+        />
+      </div>
       <div class="selected-info">
-        <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : imageRecords.length }} 条记录，</span>
+        <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : pagination.itemCount }} 条记录，</span>
         <span>已选择 {{ checkedImageKeys.length }} 条</span>
       </div>
       <!-- <div class="download">
@@ -32,21 +44,20 @@
     >{{ isFoldResult ? '↑↑↑ 折叠结果' : '↓↓↓ 展开结果' }}</div>
     <!-- 蒙板 -->
     <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
-    <!-- 点击搜索后的加载动画 -->
-    <n-modal v-model:show="isLoading" :mask-closable="false">
-      <n-spin />
-    </n-modal>
   </div>
 </template>
 
 <script>
 import { reactive, toRefs, computed, h, watch, toRaw } from "vue";
 import { useStore } from "vuex";
-import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage } from "naive-ui";
+import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import { getloadImgurls, downloadImg } from '@/api/search'
 import { Eye, Download } from '@vicons/tabler'
+import formatData from '@/utils/formatData'
+import { baseUrl } from '@/api/search'
+import http from '@/utils/http'
 
 export default {
   name: "ResultsPanel",
@@ -58,7 +69,8 @@ export default {
     NModal,
     Eye,
     Download,
-    NImage
+    NImage,
+    NPagination
   },
   setup(props) {
     const store = useStore();
@@ -67,18 +79,21 @@ export default {
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
-    const isLoading = computed(() => store.state.mapOptions.isLoading);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
     const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
     const isFilterImageRecords = computed(() => store.state.mapOptions.isFilterImageRecords);
     const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
-    const layerObjs = computed(() => store.state.mapOptions.layerObjs);
+    const page = computed(() => store.state.mapOptions.currentPage);
+    const pageSize = computed(() => store.state.mapOptions.pageSize);
+    const itemCount = computed(() => store.state.mapOptions.imageTotal);
+    const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
+    const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
+    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
     const state = reactive({
       map,//leaflet地图实例
       isShowResult,//是否显示影像搜索结果面板
       isDrawPanel,//是否激活选择区域面板
       isFilterPanel,//是否激活过滤条件面板
-      isLoading,//是否显示加载标志
       imageRecords,////查询影像结果数据
       imageRecordsByFilter,//过滤后的影像查询结果[]
       isFilterImageRecords,//是否过滤影像查询结果,默认false
@@ -88,6 +103,7 @@ export default {
       imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
       tableRef: null,
       currentLayer: null,//当前鼠标经过的图层
+      tableLoading: false,//表格加载动画
       rowProps: (row) => {
         return {
           style: 'cursor: pointer;',
@@ -196,29 +212,47 @@ export default {
         },
       ],
     });
+    //分页信息
     const paginationReactive = reactive({
-      page: 1,//当前页
-      pageSize: 10,//分页大小
-      showSizePicker: true,
-      pageSizes: [10, 20, 30],
-      onChange: (page) => {
-        methods.changeCurrentPage(page)
+      page,//当前页
+      pageSize,//分页大小
+      itemCount,//数据项总数
+      pageSizes: [{//自定义PageSizes 选项
+        label: '10',
+        value: 10
       },
-      onUpdatePageSize: (pageSize) => {
-        methods.changePageSize(pageSize)
-      }
+      {
+        label: '20',
+        value: 20
+      },
+      {
+        label: '30',
+        value: 30
+      }],
     })
     const methods = {
       //当前页码改变事件
       changeCurrentPage(page) {
-        paginationReactive.page = page
-        console.log(paginationReactive.page);
+        if (!state.tableLoading) {
+          console.log(111);
+          state.tableLoading = true
+          store.commit('mapOptions/updatePage', page);
+          methods.query();
+        }
       },
       //分页大小改变事件
       changePageSize(pageSize) {
-        paginationReactive.pageSize = pageSize
-        paginationReactive.page = 1
-        console.log(paginationReactive.pageSize);
+        if (!state.tableLoading) {
+          state.tableLoading = true
+          store.commit('mapOptions/updatePagesize', pageSize);
+          let isChangePage = paginationReactive.itemCount < (paginationReactive.page - 1) * pageSize
+          if (isChangePage) {
+            //页码改变,调到最后一页
+            let lastPage = Math.ceil(paginationReactive.itemCount / pageSize);
+            store.commit('mapOptions/updatePage', lastPage);
+          }
+          methods.query();
+        }
       },
       //折叠搜索结果
       toggleFoldResults() {
@@ -278,6 +312,27 @@ export default {
           state.map.removeLayer(state.currentLayer);
           state.currentLayer = null;
         }
+      },
+      //执行查询
+      async query() {
+        console.log(geometryQueryParms.value);
+        const url = baseUrl + '/search';
+        try {
+          store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
+          const images = await http.post(url, geometryQueryParms.value)
+          console.log(images);
+          mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
+          mapUtils.removeDrawLayer(state.map, layerObjs.value)//删除加载的瓦片图层
+          let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
+          console.log(formatImageRecords);
+          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
+          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果，刷新表格
+          store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据，并显示外边框
+          state.tableLoading = false
+        } catch (error) {
+          window.$message.error('数据获取失败，请重试！')
+          state.tableLoading = false
+        }
       }
     };
     //监听数据列表勾选
@@ -286,9 +341,6 @@ export default {
       let imageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
       //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
       methods.layerControl(imageKeysChanged, newValue)
-    }, { deep: true });
-    watch(() => state.pagination, (newValue, oldValue) => {
-      console.log(newValue);
     }, { deep: true });
     return {
       isLargeDisplay,
@@ -301,13 +353,33 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+//pc
 .container-pc {
   .results-panel {
-    max-height: calc(100vh - 200px);
+    max-height: calc(100vh - 280px);
     background-color: #fff;
     .n-data-table {
-      height: calc(100vh - 320px);
+      height: calc(100vh - 400px);
       font-size: 13px;
+    }
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      padding: 5px 0;
+      :deep(.n-pagination-item) {
+        height: 26px;
+      }
+      :deep(.n-base-selection-input) {
+        padding-left: 14px;
+      }
+      :deep(.n-base-selection) {
+        height: 26px;
+        min-height: 26px;
+      }
+      :deep(.n-base-selection-input__content) {
+        line-height: 26px;
+      }
     }
     .selected-info {
       text-align: center;
@@ -379,12 +451,6 @@ export default {
       background-color: rgb(228, 228, 228) !important;
     }
   }
-  .n-modal {
-    box-shadow: none;
-    :deep(.n-spin) {
-      --size: 60px !important;
-    }
-  }
   //h函数的下载按钮
   :deep(.download-icon) {
     display: inline-block;
@@ -395,6 +461,13 @@ export default {
     &:hover {
       background-color: #d2d2d2;
     }
+  }
+}
+//加载动画
+.n-modal {
+  --box-shadow: none;
+  :deep(.n-spin) {
+    font-size: 56px;
   }
 }
 //mobile

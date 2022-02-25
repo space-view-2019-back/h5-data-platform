@@ -98,6 +98,7 @@
       <n-button strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
+  <!-- 点的缓冲区绘制模态框 -->
   <n-modal class="aoi-error-tip" v-model:show="isShowModal" :mask-closable="false">
     <n-card style="width: 400px;height: 180px;" :bordered="false">
       <h3 class="modal-title">
@@ -116,11 +117,16 @@
       </template>
     </n-card>
   </n-modal>
+  <div class="loading-container">
+    <n-modal v-model:show="isLoading" :mask-closable="false">
+      <n-spin />
+    </n-modal>
+  </div>
 </template>
 
 <script>
 import { reactive, onMounted, toRefs, computed, toRaw } from "vue";
-import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem } from "naive-ui";
+import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem, NSpin } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
 import { Earth, Search, TrashOutline, WarningOutline } from '@vicons/ionicons5'
 import { DrawPolygon } from '@vicons/fa'
@@ -129,6 +135,7 @@ import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/validate.ts'
 import http from '@/utils/http'
 import formatData from '@/utils/formatData'
+import { baseUrl } from '@/api/search'
 
 export default {
   name: "DrawPanel",
@@ -149,15 +156,16 @@ export default {
     NButton,
     NForm,
     NFormItem,
-    WarningOutline
+    WarningOutline,
+    NSpin
   },
   setup(props) {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);
     const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs);
-    const layerObjs = computed(() => store.state.mapOptions.layerObjs);
-    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);
+    const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
+    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
     const removable = computed(() => {
       return drawLayerObjs.value.length || Object.keys(layerObjs.value).length
     })
@@ -172,12 +180,11 @@ export default {
       pointBufferRules,//点的缓冲区表单验证
       geometryQueryParms,//几何查询json参数
       drawLayerObjs,//存储绘制图形的图层信息[]
-      layerObjs,//添加到leaflet中的影像图层对象{}
-      jsonLayerObjs,//添加到leaflet中的image图层轮廓对象{}
       removable,//删除按钮是否可点击
       isShowQuery,//是否激活可查询条件
       isShowModal: false,//是否展示多边形条件规则的模态框
-      isShowBufferBox: false,
+      isShowBufferBox: false,//是否显示点的缓冲区模态框
+      isLoading: false,//是否显示加载标志
       buffer: {
         lng: "",
         lat: "",
@@ -250,8 +257,8 @@ export default {
       },
       delAllLayers() {
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
-        mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)//删除影像外轮廓
-        mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除影像图层对象
+        mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除影像外轮廓
+        mapUtils.removeDrawLayer(state.map, layerObjs.value)//删除影像图层对象
       },
       //导入kml或shp
       uploadClick() {
@@ -295,31 +302,32 @@ export default {
       },
       //执行查询
       async query() {
-        console.log(state.geometryQueryParms);
         store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
-        store.commit('mapOptions/hiddenShowLoading', true);//显示加载按钮
-        const url = 'http://192.168.10.106:9033/search/datasets/search';
+        state.isLoading = true;
+        const url = baseUrl + '/search';
         try {
+          store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
+          console.log(state.geometryQueryParms);
           const images = await http.post(url, state.geometryQueryParms)
           console.log(images);
-          mapUtils.removeDrawLayer(state.map, state.jsonLayerObjs)
-          mapUtils.removeDrawLayer(state.map, state.layerObjs)
-          store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
+          mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)
+          mapUtils.removeDrawLayer(state.map, layerObjs.value)
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
           console.log(formatImageRecords);
           if (!formatImageRecords.length) {
             window.$message.warning('该区域无数据，请选中其它区域。')
-            store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+            state.isLoading = false;
             return false
           }
-          let jsonLayerObjs = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
+          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
-          store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjs);//存储影像外边框数据
-          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载动画
+          store.commit('mapOptions/updateImageTotal', images.info.total);//更新影像总数
+          store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据
+          state.isLoading = false;
           store.commit('mapOptions/toggleShowResult', true);//显示查询结果面板
         } catch (error) {
           window.$message.error('数据获取失败，请重试！')
-          store.commit('mapOptions/hiddenShowLoading', false);//关闭加载按钮
+          state.isLoading = false;
         }
       }
     };
@@ -445,6 +453,13 @@ export default {
     margin: 10px;
     right: 10px;
     bottom: 0;
+  }
+}
+
+.n-modal {
+  --box-shadow: none;
+  :deep(.n-spin) {
+    font-size: 56px;
   }
 }
 </style>
