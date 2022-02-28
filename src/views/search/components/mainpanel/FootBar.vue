@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed } from "vue";
+import { reactive, toRefs, computed } from "vue";
 import { useStore } from "vuex";
 import { NIcon, NCollapseTransition } from "naive-ui";
 import { DrawPolygon, Filter } from '@vicons/fa'
@@ -59,7 +59,6 @@ export default {
         store.commit('mapOptions/toggleShowFilterPanel');
       },
     };
-    onMounted(() => { });
     return {
       ...toRefs(state),
       ...methods,

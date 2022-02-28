@@ -40,7 +40,7 @@ export default {
       area,//感兴趣区域面积
     });
     const methods = {
-      initDate() {
+      initMap() {
         /**
          * 天地图
          */
@@ -90,7 +90,7 @@ export default {
       }
     };
     onMounted(() => {
-      methods.initDate();
+      methods.initMap();
       methods.addShpScript();
       bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     });

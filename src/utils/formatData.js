@@ -3,6 +3,8 @@ const formatImageRecords = function (imageRecords) {
     return formatLandsat(imageRecords)
   }else if(imageRecords.length){
     return formatSelf(imageRecords)
+  }else{
+    return []
   }
 }
 

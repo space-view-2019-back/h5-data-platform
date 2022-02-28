@@ -48,7 +48,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, computed, h, watch, toRaw } from "vue";
+import { reactive, toRefs, computed, h, watch, toRaw, onMounted, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
 import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
@@ -58,6 +58,7 @@ import { Eye, Download } from '@vicons/tabler'
 import formatData from '@/utils/formatData'
 import { baseUrl } from '@/api/search'
 import http from '@/utils/http'
+import bus from "@/utils/bus.js";
 
 export default {
   name: "ResultsPanel",
@@ -76,7 +77,7 @@ export default {
     const store = useStore();
     const { isLargeDisplay } = useIsLargeDisplay();
     const map = computed(() => store.state.mapOptions.map);
-    const isShowResult = computed(() => store.state.mapOptions.isShowResult);
+    const isShowResult = computed(() => store.state.mapOptions.isShowResult);//是否显示影像搜索结果面板
     const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
     const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
@@ -91,7 +92,6 @@ export default {
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
     const state = reactive({
       map,//leaflet地图实例
-      isShowResult,//是否显示影像搜索结果面板
       isDrawPanel,//是否激活选择区域面板
       isFilterPanel,//是否激活过滤条件面板
       imageRecords,////查询影像结果数据
@@ -217,7 +217,7 @@ export default {
       page,//当前页
       pageSize,//分页大小
       itemCount,//数据项总数
-      pageSizes: [{//自定义PageSizes 选项
+      pageSizes: [{//自定义PageSizes选项
         label: '10',
         value: 10
       },
@@ -234,7 +234,6 @@ export default {
       //当前页码改变事件
       changeCurrentPage(page) {
         if (!state.tableLoading) {
-          console.log(111);
           state.tableLoading = true
           store.commit('mapOptions/updatePage', page);
           methods.query();
@@ -342,8 +341,17 @@ export default {
       //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
       methods.layerControl(imageKeysChanged, newValue)
     }, { deep: true });
+    onMounted(() => {
+      bus.$on("closeTableLoading", () => state.tableLoading = false);
+      bus.$on("openTableLoading", () => state.tableLoading = true);
+    });
+    onBeforeUnmount(() => {
+      bus.$off("closeTableLoading");
+      bus.$off("openTableLoading");
+    });
     return {
       isLargeDisplay,
+      isShowResult,
       pagination: paginationReactive,
       ...toRefs(state),
       ...methods,

@@ -125,7 +125,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, computed, toRaw } from "vue";
+import { reactive, toRefs, computed, toRaw } from "vue";
 import { NIcon, NUpload, NModal, NCard, NInput, NButton, NForm, NFormItem, NSpin } from "naive-ui";
 import { Hexagon, Rectangle, CloudUpload, Download } from '@vicons/tabler'
 import { Earth, Search, TrashOutline, WarningOutline } from '@vicons/ionicons5'
@@ -136,6 +136,7 @@ import { pointBufferRules } from '@/utils/validate.ts'
 import http from '@/utils/http'
 import formatData from '@/utils/formatData'
 import { baseUrl } from '@/api/search'
+import bus from "@/utils/bus";
 
 export default {
   name: "DrawPanel",
@@ -253,7 +254,8 @@ export default {
       //重置，删除所有图形和wms图层
       delAll() {
         methods.delAllLayers()
-        store.commit('mapOptions/deleteAll');//清空vuex中保存的相关数据
+        store.commit('mapOptions/deleteAll')//清空vuex中保存的相关数据
+        bus.$emit('updateDateRange')//更新默认日期范围
       },
       delAllLayers() {
         mapUtils.removeDrawLayer(state.map, state.drawLayerObjs)//删除已经绘制的图层
@@ -317,7 +319,7 @@ export default {
           if (!formatImageRecords.length) {
             window.$message.warning('该区域无数据，请选中其它区域。')
             state.isLoading = false;
-            return false
+            return
           }
           let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
@@ -325,14 +327,13 @@ export default {
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据
           state.isLoading = false;
           store.commit('mapOptions/toggleShowResult', true);//显示查询结果面板
+          window.$message.success('数据获取成功')
         } catch (error) {
           window.$message.error('数据获取失败，请重试！')
           state.isLoading = false;
         }
       }
     };
-    onMounted(() => {
-    });
     return {
       ...toRefs(state),
       ...methods,
