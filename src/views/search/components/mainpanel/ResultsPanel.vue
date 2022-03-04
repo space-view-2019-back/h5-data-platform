@@ -11,7 +11,7 @@
           :row-props="rowProps"
           :row-key="row => row.key"
           :loading="tableLoading"
-          :data="isFilterImageRecords ? imageRecordsByFilter : imageRecords"
+          :data="imageRecords"
           striped
           flex-height
         ></n-data-table>
@@ -29,7 +29,7 @@
         />
       </div>
       <div class="selected-info">
-        <span>共 {{ isFilterImageRecords ? imageRecordsByFilter.length : pagination.itemCount }} 条记录，</span>
+        <span>共 {{ pagination.itemCount }} 条记录，</span>
         <span>已选择 {{ checkedImageKeys.length }} 条</span>
       </div>
       <!-- <div class="download">
@@ -59,6 +59,7 @@ import formatData from '@/utils/formatData'
 import { baseUrl } from '@/api/search'
 import http from '@/utils/http'
 import bus from "@/utils/bus.js";
+import errorImg from "@/assets/img/fallbackImg.png"
 
 export default {
   name: "ResultsPanel",
@@ -73,30 +74,26 @@ export default {
     NImage,
     NPagination
   },
-  setup(props) {
+  setup() {
     const store = useStore();
     const { isLargeDisplay } = useIsLargeDisplay();
     const map = computed(() => store.state.mapOptions.map);
     const isShowResult = computed(() => store.state.mapOptions.isShowResult);//是否显示影像搜索结果面板
-    const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);
-    const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);
+    const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);//是否激活选择区域面板
+    const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);//是否激活过滤条件面板
     const imageRecords = computed(() => store.state.mapOptions.imageRecords);
     const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
-    const isFilterImageRecords = computed(() => store.state.mapOptions.isFilterImageRecords);
     const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
     const page = computed(() => store.state.mapOptions.currentPage);
-    const pageSize = computed(() => store.state.mapOptions.pageSize);
+    const pageSize = computed(() => store.state.mapOptions.pageSize)
     const itemCount = computed(() => store.state.mapOptions.imageTotal);
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
     const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
     const state = reactive({
       map,//leaflet地图实例
-      isDrawPanel,//是否激活选择区域面板
-      isFilterPanel,//是否激活过滤条件面板
       imageRecords,////查询影像结果数据
       imageRecordsByFilter,//过滤后的影像查询结果[]
-      isFilterImageRecords,//是否过滤影像查询结果,默认false
       isFoldResult: true,//是否折叠搜索结果
       checkedImageKeys,//手动选中的key值,初始值为全不选[]
       layerObjs,//添加到leaflet中的图层对象
@@ -164,7 +161,7 @@ export default {
                 width: '30',
                 alt: " ",
                 title: row.satelliteCnName || '',
-                src: row.imagePath || "require'../../../../src/assets/img/fallbackImg.png",
+                src: row.imagePath || errorImg,
               }
             )
           }
@@ -351,6 +348,8 @@ export default {
     });
     return {
       isLargeDisplay,
+      isDrawPanel,
+      isFilterPanel,
       isShowResult,
       pagination: paginationReactive,
       ...toRefs(state),

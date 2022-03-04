@@ -25,7 +25,14 @@ export default {
       if (tempArea === '') {
         return false
       } else {
-        let area = tempArea > 10000000 ? (tempArea / 1000000).toFixed(2) + ' Km' : tempArea.toFixed(2) + ' m'
+        let area
+        if (tempArea > 10000000) {
+          area = (tempArea / 1000000).toFixed(2)
+          area = Number(area).toLocaleString() + ' Km'
+        } else {
+          area = tempArea.toFixed(2)
+          area = Number(area).toLocaleString() + ' m'
+        }
         return area
       }
 
@@ -82,11 +89,11 @@ export default {
         });
       },
       addShpScript() {
-        let url = '/src/utils/leaflet.shpfile.js'
-        let script = document.createElement('script')
-        script.setAttribute('type', "module")
-        script.setAttribute('src', url)
-        document.getElementsByTagName('body')[0].appendChild(script);
+        // let url = '/src/utils/leaflet.shpfile.js'
+        // let script = document.createElement('script')
+        // script.setAttribute('type', "module")
+        // script.setAttribute('src', url)
+        // document.getElementsByTagName('body')[0].appendChild(script);
       }
     };
     onMounted(() => {

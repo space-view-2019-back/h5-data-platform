@@ -1,6 +1,6 @@
 "use strict";
-import * as L from "leaflet";
-
+// import * as L from "leaflet";
+import L from "leaflet";
 /* global cw, shp */
 L.Shapefile = L.GeoJSON.extend({
   options: {

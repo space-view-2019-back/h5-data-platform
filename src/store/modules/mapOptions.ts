@@ -174,6 +174,7 @@ export default {
       state.jsonLayerObjsByFilter = {}; //清空上次删掉之后的影像图层轮廓对象
       state.isShowResult = false; //关闭影像结果展示面板
       state.satelliteId = "9"; //重置默认选中的卫星产品种类
+      state.imageTotal = 0; //重置影像总数
       state.dateRange = []; //初始化日期范围
       state.cloudPercent = 100; //初始化云量
     },

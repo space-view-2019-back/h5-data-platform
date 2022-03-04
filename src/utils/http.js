@@ -73,6 +73,7 @@ axios.interceptors.response.use(
     const listCode = [0, 1001, 1000, 1100];
     if (typeof response !== 'undefined') {
       if (listCode.includes(code)) return data;
+      if (response.status ===200) return response;//本地json数据
       if (response.data.msg) return response.data;
       if (response.data.status.infocode) return response;//天地图
       if (response.data.status) return response;//请求影像数据

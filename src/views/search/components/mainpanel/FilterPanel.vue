@@ -298,7 +298,7 @@ export default {
     onBeforeMount(() => {
       const productOptionsPromise = getDataList();
       productOptionsPromise.then(res => {
-        state.productOptions = res.info;
+        state.productOptions = res.info || [];
         state.satelliteId = '9';
       })
       bus.$on("updateDateRange", () => state.dateRange = null)
