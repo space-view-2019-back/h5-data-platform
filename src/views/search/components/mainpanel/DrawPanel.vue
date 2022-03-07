@@ -108,7 +108,7 @@
         <span>&nbsp;感兴趣区域规则:</span>
       </h3>
       <div class="modal-content">
-        <p>1. 面积必须小于100,0000Km²</p>
+        <p>1. 面积必须小于{{ (MAX_AREA / 1000000).toLocaleString() }} Km²</p>
         <p>2. 节点必须小于500个</p>
         <p>3. 必须只有一个多边形</p>
       </div>
@@ -174,7 +174,7 @@ export default {
       return store.state.mapOptions.polygon.length > 0
     });
     // const MAX_AREA = 1000000000000;//感兴趣区域最大面积
-    const MAX_AREA = 100000000000000000;//感兴趣区域最大面积,不限制
+    const MAX_AREA = 10000000000000;//感兴趣区域最大面积,不限制
     const MAX_VERTIVES = 500;//感兴趣区域最大节点数
     const state = reactive({
       map,
@@ -335,6 +335,7 @@ export default {
       }
     };
     return {
+      MAX_AREA,
       ...toRefs(state),
       ...methods,
     };
@@ -361,11 +362,6 @@ export default {
 }
 .draw-panel {
   color: #333;
-  // span {
-  //   position: relative;
-  //   left: 10px;
-  //   bottom: 6px;
-  // }
   .upload,
   .session {
     display: flex;
@@ -439,7 +435,7 @@ export default {
     line-height: 40px;
     vertical-align: middle;
     text-align: center;
-    background-color: rgb(233, 233, 233);
+    background-color: rgb(253, 232, 0);
     margin: 10px 10px;
     .n-icon {
       position: relative;

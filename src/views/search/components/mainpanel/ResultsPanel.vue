@@ -23,7 +23,7 @@
           show-size-picker
           :page-size="pagination.pageSize"
           :page-sizes="pagination.pageSizes"
-          :page-slot="4"
+          :page-slot="5"
           :on-update:page="changeCurrentPage"
           :on-update:page-size="changePageSize"
         />
@@ -96,7 +96,7 @@ export default {
       imageRecordsByFilter,//过滤后的影像查询结果[]
       isFoldResult: true,//是否折叠搜索结果
       checkedImageKeys,//手动选中的key值,初始值为全不选[]
-      layerObjs,//添加到leaflet中的图层对象
+      layerObjs,//添加到leaflet中的wms图层对象
       imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
       tableRef: null,
       currentLayer: null,//当前鼠标经过的图层
@@ -162,6 +162,7 @@ export default {
                 alt: " ",
                 title: row.satelliteCnName || '',
                 src: row.imagePath || errorImg,
+                fallbackSrc: errorImg
               }
             )
           }
@@ -314,11 +315,11 @@ export default {
         console.log(geometryQueryParms.value);
         const url = baseUrl + '/search';
         try {
+          mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
+          mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除加载的瓦片图层
           store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
           const images = await http.post(url, geometryQueryParms.value)
           console.log(images);
-          mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
-          mapUtils.removeDrawLayer(state.map, layerObjs.value)//删除加载的瓦片图层
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
           console.log(formatImageRecords);
           let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
@@ -363,10 +364,10 @@ export default {
 //pc
 .container-pc {
   .results-panel {
-    max-height: calc(100vh - 280px);
+    max-height: calc(80vh - 100px);
     background-color: #fff;
     .n-data-table {
-      height: calc(100vh - 400px);
+      height: calc(80vh - 200px);
       font-size: 13px;
     }
     .table-pagination {

@@ -1,11 +1,16 @@
 <template>
   <div class="header">
     <div class="header-title">
-      <router-link to="/index" class="header-title-text">
+      <!-- <router-link to="/index" class="header-title-text">
         <n-icon size="28">
           <home-outline />
         </n-icon>
-      </router-link>
+      </router-link>-->
+      <div class="header-title-text" @click="goHomePosition">
+        <n-icon size="28">
+          <home-outline />
+        </n-icon>
+      </div>
     </div>
     <div class="header-help">
       <span class="header-help-item">反馈</span>
@@ -16,7 +21,8 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { computed } from "vue";
+import { useStore } from "vuex";
 import { HomeOutline } from '@vicons/ionicons5'
 import { NIcon } from "naive-ui";
 
@@ -27,12 +33,14 @@ export default {
     HomeOutline
   },
   setup(props) {
-    const state = reactive({});
-    const methods = {};
-    onMounted(() => { });
+    const store = useStore();
+    //跳转到起始点
+    const goHomePosition = () => {
+      let map = computed(() => store.state.mapOptions.map)
+      map.value.flyTo([23.024, 114.506], 4, { duration: 1 })
+    }
     return {
-      ...toRefs(state),
-      ...methods,
+      goHomePosition
     };
   },
 };

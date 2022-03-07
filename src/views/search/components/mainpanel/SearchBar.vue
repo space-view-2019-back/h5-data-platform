@@ -25,20 +25,21 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { reactive, onMounted, toRefs, h } from "vue";
 import { NDropdown, NInput, NIcon } from "naive-ui";
 import { Search } from '@vicons/ionicons5'
-import http from '@/utils/http'
+import { LocationOutline } from "@vicons/ionicons5";
+import { getAddressList } from '@/api/search'
 import useMap from '@/hooks/useMap'
 import mapUtils from "@/utils/mapUtils.js";
 
 export default {
   name: "SearchBar",
-  components: { NDropdown, NInput, NIcon, Search },
+  components: { NDropdown, NInput, NIcon, Search, LocationOutline },
   setup(props) {
     const { map } = useMap();
     const state = reactive({
-      searchValue: null,
+      searchValue: null,//地址搜索关键词
       searchShow: false,
       userAddress: [],
       options: [],
@@ -48,12 +49,11 @@ export default {
     });
     const methods = {
       //搜索框内容变化时触发
-      async input() {
+      input() {
         //地理编码查询
-        let resServer = `https://api.tianditu.gov.cn/v2/search?type=query&postStr={"keyWord":"${state.searchValue}","queryType":"7","start":0,"mapBound":"-180,-90,180,90","level":18,"count":8,"specify":156330100}&tk=d5bfee021b7bd548a4c24cd3fe22031c`;
         clearTimeout(state.timeout)
         state.timeout = setTimeout(async () => {
-          let res = await http.get(resServer);
+          let res = await getAddressList(state.searchValue);
           state.userAddress = [];
           if (res && res.lineData != null) {
             state.userAddress = res.lineData
@@ -64,7 +64,16 @@ export default {
           if (state.userAddress.length >= 1) {
             state.showDropdown = true
             state.userAddress.forEach(item => {
-              state.options.push({ label: item.name + ',' + item.address, key: item.lonlat });
+              state.options.push({
+                label: item.name + ' , ' + item.address,
+                key: item.lonlat,
+                icon: () => {
+                  return h(NIcon, null, {
+                    default: () => h(LocationOutline)
+                  })
+
+                }
+              })
             });
           } else if (state.searchValue) {
             window.$message.warning('要搜索的地址不存在 ！');

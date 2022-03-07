@@ -636,9 +636,7 @@ const addGeoJSON = function (imageRecords, map) {
   let geoJsonLayers = {};
   imageRecords.forEach((imageRecord) => {
     let geoJson = JSON.parse(imageRecord.geometry);
-    geoJson.coordinates[0].forEach((coordinate) => {
-      // coordinate.reverse();
-    });
+    geoJson.coordinates[0].forEach((coordinate) => {});
     geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(
       3,
       1,
@@ -747,18 +745,17 @@ const addCurrentGeoJSON = function (json, map) {
  * @param {Array} imageRecords
  * @param {Object} layerObjs
  * @param {Object} map
+ * http://192.168.10.106:8080/geoserver/WORK-XMU1/wms?service=WMS&version=1.1.0&request=GetMap&layers=WORK-XMU1:XMU1_0A_20220218_100729_013_B02
  */
 const addWmsLayers = function (imageRecords, map) {
   let layerObjs = {};
   imageRecords.forEach((image) => {
     if (!image.previewUrl) return;
     let url = image.previewUrl.split("?")[0] + "?";
-    let layers = url.split("/")[4]; //newTest4
-    let layers2 = layers.split("");
-    layers2.splice(7, 0, "Layer");
-    let layer = layers2.join(""); //newTestLayer4
+    let layers = str.split("?")[1].split("&");
+    layers = layers[3].split("=")[1];
     layerObjs[image.key] = L.tileLayer.wms(url, {
-      layers: layers + ":" + layer, //需要加载的图层
+      layers: layers, //需要加载的图层WORK-XMU1:XMU1_0A_20220218_100729_013_B02
       format: "image/png", //返回的数据格式
       transparent: true,
     });
@@ -775,17 +772,15 @@ const addWmsLayers = function (imageRecords, map) {
 const addWmsLayer = function (image, map) {
   if (!image.previewUrl) return;
   let url = image.previewUrl.split("?")[0] + "?";
-  let layers = url.split("/")[4]; //newTest4
-  let layers2 = layers.split("");
-  layers2.splice(7, 0, "Layer");
-  let layer = layers2.join(""); //newTestLayer4
-  layer = L.tileLayer.wms(url, {
-    layers: layers + ":" + layer, //需要加载的图层
+  let layers = image.previewUrl.split("?")[1].split("&");
+  layers = layers[3].split("=")[1];
+  let tempLayer = L.tileLayer.wms(url, {
+    layers: layers, //需要加载的图层
     format: "image/png", //返回的数据格式
     transparent: true,
   });
-  layer.addTo(map);
-  return layer;
+  tempLayer.addTo(map);
+  return tempLayer;
 };
 
 /**
