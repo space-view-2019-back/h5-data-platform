@@ -12,8 +12,8 @@
       </n-icon>
       <span>绘制矩形</span>
     </div>
-    <div class="coordinate">
-      <div @click="isShowBufferBox = true">
+    <div class="coordinate" @click="isShowBufferBox = true">
+      <div>
         <n-icon size="28" color="#4c4c4c">
           <Earth />
         </n-icon>
@@ -457,6 +457,7 @@ export default {
   --box-shadow: none;
   :deep(.n-spin) {
     font-size: 56px;
+    color: #00db28;
   }
 }
 </style>

@@ -21,11 +21,11 @@ export function getDataList() {
 }
 
 //请求地址列表
-export function getAddressList(searchValue) {
+export function getAddressList(keyWord) {
   const params = {
     type: "query",
     postStr: {
-      keyWord: searchValue,
+      keyWord,
       queryType: 7,
       start: 0,
       mapBound: "-180,-90,180,90",

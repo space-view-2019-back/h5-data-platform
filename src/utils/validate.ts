@@ -2,7 +2,7 @@
 const pointBufferRules = {
   lng: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       if (!value) {
         return new Error("请输入经度");
       } else if (!/^(\-)?\d+(\.\d{0,})?$/.test(value)) {
@@ -16,7 +16,7 @@ const pointBufferRules = {
   },
   lat: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       if (!value) {
         return new Error("请输入纬度");
       } else if (!/^(\-)?\d+(\.\d{0,})?$/.test(value)) {
@@ -30,7 +30,7 @@ const pointBufferRules = {
   },
   width: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       if (!value) {
         return new Error("请输入长度");
       } else if (!/^\d+(\.\d{0,})?$/.test(value)) {
@@ -44,7 +44,7 @@ const pointBufferRules = {
   },
   height: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       if (!value) {
         return new Error("请输入宽度");
       } else if (!/^\d+(\.\d{0,})?$/.test(value)) {
@@ -56,39 +56,65 @@ const pointBufferRules = {
     },
     trigger: ["input", "blur"],
   },
-}
+};
 
-//登录验证表单
+//登录验证表单1
 const loginRules = {
-  username:{
+  username: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{4,16}$/;
-      if(uPattern.test(value)){
-        return true
-      }else{
+      if (uPattern.test(value)) {
+        return true;
+      } else {
         return new Error("用户名要求4到16位，字母、数字、下划线或减号");
       }
     },
     trigger: ["blur"],
   },
-  password:{
+  password: {
     required: true,
-    validator(rule:any, value:any) {
+    validator(rule: any, value: any) {
       value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
-      if(uPattern.test(value)){
-        return true
-      }else{
+      if (uPattern.test(value)) {
+        return true;
+      } else {
         return new Error("密码要求6到16位，字母、数字、下划线或减号");
       }
     },
     trigger: ["blur"],
-  }
-}
+  },
+};
 
-export {
-  pointBufferRules,
-  loginRules
-}
+//登录验证表单2
+const validateRules = {
+  mobile: {
+    required: true,
+    trigger: ["blur"],
+    validator: (rule: any, value: any) => {
+      if (!value) {
+        return new Error("手机号码不能为空");
+      } else if (!/^1[3456789]\d{9}$/.test(value)) {
+        return new Error("手机号码有误，请重填");
+      } else {
+        return true;
+      }
+    },
+  },
+  verifyCode: {
+    required: true,
+    trigger: ["blur"],
+    validator: (rule: any, value: any) => {
+      value = value.trim();
+      if (!value) {
+        return new Error("验证码不能为空");
+      } else {
+        return true;
+      }
+    },
+  },
+};
+
+export { pointBufferRules, loginRules, validateRules };

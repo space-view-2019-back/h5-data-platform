@@ -5,7 +5,7 @@
     <div v-if="isLargeDisplay" class="logo">
       <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt />
     </div>
-    <ais class="ais-demo" v-if="false" />
+    <ais class="ais-demo" />
   </div>
 </template>
 

@@ -25,6 +25,7 @@ import { computed } from "vue";
 import { useStore } from "vuex";
 import { HomeOutline } from '@vicons/ionicons5'
 import { NIcon } from "naive-ui";
+import router from '@/router';
 
 export default {
   name: "NavBar",
@@ -36,10 +37,14 @@ export default {
     const store = useStore();
     //跳转到起始点
     const goHomePosition = () => {
-      let map = computed(() => store.state.mapOptions.map)
+      let map = computed(() => store.state.mapOptions.map);
       map.value.flyTo([23.024, 114.506], 4, { duration: 1 })
     }
+    const login = () => {
+      router.push({ path: '/login' })
+    }
     return {
+      login,
       goHomePosition
     };
   },
