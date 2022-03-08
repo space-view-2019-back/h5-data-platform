@@ -14,7 +14,7 @@ import "@/utils/leaflet.shpfile.js";
 import "leaflet-canvas-marker"; //海量点
 import "leaflet-velocity"; //风场
 import "@/styles/leaflet-velocity.css"; //风场
-import "leaflet-polylinedecorator";
+// import "leaflet-polylinedecorator";
 
 const app = createApp(App);
 app.use(router);
