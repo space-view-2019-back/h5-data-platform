@@ -13,28 +13,52 @@
       </div>
     </div>
     <div class="header-help">
-      <span class="header-help-item">反馈</span>
+      <!-- <span class="header-help-item">反馈</span>
       <span>|</span>
-      <span class="header-help-item">帮助</span>
+      <span class="header-help-item">帮助</span>-->
+      <span v-if="!isLogin" @click="login">登录/注册</span>
+      <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
+        <n-button type="text" class="logout">已登录</n-button>
+      </n-dropdown>
     </div>
   </div>
 </template>
 
 <script>
-import { computed } from "vue";
+import { computed, onMounted, reactive, ref, h } from "vue";
 import { useStore } from "vuex";
-import { HomeOutline } from '@vicons/ionicons5'
-import { NIcon } from "naive-ui";
+import { HomeOutline, LogOutOutline } from '@vicons/ionicons5'
+import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 
 export default {
   name: "NavBar",
   components: {
     NIcon,
-    HomeOutline
+    HomeOutline,
+    LogOutOutline,
+    NButton,
+    NDropdown
   },
   setup(props) {
     const store = useStore();
+    const userOptions = reactive([
+      {
+        label: "退出登录",
+        key: "logout",
+        icon: () => {
+          return h(NIcon, null, {
+            default: () => h(LogOutOutline)
+          })
+        }
+      }
+    ])
+    const isLogin = ref(false);
+    const logout = (e) => {
+      //清除登录token
+      localStorage.removeItem('userInfo')
+      isLogin.value = false;
+    };
     //跳转到起始点
     const goHomePosition = () => {
       let map = computed(() => store.state.mapOptions.map);
@@ -43,7 +67,18 @@ export default {
     const login = () => {
       router.push({ path: '/login' })
     }
+    onMounted(() => {
+      const tokenStr = localStorage.getItem("userInfo");
+      if (tokenStr) {
+        isLogin.value = true;
+      } else {
+        isLogin.value = false;
+      }
+    })
     return {
+      isLogin,
+      userOptions,
+      logout,
       login,
       goHomePosition
     };
@@ -69,7 +104,8 @@ export default {
     display: flex;
     justify-content: space-between;
     color: #fff;
-    width: 80px;
+    cursor: pointer;
+    // width: 80px;
     &-item {
       color: #fff;
       font-size: 14px;
@@ -77,6 +113,9 @@ export default {
       &:hover {
         color: #ddd;
       }
+    }
+    .logout {
+      color: #fff;
     }
   }
 }

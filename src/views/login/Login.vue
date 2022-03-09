@@ -1,79 +1,194 @@
 <template>
-  <n-modal :mask-closable="false" :show="true">
-    <n-card class="login-page__card">
-      <h3 class="login-page__title">登录</h3>
-      <n-form :model="form" :rules="loginRules" ref="formRef">
-        <n-form-item path="username">
-          <n-input v-model:value="form.username" placeholder="用户名" clearable>
-            <template #prefix>
-              <n-icon>
-                <Person />
-              </n-icon>
-            </template>
-          </n-input>
-        </n-form-item>
-        <n-form-item path="password">
-          <n-input
-            v-model:value="form.password"
-            placeholder="密码"
-            type="password"
-            show-password-on="mousedown"
-            clearable
-          >
-            <template #prefix>
-              <n-icon>
-                <LockClosed />
-              </n-icon>
-            </template>
-          </n-input>
-        </n-form-item>
-        <n-form-item class="bufferFooter">
-          <n-button @click="reset">重置</n-button>
-          <n-button color="#00BFBF" @click="submit">登录</n-button>
-        </n-form-item>
-      </n-form>
-    </n-card>
-  </n-modal>
+  <div id="login-page">
+    <div class="backgroung-img">
+      <img :src="leftImgUrl" />
+    </div>
+    <n-modal :mask-closable="false" :show="true">
+      <n-card class="login-page__card">
+        <div class="login-header">
+          <span class="login-title">{{ isName ? '用户名' : '手机' }}登录</span>
+          <span class="login-tip">
+            没有帐号？
+            <n-button type="text" class="zhuce" @click="toRegister">立刻注册</n-button>
+          </span>
+        </div>
+        <!-- 手机登录 -->
+        <n-form :model="loginForm" :rules="phoneRules" ref="phoneFormRef" v-if="!isName">
+          <n-form-item path="mobile">
+            <n-input v-model:value="loginForm.mobile" size="large" placeholder="手机号" clearable>
+              <template #prefix>
+                <n-icon>
+                  <PhonePortraitOutline />
+                </n-icon>
+              </template>
+            </n-input>
+          </n-form-item>
+          <n-form-item path="smsCode" ref="smsField">
+            <n-input v-model:value="loginForm.smsCode" size="large" placeholder="验证码" clearable></n-input>
+            <n-button class="sms-button" @click="getVerificationCode" :disabled="isCodeSent">
+              <span v-if="isCodeSent">{{ count }}s后重新获取</span>
+              <span v-else>获取验证码</span>
+            </n-button>
+          </n-form-item>
+          <div class="footer-button">
+            <n-button class="login-button" @click="loginBySms" color="#00BFBF">登录</n-button>
+          </div>
+        </n-form>
+        <!-- 用户名登录 -->
+        <n-form :model="loginForm" :rules="userRules" ref="userFormRef" v-if="isName">
+          <n-form-item path="username">
+            <n-input v-model:value="loginForm.username" size="large" placeholder="用户名" clearable>
+              <template #prefix>
+                <n-icon>
+                  <PhonePortraitOutline />
+                </n-icon>
+              </template>
+            </n-input>
+          </n-form-item>
+          <n-form-item path="password">
+            <n-input
+              v-model:value="loginForm.password"
+              type="password"
+              show-password-on="mousedown"
+              size="large"
+              placeholder="密码"
+              clearable
+            >
+              <template #prefix>
+                <n-icon>
+                  <LockClosed />
+                </n-icon>
+              </template>
+            </n-input>
+          </n-form-item>
+          <div class="footer-button">
+            <n-button class="login-button" @click="loginByUser" color="#00BFBF">登录</n-button>
+          </div>
+        </n-form>
+        <div class="toggle-login">
+          <n-button type="text" @click="changTab">{{ isName ? "使用手机登陆" : "使用用户名登陆" }}</n-button>
+        </div>
+      </n-card>
+    </n-modal>
+  </div>
 </template>
 
 <script>
 import { reactive, toRefs } from "vue";
-import { NCard, NForm, NFormItem, NInput, NButton, NModal, NIcon } from "naive-ui";
-import { Person, LockClosed } from '@vicons/ionicons5'
-import { loginRules } from '@/utils/validate.ts'
+import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard } from "naive-ui";
+import backgroundImage from '@/assets/img/GEOEYE.jpg'
+import { PhonePortraitOutline, LockClosed } from '@vicons/ionicons5'
+import { phoneRules, userRules } from '@/utils/validate.ts'
 import router from '@/router';
+import { sendSms, smsLogin } from '@/api/login'
 
 export default {
-  name: "NavBar",
-  components: {
-    NCard, NForm, NFormItem, NInput, NButton, NModal, Person, NIcon, LockClosed
-  },
+  name: "Login",
+  components: { NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline, LockClosed, NModal, NCard },
   setup() {
     const state = reactive({
-      form: {
-        username: 'admin',
-        password: '123456',
+      isCodeSent: false,
+      count: "",
+      timer: null,
+      leftImgUrl: backgroundImage,
+      phoneFormRef: null,
+      userFormRef: null,
+      loginForm: {
+        mobile: '',
+        username: '',
+        password: '',
+        smsCode: '',
       },
-      formRef: null,
-      loginRules,
-    });
+      phoneRules,//手机登录表单验证对象
+      userRules,//用户名登录表单验证对象
+      isName: false, // 是否使用用户名登录
+      isShowPwd: false,
+      isLogin: false,// 是否在登陆状态
+      registerForm: {},
+    })
     const methods = {
-      reset() {
-        state.form.username = ''
-        state.form.password = ''
+      /**
+      * 发送验证码
+      */
+      async getVerificationCode() {
+        const { mobile } = state.loginForm;
+        debugger
+        const res = await sendSms({ mobile, type: "1" });
+        try {
+          if (res.success) {
+            window.$message.success("验证码发送成功");
+            if (!state.timer) {
+              state.count = 60;
+              state.isCodeSent = true;
+              state.timer = setInterval(() => {
+                if (state.count > 0 && state.count <= 60) {
+                  state.count--;
+                } else {
+                  state.isCodeSent = false;
+                  console.log(state.isCodeSent);
+                  clearInterval(state.timer);
+                  state.timer = null;
+                }
+              }, 1000);
+            }
+          } else if (res.code === '99999') {
+            window.$message.warning("验证码已发送，请稍后再试");
+          }
+        } catch (error) {
+          window.$message.error("验证码发送失败，请稍后再试");
+          console.log(error);
+        }
       },
-      submit() {
-        state.formRef.validate((errors) => {
+      loginByUser() {
+        console.log(state.userFormRef);
+        state.userFormRef.validate((errors) => {
           if (!errors) {
-            window.sessionStorage.setItem('token', '测试用户')
-            router.push({ path: '/' })
-            // window.$message.success("登录成功！");
+            methods.loginBySms()
           } else {
             window.$message.error("输入不合法！");
           }
         });
-      }
+      },
+      /**
+       * 验证码登录
+       */
+      async loginBySms() {
+        router.push({ path: '/search' })
+        const { mobile, smsCode } = state.loginForm;
+        try {
+          debugger
+          const res = await smsLogin({
+            mobile,
+            smsCode,
+            grant_type: 'sms_code',
+            client_id: 'platform_auth',
+            client_secret: 'auth_secret'
+          });
+          console.log(res);
+          if (res.success) {
+            window.$message.success("登录成功");
+            state.isLogin = true;
+            localStorage.setItem("userInfo", JSON.stringify(res.info));
+            await router.push({ path: '/search' })
+          } else {
+            window.$message.warning(res.msg);
+          }
+        } catch (error) {
+          window.$message.error("验证失败，请重试");
+        }
+      },
+      changTab() {
+        state.loginForm.mobile = '';
+        state.loginForm.smsCode = '';
+        state.loginForm.username = '';
+        state.loginForm.password = '';
+        state.isName = !state.isName;
+      },
+      toRegister() {
+        router.push({ path: '/register' })
+      },
     };
+
     return {
       ...toRefs(state),
       ...methods,
@@ -83,16 +198,64 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+#login-page {
+  width: 100%;
+  height: 100vh;
+}
+.backgroung-img {
+  height: 100%;
+  width: 100%;
+  img {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    object-fit: cover;
+  }
+}
 .login-page__card {
   margin-top: 26vh;
-  padding: 10px 50px 0;
+  padding: 10px 40px 0;
   width: 500px;
-  height: 275px;
+  height: 360px;
   box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
-}
-.login-page__title {
-  text-align: center;
-  font-size: 22px;
-  font-weight: bold;
+  .login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .login-title {
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .zhuce {
+      padding: 0;
+      color: #6874ad;
+      // background-color:#e2e2e2;
+    }
+  }
+  .n-form-item {
+    margin-bottom: 5px;
+  }
+  .sms-button {
+    height: 40px;
+    margin-left: 10px;
+  }
+  .footer-button {
+    margin-top: 30px;
+    // display: flex;
+    // align-items: center;
+    // justify-content: space-around;
+    .register-button {
+      width: 100%;
+      height: 40px;
+    }
+    .login-button {
+      width: 100%;
+      height: 40px;
+    }
+  }
+  .toggle-login {
+    margin-top: 20px;
+    text-align: center;
+  }
 }
 </style>

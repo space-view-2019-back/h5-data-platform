@@ -58,12 +58,12 @@ const pointBufferRules = {
   },
 };
 
-//登录验证表单1
-const loginRules = {
+//用户登录验证表单
+const userRules = {
   username: {
     required: true,
     validator(rule: any, value: any) {
-      value = value.trim();
+      // value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{4,16}$/;
       if (uPattern.test(value)) {
         return true;
@@ -76,7 +76,7 @@ const loginRules = {
   password: {
     required: true,
     validator(rule: any, value: any) {
-      value = value.trim();
+      // value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
       if (uPattern.test(value)) {
         return true;
@@ -88,8 +88,8 @@ const loginRules = {
   },
 };
 
-//登录验证表单2
-const validateRules = {
+//手机登录验证表单2
+const phoneRules = {
   mobile: {
     required: true,
     trigger: ["blur"],
@@ -103,11 +103,11 @@ const validateRules = {
       }
     },
   },
-  verifyCode: {
+  smsCode: {
     required: true,
     trigger: ["blur"],
     validator: (rule: any, value: any) => {
-      value = value.trim();
+      // value = value.trim();
       if (!value) {
         return new Error("验证码不能为空");
       } else {
@@ -117,4 +117,7 @@ const validateRules = {
   },
 };
 
-export { pointBufferRules, loginRules, validateRules };
+//用户注册表单验证
+const registerRules = { ...userRules, ...phoneRules };
+
+export { pointBufferRules, userRules, phoneRules, registerRules };
