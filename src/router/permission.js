@@ -2,7 +2,7 @@ import router from "@/router";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 
-const whiteList = ["/login", "/register", "/search", "/404"]; // 白名单,不需要登录的路由
+const whiteList = ["/login", "/register", "/404"]; // 白名单,不需要登录的路由
 
 //挂载路由导航守卫,控制页面权限
 router.beforeEach((to, from) => {
@@ -11,7 +11,6 @@ router.beforeEach((to, from) => {
   /* 变更页面标题为跳转到的页面 */
   document.title = to.name ? to.name : "未知页面";
   const tokenStr = localStorage.getItem("userInfo");
-
   /* 1用户已登录,放行 */
   if (tokenStr) {
     return;

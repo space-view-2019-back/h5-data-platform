@@ -58,6 +58,7 @@ export default {
       //清除登录token
       localStorage.removeItem('userInfo')
       isLogin.value = false;
+      router.push({ path: '/login' })
     };
     //跳转到起始点
     const goHomePosition = () => {

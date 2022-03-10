@@ -95,9 +95,9 @@ export default {
       userFormRef: null,
       loginForm: {
         mobile: '',
+        smsCode: '',
         username: '',
         password: '',
-        smsCode: '',
       },
       phoneRules,//手机登录表单验证对象
       userRules,//用户名登录表单验证对象
@@ -139,43 +139,46 @@ export default {
           console.log(error);
         }
       },
+      //验证码登录
+      loginBySms() {
+        state.phoneFormRef?.validate(async (errors) => {
+          if (!errors) {
+            try {
+              debugger
+              const res = await smsLogin({
+                mobile: state.loginForm.mobile,
+                smsCode: state.loginForm.smsCode,
+                grant_type: 'sms_code',
+                client_id: 'platform_auth',
+                client_secret: 'auth_secret'
+              });
+              console.log(res);
+              if (res.success) {
+                window.$message.success("登录成功");
+                state.isLogin = true;
+                localStorage.setItem("userInfo", JSON.stringify(res.info));
+                await router.push({ path: '/search' })
+              } else {
+                window.$message.warning(res?.msg);
+              }
+            } catch (error) {
+              window.$message.error("验证失败，请重试");
+            }
+          } else {
+            window.$message.error("输入不合法！");
+          }
+        });
+      },
+      //用户登录
       loginByUser() {
         console.log(state.userFormRef);
-        state.userFormRef.validate((errors) => {
+        state.userFormRef?.validate((errors) => {
           if (!errors) {
             methods.loginBySms()
           } else {
             window.$message.error("输入不合法！");
           }
         });
-      },
-      /**
-       * 验证码登录
-       */
-      async loginBySms() {
-        router.push({ path: '/search' })
-        const { mobile, smsCode } = state.loginForm;
-        try {
-          debugger
-          const res = await smsLogin({
-            mobile,
-            smsCode,
-            grant_type: 'sms_code',
-            client_id: 'platform_auth',
-            client_secret: 'auth_secret'
-          });
-          console.log(res);
-          if (res.success) {
-            window.$message.success("登录成功");
-            state.isLogin = true;
-            localStorage.setItem("userInfo", JSON.stringify(res.info));
-            await router.push({ path: '/search' })
-          } else {
-            window.$message.warning(res.msg);
-          }
-        } catch (error) {
-          window.$message.error("验证失败，请重试");
-        }
       },
       changTab() {
         state.loginForm.mobile = '';

@@ -165,6 +165,8 @@ export default {
             }
           } else if (res.code === '99999') {
             window.$message.warning("验证码已发送，请稍后再试");
+          } else {
+            window.$message.error(res?.msg);
           }
         } catch (error) {
           window.$message.error("验证码发送失败，请稍后再试");

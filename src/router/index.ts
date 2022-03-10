@@ -11,56 +11,13 @@ const Login = () => import("@/views/login/Login.vue");
 const Register = () => import("@/views/login/Register.vue");
 
 //测试环境路由
-// const routes = [
-//   {
-//     name: "首页面板",
-//     path: "/",
-//     component: Search,
-//     redirect: "/search",
-//     hidden: true,
-//   },
-//   {
-//     name: "Search",
-//     path: "/search",
-//     component: Search,
-//   },
-//   {
-//     path: "/:w+",
-//     name: "*",
-//     component: Page404,
-//   },
-// ];
-
-//生产环境路由
 const routes = [
   {
     name: "首页面板",
     path: "/",
-    component: Layout,
-    redirect: "/index",
+    component: Search,
+    redirect: "/search",
     hidden: true,
-    children: [
-      {
-        name: "首页",
-        path: "/index",
-        component: Index,
-      },
-      {
-        name: "博客",
-        path: "/blog",
-        component: Blog,
-      },
-      {
-        name: "数据",
-        path: "/data",
-        component: DataPage,
-      },
-      {
-        name: "项目",
-        path: "/project",
-        component: Project,
-      },
-    ],
   },
   {
     name: "Search",
@@ -83,6 +40,59 @@ const routes = [
     component: Page404,
   },
 ];
+
+//生产环境路由
+// const routes = [
+//   {
+//     name: "首页面板",
+//     path: "/",
+//     component: Layout,
+//     redirect: "/index",
+//     hidden: true,
+//     children: [
+//       {
+//         name: "首页",
+//         path: "/index",
+//         component: Index,
+//       },
+//       {
+//         name: "博客",
+//         path: "/blog",
+//         component: Blog,
+//       },
+//       {
+//         name: "数据",
+//         path: "/data",
+//         component: DataPage,
+//       },
+//       {
+//         name: "项目",
+//         path: "/project",
+//         component: Project,
+//       },
+//     ],
+//   },
+//   {
+//     name: "Search",
+//     path: "/search",
+//     component: Search,
+//   },
+//   {
+//     name: "Login",
+//     path: "/login",
+//     component: Login,
+//   },
+//   {
+//     name: "Register",
+//     path: "/register",
+//     component: Register,
+//   },
+//   {
+//     path: "/:w+",
+//     name: "*",
+//     component: Page404,
+//   },
+// ];
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
