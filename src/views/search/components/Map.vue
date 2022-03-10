@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs, onUnmounted, computed } from "vue";
+import { reactive, onMounted, toRefs, onUnmounted, computed, toRaw } from "vue";
 import * as L from "leaflet";
 import { useStore } from "vuex";
 import bus from "@/utils/bus.js";
@@ -39,9 +39,6 @@ export default {
     })
     const state = reactive({
       map: null,//地图实例
-      TDTLayer: null,
-      TDTLabel: null,
-      wmsLayer: null,//wms图层
       lng: "",//经度
       lat: "",//纬度
       area,//感兴趣区域面积
@@ -51,11 +48,11 @@ export default {
         /**
          * 天地图
          */
-        state.TDTLayer = L.tileLayer(
+        const TDTLayer = L.tileLayer(
           // "https://t4.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c",//T=img_w影像服务
           "https://t0.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=vec_w矢量
         );
-        state.TDTLabel = L.tileLayer(
+        const TDTLabel = L.tileLayer(
           "https://t0.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=cva_w注记
         );
         state.map = L.map("map", {
@@ -63,7 +60,7 @@ export default {
           zoom: 4, //缩放比列
           maxZoom: 20,
           minZoom: 3,
-          layers: [state.TDTLayer, state.TDTLabel],
+          layers: [TDTLayer, TDTLabel],
           zoomControl: true, //不禁用 + - 按钮
           doubleClickZoom: false, // 禁用双击放大
           attributionControl: false, // 移除右下角leaflet标识
@@ -92,7 +89,7 @@ export default {
     };
     onMounted(() => {
       methods.initMap();
-      methods.addShpScript();
+      // methods.addShpScript();
       bus.$on("getLonlat", methods.getLonlat); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
     });
     onUnmounted(() => {
@@ -102,7 +99,6 @@ export default {
       isLargeDisplay,
       ...toRefs(state),
       ...methods,
-      store,
     };
   },
 };

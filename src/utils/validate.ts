@@ -1,3 +1,5 @@
+import { checkUser, checkMobile } from "@/api/login";
+
 //点的缓冲区，表单验证
 const pointBufferRules = {
   lng: {
@@ -58,12 +60,12 @@ const pointBufferRules = {
   },
 };
 
-//用户登录验证表单
+//用户登录表单验证
 const userRules = {
   username: {
     required: true,
     validator(rule: any, value: any) {
-      // value = value.trim();
+      value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{4,16}$/;
       if (uPattern.test(value)) {
         return true;
@@ -76,7 +78,6 @@ const userRules = {
   password: {
     required: true,
     validator(rule: any, value: any) {
-      // value = value.trim();
       const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
       if (uPattern.test(value)) {
         return true;
@@ -88,12 +89,14 @@ const userRules = {
   },
 };
 
-//手机登录验证表单2
+//手机登录表单验证
 const phoneRules = {
   mobile: {
     required: true,
     trigger: ["blur"],
     validator: (rule: any, value: any) => {
+      value = value.trim();
+      console.log(value);
       if (!value) {
         return new Error("手机号码不能为空");
       } else if (!/^1[3456789]\d{9}$/.test(value)) {
@@ -107,7 +110,6 @@ const phoneRules = {
     required: true,
     trigger: ["blur"],
     validator: (rule: any, value: any) => {
-      // value = value.trim();
       if (!value) {
         return new Error("验证码不能为空");
       } else {
@@ -118,6 +120,71 @@ const phoneRules = {
 };
 
 //用户注册表单验证
-const registerRules = { ...userRules, ...phoneRules };
+const registerRules = {
+  username: {
+    required: true,
+    trigger: ["blur"],
+    validator: (rule: any, value: any) => {
+      return new Promise<void>((resolve, reject) => {
+        const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
+        if (uPattern.test(value)) {
+          checkUser({ username: value }).then((res) => {
+            if (res?.success) {
+              resolve();
+            } else {
+              reject(Error(res.msg));
+            }
+          });
+        } else {
+          reject(Error("用户名要求6到16位，字母、数字、下划线或减号"));
+        }
+      });
+    },
+  },
+  password: {
+    required: true,
+    validator: (rule: any, value: any) => {
+      const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
+      if (uPattern.test(value)) {
+        return true;
+      } else {
+        return new Error("密码要求6到16位，字母、数字、下划线或减号");
+      }
+    },
+    trigger: ["blur"],
+  },
+  mobile: {
+    required: true,
+    trigger: ["blur"],
+    validator: (rule: any, value: any) => {
+      return new Promise<void>((resolve, reject) => {
+        if (!value) {
+          reject(Error("手机号码不能为空"));
+        } else if (!/^1[3456789]\d{9}$/.test(value)) {
+          reject(Error("手机号码有误，请重填"));
+        } else {
+          checkMobile({ mobile: value }).then((res) => {
+            if (res?.success) {
+              resolve();
+            } else {
+              reject(Error(res.msg));
+            }
+          });
+        }
+      });
+    },
+  },
+  smsCode: {
+    required: true,
+    trigger: ["blur"],
+    validator: (rule: any, value: any) => {
+      if (!value) {
+        return new Error("验证码不能为空");
+      } else {
+        return true;
+      }
+    },
+  },
+};
 
 export { pointBufferRules, userRules, phoneRules, registerRules };

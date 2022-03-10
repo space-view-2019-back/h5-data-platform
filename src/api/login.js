@@ -24,6 +24,15 @@ export function smsLogin(params) {
 
 //用户名登录
 export function userLogin(params) {
-  console.log(`${baseUrl}oauth/token?${qs.stringify(params)}`);
   return http.post(`${baseUrl}oauth/token?${qs.stringify(params)}`);
+}
+
+//用户名验证
+export function checkUser(params) {
+  return http.post(`${baseUrl}oauth/checkUser?${qs.stringify(params)}`);
+}
+
+//手机号验证
+export function checkMobile(params) {
+  return http.post(`${baseUrl}oauth/checkMobile?${qs.stringify(params)}`);
 }

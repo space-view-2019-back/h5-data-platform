@@ -67,11 +67,11 @@
         </n-form>
         <div class="toggle-login">
           <n-button type="text" @click="changTab">
-            <n-icon>
+            <n-icon size="22">
               <PhonePortraitOutline v-if="isName" />
               <PersonOutline v-else />
             </n-icon>
-            <span>{{ isName ? "使用手机登陆" : "使用用户名登陆" }}</span>
+            <span>{{ isName ? " 使用手机登陆" : " 使用用户名登陆" }}</span>
           </n-button>
         </div>
       </n-card>
@@ -81,7 +81,7 @@
 
 <script>
 import { reactive, toRefs } from "vue";
-import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard } from "naive-ui";
+import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard, } from "naive-ui";
 import backgroundImage from '@/assets/img/GEOEYE.jpg'
 import { PhonePortraitOutline, LockClosed, PersonOutline } from '@vicons/ionicons5'
 import { phoneRules, userRules } from '@/utils/validate.ts'
@@ -90,7 +90,10 @@ import { sendSms, smsLogin, userLogin } from '@/api/login'
 
 export default {
   name: "Login",
-  components: { NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline, LockClosed, NModal, NCard, PersonOutline },
+  components: {
+    NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline,
+    LockClosed, NModal, NCard, PersonOutline
+  },
   setup() {
     const state = reactive({
       isCodeSent: false,
@@ -150,11 +153,11 @@ export default {
           if (!errors) {
             try {
               const res = await smsLogin({
-                mobile: state.loginForm.mobile,
+                mobile: state.loginForm.mobile.trim(),
                 smsCode: state.loginForm.smsCode,
                 grant_type: 'sms_code',
-                client_id: 'platform_auth',
-                client_secret: 'auth_secret'
+                client_id: 'platform',
+                client_secret: 'plat_secret'
               });
               console.log(res);
               if (res.success) {
@@ -179,11 +182,11 @@ export default {
           if (!errors) {
             try {
               const res = await userLogin({
-                username: state.loginForm.username,
+                username: state.loginForm.username.trim(),
                 password: state.loginForm.password,
                 grant_type: 'password',
-                client_id: 'platform_auth',
-                client_secret: 'auth_secret'
+                client_id: 'platform',
+                client_secret: 'plat_secret'
               });
               console.log(res);
               if (res.success) {

@@ -92,7 +92,7 @@ export default {
         let lng = Number(lnglat[0]);
         let lat = Number(lnglat[1]);
         mapUtils.drawMark(lng, lat, state.map)
-        state.map.flyTo({ lng, lat }, 15, { duration: 1 });
+        state.map.flyTo({ lng, lat }, 15, { duration: 5 });
       }
     };
     onMounted(() => { });

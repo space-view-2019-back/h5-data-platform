@@ -120,7 +120,7 @@ export default {
           {
             validator: validatePasswordStartWith,
             message: "两次密码输入不一致",
-            trigger: "input"
+            trigger: "blur"
           },
           {
             validator: validatePasswordSame,
@@ -176,7 +176,6 @@ export default {
       registerUser() {
         state.registerFormRef?.validate(async (errors) => {
           if (!errors) {
-            debugger
             const res = await register(state.registerForm);
             if (res?.status) {
               window.$message.success("注册成功");

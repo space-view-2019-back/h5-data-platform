@@ -18,7 +18,12 @@
       <span class="header-help-item">帮助</span>-->
       <span v-if="!isLogin" @click="login">登录/注册</span>
       <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
-        <n-button type="text" class="logout">已登录</n-button>
+        <n-button type="text" class="logout">
+          <n-icon size="18">
+            <PersonSharp />
+          </n-icon>
+          <span>已登录</span>
+        </n-button>
       </n-dropdown>
     </div>
   </div>
@@ -27,7 +32,7 @@
 <script>
 import { computed, onMounted, reactive, ref, h } from "vue";
 import { useStore } from "vuex";
-import { HomeOutline, LogOutOutline } from '@vicons/ionicons5'
+import { HomeOutline, LogOutOutline, PersonSharp, Pencil } from '@vicons/ionicons5'
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 
@@ -38,11 +43,23 @@ export default {
     HomeOutline,
     LogOutOutline,
     NButton,
-    NDropdown
+    NDropdown,
+    PersonSharp,
+    Pencil
   },
   setup(props) {
     const store = useStore();
     const userOptions = reactive([
+      {
+        label: '编辑用户资料',
+        key: 'editProfile',
+        disabled: true,
+        icon: () => {
+          return h(NIcon, null, {
+            default: () => h(Pencil)
+          })
+        }
+      },
       {
         label: "退出登录",
         key: "logout",
@@ -106,7 +123,6 @@ export default {
     justify-content: space-between;
     color: #fff;
     cursor: pointer;
-    // width: 80px;
     &-item {
       color: #fff;
       font-size: 14px;
@@ -117,6 +133,7 @@ export default {
     }
     .logout {
       color: #fff;
+      height: 20px;
     }
   }
 }
