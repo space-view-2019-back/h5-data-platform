@@ -112,7 +112,6 @@ export default {
       */
       async getVerificationCode() {
         const { mobile } = state.loginForm;
-        debugger
         const res = await sendSms({ mobile, type: "1" });
         try {
           if (res.success) {
@@ -144,7 +143,6 @@ export default {
         state.phoneFormRef?.validate(async (errors) => {
           if (!errors) {
             try {
-              debugger
               const res = await smsLogin({
                 mobile: state.loginForm.mobile,
                 smsCode: state.loginForm.smsCode,
