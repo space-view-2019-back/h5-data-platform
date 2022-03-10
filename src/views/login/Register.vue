@@ -48,9 +48,9 @@
               </template>
             </n-input>
           </n-form-item>
-          <n-form-item path="reenteredPassword" ref="rPasswordFormItemRef">
+          <n-form-item path="rePassword" ref="rPasswordFormItemRef">
             <n-input
-              v-model:value="registerForm.reenteredPassword"
+              v-model:value="registerForm.rePassword"
               type="password"
               show-password-on="mousedown"
               size="large"
@@ -96,11 +96,11 @@ export default {
     const rPasswordFormItemRef = ref(null);
     const state = reactive({
       registerForm: {
-        mobile: '18649808621',
+        mobile: '',
         smsCode: '',
-        username: 'wangsen',
-        password: '123456',
-        reenteredPassword: '123456',
+        username: '',
+        password: '',
+        rePassword: '',
       },
       registerFormRef: null,
       isCodeSent: false,
@@ -111,7 +111,7 @@ export default {
       isLogin: true,// 是否在登陆
       registerRules: {
         ...registerRules,
-        reenteredPassword: [
+        rePassword: [
           {
             required: true,
             message: "请再次输入密码",
@@ -137,7 +137,7 @@ export default {
       },
       //密码输入事件
       handlePasswordInput() {
-        if (state.registerForm.reenteredPassword) {
+        if (state.registerForm.rePassword) {
           rPasswordFormItemRef.value?.validate({ trigger: "password-input" });
         }
       },
@@ -146,6 +146,7 @@ export default {
       async getVerificationCode() {
         const { mobile } = state.registerForm;
         const res = await sendSms({ mobile, type: '2' });
+        console.log(res);
         try {
           if (res.success) {
             window.$message.success("验证码发送成功");
@@ -163,10 +164,8 @@ export default {
                 }
               }, 1000);
             }
-          } else if (res.code === '99999') {
-            window.$message.warning("验证码已发送，请稍后再试");
           } else {
-            window.$message.error(res?.msg);
+            window.$message.warning(res?.msg);
           }
         } catch (error) {
           window.$message.error("验证码发送失败，请稍后再试");
@@ -179,8 +178,15 @@ export default {
           if (!errors) {
             debugger
             const res = await register(state.registerForm);
-            console.log(res);
-            window.$message.success("登录成功！");
+            if (res?.status) {
+              window.$message.success("注册成功");
+              // localStorage.setItem("userInfo", JSON.stringify(res.info));
+              setTimeout(() => {
+                router.push({ path: '/login' })
+              }, 500);
+            } else {
+              window.$message.error(res?.msg);
+            }
           } else {
             window.$message.error("输入不合法！");
           }

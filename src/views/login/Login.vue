@@ -40,7 +40,7 @@
             <n-input v-model:value="loginForm.username" size="large" placeholder="用户名" clearable>
               <template #prefix>
                 <n-icon>
-                  <PhonePortraitOutline />
+                  <PersonOutline />
                 </n-icon>
               </template>
             </n-input>
@@ -66,7 +66,13 @@
           </div>
         </n-form>
         <div class="toggle-login">
-          <n-button type="text" @click="changTab">{{ isName ? "使用手机登陆" : "使用用户名登陆" }}</n-button>
+          <n-button type="text" @click="changTab">
+            <n-icon>
+              <PhonePortraitOutline v-if="isName" />
+              <PersonOutline v-else />
+            </n-icon>
+            <span>{{ isName ? "使用手机登陆" : "使用用户名登陆" }}</span>
+          </n-button>
         </div>
       </n-card>
     </n-modal>
@@ -77,14 +83,14 @@
 import { reactive, toRefs } from "vue";
 import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard } from "naive-ui";
 import backgroundImage from '@/assets/img/GEOEYE.jpg'
-import { PhonePortraitOutline, LockClosed } from '@vicons/ionicons5'
+import { PhonePortraitOutline, LockClosed, PersonOutline } from '@vicons/ionicons5'
 import { phoneRules, userRules } from '@/utils/validate.ts'
 import router from '@/router';
-import { sendSms, smsLogin } from '@/api/login'
+import { sendSms, smsLogin, userLogin } from '@/api/login'
 
 export default {
   name: "Login",
-  components: { NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline, LockClosed, NModal, NCard },
+  components: { NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline, LockClosed, NModal, NCard, PersonOutline },
   setup() {
     const state = reactive({
       isCodeSent: false,
@@ -169,10 +175,28 @@ export default {
       },
       //用户登录
       loginByUser() {
-        console.log(state.userFormRef);
-        state.userFormRef?.validate((errors) => {
+        state.userFormRef?.validate(async (errors) => {
           if (!errors) {
-            methods.loginBySms()
+            try {
+              const res = await userLogin({
+                username: state.loginForm.username,
+                password: state.loginForm.password,
+                grant_type: 'password',
+                client_id: 'platform_auth',
+                client_secret: 'auth_secret'
+              });
+              console.log(res);
+              if (res.success) {
+                window.$message.success("登录成功");
+                state.isLogin = true;
+                localStorage.setItem("userInfo", JSON.stringify(res.info));
+                await router.push({ path: '/search' })
+              } else {
+                window.$message.warning(res?.msg);
+              }
+            } catch (error) {
+              window.$message.error("验证失败，请重试");
+            }
           } else {
             window.$message.error("输入不合法！");
           }
@@ -224,7 +248,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     .login-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: bold;
     }
     .zhuce {
