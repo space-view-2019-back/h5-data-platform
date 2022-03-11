@@ -264,7 +264,7 @@ export default {
         try {
           store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
           const images = await http.post(url, geometryQueryParms.value)
-          console.log(images);
+          // console.log(images);
           store.commit('mapOptions/toggleShowFilterPanel', false);//关闭过滤面板
           if (images.info.records.length === 0) {
             window.$message.warning('数据更新成功,没有满足过滤条件的数据！')
@@ -276,7 +276,7 @@ export default {
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除已绘制轮廓信息
           mapUtils.removeDrawLayer(state.map, layerObjs.value)//删除已加载的瓦片图层
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
-          console.log(formatImageRecords);
+          // console.log(formatImageRecords);
           let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/updateImageTotal', images.info.total);//更新影像总数
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果，刷新表格

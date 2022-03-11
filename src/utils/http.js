@@ -49,7 +49,7 @@ axios.interceptors.request.use(
     let userInfoStr = localStorage.getItem("userInfo");
     if (userInfoStr) {
       let userInfo = JSON.parse(userInfoStr);
-      config.headers.token = userInfo.token;
+      config.headers.Authorization = userInfo.token;
     }
     removePending(config); // 在一个ajax发送前执行一下取消操作
     // eslint-disable-next-line new-cap

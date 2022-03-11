@@ -66,11 +66,11 @@ const userRules = {
     required: true,
     validator(rule: any, value: any) {
       value = value.trim();
-      const uPattern = /^[a-zA-Z0-9_-]{4,16}$/;
+      const uPattern = /^[a-zA-Z0-9_-]{6,16}$/;
       if (uPattern.test(value)) {
         return true;
       } else {
-        return new Error("用户名要求4到16位，字母、数字、下划线或减号");
+        return new Error("用户名要求6到16位，字母、数字、下划线或减号");
       }
     },
     trigger: ["blur"],

@@ -50,16 +50,17 @@
 <script>
 import { reactive, toRefs, computed, h, watch, toRaw, onMounted, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
+import router from "@/router";
 import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-import { getloadImgurls, downloadImg } from '@/api/search'
+import { baseUrl, getloadImgUrl } from '@/api/search'
 import { Eye, Download } from '@vicons/tabler'
 import formatData from '@/utils/formatData'
-import { baseUrl } from '@/api/search'
 import http from '@/utils/http'
 import bus from "@/utils/bus.js";
 import errorImg from "@/assets/img/fallbackImg.png"
+import qs from "qs";
 
 export default {
   name: "ResultsPanel",
@@ -188,16 +189,16 @@ export default {
           render(row) {
             return [
               h(
-                'a',
+                'div',
                 {
-                  href: row.downloadUrl,
+                  // href: row.downloadUrl,
                   className: 'download-icon',
                 },
                 [
                   h(
                     Download,
                     {
-                      // onClick: () => methods.downloadCurrent(row),
+                      onClick: () => methods.downloadCurrent(row),
                       width: '16px',
                       height: '18px',
                       color: '#555',
@@ -255,6 +256,29 @@ export default {
       toggleFoldResults() {
         state.isFoldResult = !state.isFoldResult;
       },
+      //下单当前数据
+      async downloadCurrent(row) {
+        const tokenStr = localStorage.getItem("userInfo");
+        if (!tokenStr) {
+          window.$message.warning('请登录后下载')
+          router.push({ path: "/login" });
+          return
+        }
+        if (row?.canDownload) {
+          let res = await getloadImgUrl({ id: row.id })
+          if (res?.success) {
+            let objectUrl = `${baseUrl}/downloadZip?${qs.stringify({ token: res.info })}`;
+            const a = document.createElement('a')
+            a.href = objectUrl
+            a.click()
+            a.remove()
+          } else {
+            window.$message.warning(res?.msg)
+          }
+        } else {
+          window.$message.warning('数据暂不支持下载')
+        }
+      },
       //下载选中的数据
       download() {
         try {
@@ -271,7 +295,7 @@ export default {
           downloadUrlsPromise.then(res => {
             console.log(res);
             res.info.forEach(imgUrl => {
-              downloadImg(imgUrl)
+              // downloadImg(imgUrl)
               // window.location.href = imgUrl
             })
           }).catch(e => console.log(e))
@@ -319,9 +343,9 @@ export default {
           mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除加载的瓦片图层
           store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
           const images = await http.post(url, geometryQueryParms.value)
-          console.log(images);
+          // console.log(images);
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
-          console.log(formatImageRecords);
+          // console.log(formatImageRecords);
           let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果，刷新表格
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据，并显示外边框

@@ -311,11 +311,11 @@ export default {
           store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
           console.log(state.geometryQueryParms);
           const images = await http.post(url, state.geometryQueryParms)
-          console.log(images);
+          // console.log(images);
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)
           mapUtils.removeDrawLayer(state.map, layerObjs.value)
           let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
-          console.log(formatImageRecords);
+          // console.log(formatImageRecords);
           if (!formatImageRecords.length) {
             window.$message.warning('该区域无数据，请选中其它区域。')
             state.isLoading = false;
