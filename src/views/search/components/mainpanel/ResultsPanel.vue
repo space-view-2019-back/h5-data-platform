@@ -59,6 +59,7 @@ import { Eye, Download } from '@vicons/tabler'
 import formatData from '@/utils/formatData'
 import http from '@/utils/http'
 import bus from "@/utils/bus.js";
+import { downloadFileByBlob } from "@/utils/fileDownload";
 import errorImg from "@/assets/img/fallbackImg.png"
 import qs from "qs";
 
@@ -267,11 +268,8 @@ export default {
         if (row?.canDownload) {
           let res = await getloadImgUrl({ id: row.id })
           if (res?.success) {
-            let objectUrl = `${baseUrl}/downloadZip?${qs.stringify({ token: res.info })}`;
-            const a = document.createElement('a')
-            a.href = objectUrl
-            a.click()
-            a.remove()
+            const objectUrl = `${baseUrl}/downloadZip?${qs.stringify({ token: res.info })}`;
+            downloadFileByBlob(objectUrl)
           } else {
             window.$message.warning(res?.msg)
           }

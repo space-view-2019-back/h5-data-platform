@@ -3,7 +3,7 @@ import router from "./router";
 import store from "./store";
 import App from "./App.vue";
 
-import "./router/permission";
+import "./permission.ts";
 
 import "leaflet/dist/leaflet.css";
 import "./assets/style/common.less";

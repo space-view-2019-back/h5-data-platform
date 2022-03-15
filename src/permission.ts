@@ -9,7 +9,7 @@ router.beforeEach((to, from) => {
   /* 进度条显示 */
   NProgress.start();
   /* 变更页面标题为跳转到的页面 */
-  document.title = to.name ? to.name : "未知页面";
+  document.title = to.name ? (to.name as string) : "未知页面";
   const tokenStr = localStorage.getItem("userInfo");
   /* 1用户已登录,放行 */
   if (tokenStr) {
