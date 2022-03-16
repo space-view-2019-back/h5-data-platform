@@ -58,7 +58,8 @@ import { baseUrl, getloadImgUrl } from '@/api/search'
 import { Eye, Download } from '@vicons/tabler'
 import formatData from '@/utils/formatData'
 import http from '@/utils/http'
-import bus from "@/utils/bus.js";
+import bus from "@/utils/bus";
+import { getToken } from "@/utils/auth";
 import { downloadFileByBlob } from "@/utils/fileDownload";
 import errorImg from "@/assets/img/fallbackImg.png"
 import qs from "qs";
@@ -259,7 +260,7 @@ export default {
       },
       //下单当前数据
       async downloadCurrent(row) {
-        const tokenStr = localStorage.getItem("userInfo");
+        const tokenStr = getToken();
         if (!tokenStr) {
           window.$message.warning('请登录后下载')
           router.push({ path: "/login" });

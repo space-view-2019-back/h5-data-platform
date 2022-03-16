@@ -84,7 +84,8 @@ import { reactive, toRefs } from "vue";
 import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard, } from "naive-ui";
 import backgroundImage from '@/assets/img/GEOEYE.jpg'
 import { PhonePortraitOutline, LockClosed, PersonOutline } from '@vicons/ionicons5'
-import { phoneRules, userRules } from '@/utils/validate.ts'
+import { phoneRules, userRules } from '@/utils/validate'
+import { setToken } from '@/utils/auth'
 import router from '@/router';
 import { sendSms, smsLogin, userLogin } from '@/api/login'
 
@@ -163,7 +164,7 @@ export default {
               if (res.success) {
                 window.$message.success("登录成功");
                 state.isLogin = true;
-                localStorage.setItem("userInfo", JSON.stringify(res.info));
+                setToken(res.info.token)
                 await router.push({ path: '/search' })
               } else {
                 window.$message.warning(res?.msg);
@@ -192,7 +193,7 @@ export default {
               if (res.success) {
                 window.$message.success("登录成功");
                 state.isLogin = true;
-                localStorage.setItem("userInfo", JSON.stringify(res.info));
+                setToken(res.info.token)
                 await router.push({ path: '/search' })
               } else {
                 window.$message.warning(res?.msg);

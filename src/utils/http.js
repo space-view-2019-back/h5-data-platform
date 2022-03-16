@@ -4,6 +4,7 @@
 import axios from "axios";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
+import { getToken } from "@/utils/auth";
 
 // import { ElMessage } from 'element-plus';
 // import { store } from '../store';
@@ -46,10 +47,10 @@ axios.interceptors.request.use(
   (config) => {
     NProgress.start();
     /* 判断是否是向服务后端发送请求，若是则header携带token */
-    let userInfoStr = localStorage.getItem("userInfo");
-    if (userInfoStr) {
-      let userInfo = JSON.parse(userInfoStr);
-      config.headers.Authorization = userInfo.token;
+    let tokenStr = getToken();
+    if (tokenStr) {
+      // let userInfo = JSON.parse(userInfoStr);
+      config.headers.Authorization = tokenStr;
     }
     removePending(config); // 在一个ajax发送前执行一下取消操作
     // eslint-disable-next-line new-cap

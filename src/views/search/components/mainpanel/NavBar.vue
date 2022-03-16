@@ -35,6 +35,7 @@ import { useStore } from "vuex";
 import { HomeOutline, LogOutOutline, PersonSharp, Pencil } from '@vicons/ionicons5'
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
+import { getToken, removeToken } from '@/utils/auth'
 
 export default {
   name: "NavBar",
@@ -73,7 +74,7 @@ export default {
     const isLogin = ref(false);
     const logout = (e) => {
       //清除登录token
-      localStorage.removeItem('userInfo')
+      removeToken()
       isLogin.value = false;
       router.push({ path: '/login' })
     };
@@ -86,7 +87,7 @@ export default {
       router.push({ path: '/login' })
     }
     onMounted(() => {
-      const tokenStr = localStorage.getItem("userInfo");
+      const tokenStr = getToken();
       if (tokenStr) {
         isLogin.value = true;
       } else {
