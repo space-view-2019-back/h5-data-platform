@@ -56,7 +56,7 @@ import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import { baseUrl, getloadImgUrl } from '@/api/search'
 import { Eye, Download } from '@vicons/tabler'
-import formatData from '@/utils/formatData'
+import { formatImageRecords } from '@/utils/formatData'
 import http from '@/utils/http'
 import bus from "@/utils/bus";
 import { getToken } from "@/utils/auth";
@@ -93,6 +93,117 @@ export default {
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
     const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
     const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
+    const columns = [
+      {
+        type: "selection",
+        fixed: "left",
+      },
+      {
+        type: 'expand',
+        fixed: "left",
+        renderExpand: (row) => {
+          return h(
+            NDataTable,
+            {
+              columns: [{
+                title: 'Name',
+                key: 'name',
+                className: 'name'
+              },
+              {
+                title: 'Value',
+                key: 'value',
+                className: 'value'
+              }],
+              data: row.metadata,
+              size: 'small',
+              singleLine: false,
+              class: 'metadataTabel'
+            }
+          )
+        }
+      },
+      {
+        title: "点击预览",
+        key: "preview",
+        width: 60,
+        fixed: "left",
+        render(row) {
+          return h(
+            NImage,
+            {
+              width: '40',
+              alt: " ",
+              title: row.satelliteCnName || '',
+              src: row.imagePath || errorImg,
+              fallbackSrc: errorImg
+            }
+          )
+        }
+      },
+      {
+        title: "成像日期",
+        key: "imageDate",
+        width: 70,
+        fixed: "left",
+        // sorter: 'default',
+        render(row) {
+          return h(
+            'div',
+            {
+              width: '30',
+            },
+            {
+              default: () => row.imageDate?.split(' ')[0]
+            }
+          )
+        }
+      },
+      {
+        title: "云覆盖",
+        key: "cloudPercent",
+        width: 60,
+        render(row) {
+          return h(
+            'div',
+            {
+              width: '30',
+            },
+            {
+              default: () => row.cloudPercent + '%'
+            }
+          )
+        }
+      },
+      {
+        title: "下载 ",
+        key: "download",
+        width: 60,
+        fixed: "right",
+        render(row) {
+          return [
+            h(
+              'div',
+              {
+                // href: row.downloadUrl,
+                className: 'download-icon',
+              },
+              [
+                h(
+                  Download,
+                  {
+                    onClick: () => methods.downloadCurrent(row),
+                    width: '16px',
+                    height: '18px',
+                    color: '#555',
+                  }
+                )
+              ]
+            )
+          ]
+        }
+      },
+    ]
     const state = reactive({
       map,//leaflet地图实例
       imageRecords,////查询影像结果数据
@@ -115,103 +226,7 @@ export default {
           },
         }
       },
-      columns: [
-        {
-          type: "selection",
-          fixed: "left",
-        },
-        {
-          type: 'expand',
-          fixed: "left",
-          renderExpand: (row) => {
-            return h(
-              NDataTable,
-              {
-                columns: [{
-                  title: 'Name',
-                  key: 'name',
-                  className: 'name'
-                },
-                {
-                  title: 'Value',
-                  key: 'value',
-                  className: 'value'
-                }],
-                data: row.metadata,
-                size: 'small',
-                singleLine: false,
-                class: 'metadataTabel'
-              }
-            )
-          }
-        },
-        // {
-        //   title: "数据集",
-        //   key: "satelliteEnName",
-        //   width: 60,
-        //   fixed: "left",
-        //   sorter: 'default'
-        // },
-        {
-          title: "点击预览",
-          key: "preview",
-          width: 60,
-          fixed: "left",
-          render(row) {
-            return h(
-              NImage,
-              {
-                width: '30',
-                alt: " ",
-                title: row.satelliteCnName || '',
-                src: row.imagePath || errorImg,
-                fallbackSrc: errorImg
-              }
-            )
-          }
-        },
-        {
-          title: "成像日期",
-          key: "date",
-          width: 70,
-          fixed: "left",
-          sorter: 'default'
-        },
-        {
-          title: "云覆盖",
-          key: "cloudPercent",
-          width: 60,
-          sorter: 'default'
-        },
-        {
-          title: "下载 ",
-          key: "download",
-          width: 60,
-          fixed: "right",
-          render(row) {
-            return [
-              h(
-                'div',
-                {
-                  // href: row.downloadUrl,
-                  className: 'download-icon',
-                },
-                [
-                  h(
-                    Download,
-                    {
-                      onClick: () => methods.downloadCurrent(row),
-                      width: '16px',
-                      height: '18px',
-                      color: '#555',
-                    }
-                  )
-                ]
-              )
-            ]
-          }
-        },
-      ],
+      columns,//数据列
     });
     //分页信息
     const paginationReactive = reactive({
@@ -318,6 +333,7 @@ export default {
               layerObj ? state.map.removeLayer(layerObj) : '';
             } else if (newValue.length > 0) {
               let layer = mapUtils.addWmsLayer(state.imageRecords[i], state.map)//添加图层
+              if (!layer) return;
               state.imageRecords[i].check = true;//并标记已添加
               store.commit('mapOptions/addLayerObjs', { key: state.imageRecords[i].key, val: layer });
             }
@@ -343,10 +359,10 @@ export default {
           store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
           const images = await http.post(url, geometryQueryParms.value)
           // console.log(images);
-          let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
+          let formatImages = formatImageRecords(images.info.records);//格式化数据
           // console.log(formatImageRecords);
-          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
-          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果，刷新表格
+          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(state.map))//加载影像外边框
+          store.commit('mapOptions/addImageRecords', formatImages);//更新影像存储结果，刷新表格
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据，并显示外边框
           state.tableLoading = false
         } catch (error) {
@@ -432,7 +448,7 @@ export default {
       }
       td {
         text-align: center;
-        padding: 2px 0 0 0;
+        padding: 4px 0 0 0;
         color: #444;
         font-size: 12px;
       }
@@ -479,6 +495,7 @@ export default {
     td {
       text-align: center;
       padding: 1px 5px !important;
+      min-width: 80px;
       background-color: rgb(228, 228, 228) !important;
     }
   }
@@ -577,7 +594,7 @@ export default {
     td {
       text-align: center;
       padding: 1px 5px !important;
-      background-color: rgb(228, 228, 228) !important;
+      background-color: rgb(228, 228, 288) !important;
     }
   }
   .n-modal {

@@ -73,14 +73,14 @@ const drawCustomMark = function (
  * 添加点
  * @param {Object} map
  */
-const drawPoint = function (_lng, _lat, map, color, fillColor, fillOpacity) {
+const drawPoint = function (_lng, _lat, map, options) {
   let lng = Number(_lng);
   let lat = Number(_lat);
   let point = L.circle([lat, lng], {
     weight: 205,
-    color: color || "#00FF00",
-    fillColor: fillColor || "#00FF00",
-    fillOpacity: fillOpacity || 1,
+    color: options.color || "#00FF00",
+    fillColor: options.fillColor || "#00FF00",
+    fillOpacity: options.fillOpacity || 1,
   });
   point.addTo(map);
 };
@@ -636,12 +636,11 @@ const addGeoJSON = function (imageRecords, map) {
   let geoJsonLayers = {};
   imageRecords.forEach((imageRecord) => {
     let geoJson = JSON.parse(imageRecord.geometry);
-    geoJson.coordinates[0].forEach((coordinate) => {});
-    geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(
-      3,
-      1,
-      geoJson.coordinates[0][2]
-    )[0]; //index的2和3互换
+    // geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(
+    //   3,
+    //   1,
+    //   geoJson.coordinates[0][2]
+    // )[0]; //index的2和3互换
     geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
       style: {
         color: "#ff000055",
@@ -651,7 +650,7 @@ const addGeoJSON = function (imageRecords, map) {
       onEachFeature: myonEachFeature,
     })
       .on("click", function (e) {
-        console.log(e);
+        // console.log(e);
       })
       .addTo(map);
     function myonEachFeature(feature, layer) {
@@ -659,7 +658,7 @@ const addGeoJSON = function (imageRecords, map) {
       <h3>影像详情:</h3>
       <table border="1" cellspacing="0" width="500px" height="240px">
         <tr>
-            <td class="title"  style="height:52px;">预览数据</td>
+            <td class="title"  style="height:52px; width:65px">预览数据</td>
             <td style="height:52px;">
               <div style="height:48px;">
                 <img src="${
@@ -674,38 +673,52 @@ const addGeoJSON = function (imageRecords, map) {
                 <iframe name="tempiframe" style="display:none;"></iframe>
               </div>
             </td>
-            <td class="title"  style="height:52px;">数据名</td>
-            <td  style="height:52px;">${imageRecord.imageName || "-"}</td>
+            <td class="title"  style="height:52px; width:65px">数据名</td>
+            <td  style="height:52px;width:180px;word-break:break-all">
+              ${imageRecord.imageName || "-"}
+            </td>
+        </tr>
+        <tr>
+          <td class="title">数据ID</td>
+          <td>${imageRecord.id || "-"}</td>
+          <td class="title">数据集</td>
+          <td>${imageRecord.satelliteCnName || "-"}</td>
         </tr>
         <tr>
           <td class="title">时间</td>
-          <td>${imageRecord.produceTime || "-"}</td>
+          <td>${imageRecord.imageDate || "-"}</td>
           <td class="title">云量</td>
-          <td>${imageRecord.cloudPercent || 0}</td>
+          <td>${imageRecord.cloudPercent || "0 "}%</td>
         </tr>
         <tr>
-          <td class="title">卫星方位角</td>
-          <td>${imageRecord.satelliteAzimuth || 0}°</td>
           <td class="title">卫星高度角</td>
           <td>${imageRecord.satelliteElevation || 0}°</td>
+          <td class="title">太阳高度角</td>
+          <td>${imageRecord.solarElevation || 0}°</td>
         </tr>
         <tr>
           <td class="title">中心点经度</td>
-          <td>${imageRecord.centerLongitude || "0"}°</td>
+          <td>${imageRecord.centerLongitude || 0}°</td>
           <td class="title">中心点纬度</td>
-          <td>${imageRecord.centerLatitude || "0"}°</td>
+          <td>${imageRecord.centerLatitude || 0}°</td>
         </tr>
         <tr>
           <td class="title">传感器</td>
           <td>${imageRecord.sensor || "-"}</td>
-          <td class="title">产品等级</td>
-          <td>${imageRecord.productLevel || "-"}</td>
+          <td class="title">分辨率</td>
+          <td>${imageRecord.imageGsd || "- "}m</td>
         </tr>
         <tr>
-          <td class="title">数据位</td>
-          <td>${imageRecord.dataBits || "-"}</td>
-          <td class="title">数据格式</td>
-          <td>${imageRecord.productType || "-"}</td>
+          <td class="title">是否升轨</td>
+          <td>${
+            typeof imageRecord.isAsc === "boolean"
+              ? imageRecord.isAsc
+                ? "是"
+                : "否"
+              : "-"
+          }</td>
+          <td class="title">左右视</td>
+          <td>${imageRecord.watchType || "-"}</td>
         </tr>
       </table>
       `;
@@ -722,14 +735,15 @@ const addGeoJSON = function (imageRecords, map) {
  */
 const addCurrentGeoJSON = function (json, map) {
   let geoJson = JSON.parse(json);
-  geoJson.coordinates[0].forEach((coordinate) => {
-    // coordinate.reverse();
-  });
-  geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(
-    3,
-    1,
-    geoJson.coordinates[0][2]
-  )[0]; //index的2和3互换
+  // console.log(geoJson);
+  // geoJson.coordinates[0].forEach((coordinate) => {
+  //   // coordinate.reverse();
+  // });
+  // geoJson.coordinates[0][2] = geoJson.coordinates[0].splice(
+  //   3,
+  //   1,
+  //   geoJson.coordinates[0][2]
+  // )[0]; //index的2和3互换
   let layer = L.geoJSON(geoJson, {
     style: {
       color: "#00FF00",

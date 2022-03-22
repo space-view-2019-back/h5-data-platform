@@ -162,7 +162,7 @@ import { InformationCircleOutline } from '@vicons/ionicons5'
 import { baseUrl } from '@/api/search'
 import mapUtils from "@/utils/mapUtils";
 import { getDataList } from "@/api/search";
-import formatData from '@/utils/formatData'
+import { formatImageRecords } from '@/utils/formatData'
 import http from '@/utils/http'
 import bus from "@/utils/bus";
 
@@ -270,18 +270,18 @@ export default {
             window.$message.warning('数据更新成功,没有满足过滤条件的数据！')
             store.commit('mapOptions/toggleShowResult', false);//关闭查询结果面板
           } else {
-            window.$message.success('数据更新成功')
             store.commit('mapOptions/toggleShowResult', true);//显示查询结果面板
           }
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除已绘制轮廓信息
           mapUtils.removeDrawLayer(state.map, layerObjs.value)//删除已加载的瓦片图层
-          let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
-          // console.log(formatImageRecords);
-          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
+          let formatImages = formatImageRecords(images.info.records);//格式化数据
+          // console.log(formatImages);
+          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(state.map))//加载影像外边框
           store.commit('mapOptions/updateImageTotal', images.info.total);//更新影像总数
-          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果，刷新表格
+          store.commit('mapOptions/addImageRecords', formatImages);//更新影像存储结果，刷新表格
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据，并显示外边框
           bus.$emit('closeTableLoading')
+          window.$message.success('数据更新成功')
         } catch (error) {
           window.$message.error('数据过滤失败，请重试！')
           bus.$emit('closeTableLoading')

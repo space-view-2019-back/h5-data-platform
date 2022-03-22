@@ -134,7 +134,7 @@ import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/validate.ts'
 import http from '@/utils/http'
-import formatData from '@/utils/formatData'
+import { formatImageRecords } from '@/utils/formatData'
 import { baseUrl } from '@/api/search'
 import bus from "@/utils/bus";
 
@@ -311,18 +311,18 @@ export default {
           store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
           console.log(state.geometryQueryParms);
           const images = await http.post(url, state.geometryQueryParms)
-          // console.log(images);
+          console.log(images);
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)
           mapUtils.removeDrawLayer(state.map, layerObjs.value)
-          let formatImageRecords = formatData.formatImageRecords(images.info.records);//格式化数据
-          // console.log(formatImageRecords);
-          if (!formatImageRecords.length) {
+          let formatImages = formatImageRecords(images.info.records);//格式化数据
+          console.log(formatImages);
+          if (!formatImages.length) {
             window.$message.warning('该区域无数据，请选中其它区域。')
             state.isLoading = false;
             return
           }
-          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImageRecords, toRaw(state.map))//加载影像外边框
-          store.commit('mapOptions/addImageRecords', formatImageRecords);//更新影像存储结果
+          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(state.map))//加载影像外边框
+          store.commit('mapOptions/addImageRecords', formatImages);//更新影像存储结果
           store.commit('mapOptions/updateImageTotal', images.info.total);//更新影像总数
           store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据
           state.isLoading = false;
