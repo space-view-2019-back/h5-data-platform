@@ -1,3 +1,4 @@
+import type { RouteRecordRaw } from "vue-router";
 import { createRouter, createWebHashHistory } from "vue-router";
 // import Home from "@/views/Home.vue";
 import Layout from "@/layout/layout.vue";
@@ -7,22 +8,27 @@ const Blog = () => import("@/views/blog/index.vue");
 const DataPage = () => import("@/views/dataPage/index.vue");
 const Project = () => import("@/views/project/index.vue");
 const Search = () => import("@/views/search/index.vue");
+const Ais = () => import("@/views/ais/index.vue");
 const Login = () => import("@/views/login/Login.vue");
 const Register = () => import("@/views/login/Register.vue");
 
 //测试环境路由
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     name: "首页面板",
     path: "/",
     component: Search,
     redirect: "/search",
-    hidden: true,
   },
   {
     name: "Search",
     path: "/search",
     component: Search,
+  },
+  {
+    name: "Ais",
+    path: "/ais",
+    component: Ais,
   },
   {
     name: "Login",

@@ -6,10 +6,14 @@
           <home-outline />
         </n-icon>
       </router-link>-->
-      <div class="header-title-text" @click="goHomePosition">
-        <n-icon size="28">
-          <home-outline />
-        </n-icon>
+      <div class="header-title-text">
+        <n-dropdown :options="menuOptions" :on-select="toggleMenu" size="small">
+          <n-button type="text" class="logout">
+            <n-icon size="28" color="#fff">
+              <Menu />
+            </n-icon>
+          </n-button>
+        </n-dropdown>
       </div>
     </div>
     <div class="header-help">
@@ -19,10 +23,9 @@
       <span v-if="!isLogin" @click="login">登录/注册</span>
       <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
         <n-button type="text" class="logout">
-          <n-icon size="18">
+          <n-icon size="20">
             <PersonSharp />
           </n-icon>
-          <span>已登录</span>
         </n-button>
       </n-dropdown>
     </div>
@@ -32,10 +35,11 @@
 <script>
 import { computed, onMounted, reactive, ref, h } from "vue";
 import { useStore } from "vuex";
-import { HomeOutline, LogOutOutline, PersonSharp, Pencil } from '@vicons/ionicons5'
+import { HomeOutline, LogOutOutline, PersonSharp, Pencil, Menu, Search } from '@vicons/ionicons5'
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 import { getToken, removeToken } from '@/utils/auth'
+import { Ship } from '@vicons/tabler'
 
 export default {
   name: "NavBar",
@@ -46,10 +50,34 @@ export default {
     NButton,
     NDropdown,
     PersonSharp,
-    Pencil
+    Pencil,
+    Menu,
+    Search,
+    Ship
   },
   setup(props) {
     const store = useStore();
+    const menuOptions = reactive([
+      {
+        label: '遥感数据检索',
+        key: 'search',
+        disabled: true,
+        icon: () => {
+          return h(NIcon, null, {
+            default: () => h(Search)
+          })
+        }
+      },
+      {
+        label: "AIS船舶检索",
+        key: "ais",
+        icon: () => {
+          return h(NIcon, null, {
+            default: () => h(Ship)
+          })
+        }
+      }
+    ])
     const userOptions = reactive([
       {
         label: '编辑用户资料',
@@ -71,6 +99,19 @@ export default {
         }
       }
     ])
+    //菜单切换
+    const toggleMenu = (e) => {
+      switch (e) {
+        case 'search':
+          router.push({ path: '/search' })
+          break;
+        case 'ais':
+          router.push({ path: '/ais' })
+          break;
+        default:
+          break;
+      }
+    }
     const isLogin = ref(false);
     const logout = (e) => {
       //清除登录token
@@ -80,8 +121,9 @@ export default {
     };
     //跳转到起始点
     const goHomePosition = () => {
-      let map = computed(() => store.state.mapOptions.map);
-      map.value.flyTo([23.024, 114.506], 4, { duration: 1 })
+      // let map = computed(() => store.state.mapOptions.map);
+      // map.value.flyTo([23.024, 114.506], 4, { duration: 1 })
+      router.push({ path: '/ais' })
     }
     const login = () => {
       router.push({ path: '/login' })
@@ -96,7 +138,9 @@ export default {
     })
     return {
       isLogin,
+      menuOptions,
       userOptions,
+      toggleMenu,
       logout,
       login,
       goHomePosition

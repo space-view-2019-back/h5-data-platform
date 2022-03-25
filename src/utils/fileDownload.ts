@@ -14,9 +14,7 @@ export function downloadFileByPath(path: string, fileName?: string) {
 // 备注：隐藏链接批量下载会被浏览器拦截
 export function downloadFileByBlob(path: string, fileName?: string) {
   const a = document.createElement("a");
-  console.log(path);
   path = xss(path);
-  console.log(path);
   // fileName = xss(fileName);
   a.href = path;
   // a.download = fileName;

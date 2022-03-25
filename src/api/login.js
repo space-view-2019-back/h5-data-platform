@@ -25,6 +25,7 @@ export function smsLogin(params) {
 //用户名登录
 export function userLogin(params) {
   return http.post(`${baseUrl}oauth/token?${qs.stringify(params)}`);
+  // return http.post(`${baseUrl}oauth/token`, params);
 }
 
 //用户名验证

@@ -31,11 +31,12 @@
 </template>
 
 <script>
-import { computed, reactive, ref, toRefs, toRaw } from "vue";
+import { computed, reactive, ref, toRefs, toRaw, onBeforeMount } from "vue";
 import { useStore } from 'vuex'
 import { NTooltip, NButton, NIcon, NModal, NCard } from "naive-ui";
 import { Ship } from '@vicons/tabler'
 import * as L from "leaflet";
+import { getShipList } from '@/api/ais'
 import shipImgPath from '@/assets/img/ship.png'
 
 export default {
@@ -48,6 +49,8 @@ export default {
     const state = reactive({
       map: null,
       shipLayer: null,
+      layerGroup: null,
+      shipList: [],
     })
     //初始化地图配置
     function initMap() {
@@ -58,63 +61,63 @@ export default {
     }
     //加载船只
     function addShip() {
-      for (var i = 0; i < 400; i++) {
+      console.log(state.shipList);
+      state.shipList.forEach(item => {
         let html = `
-      <h3>船只详情:</h3>
-      <table border="1" cellspacing="0" width="500px" height="240px">
-        <tr>
-          <td class="title">船名</td>
-          <td>中远海白羊座</td>
-          <td class="title">中文船名</td>
-          <td>-</td>
-        </tr>
-        <tr>
-          <td class="title">呼号</td>
-          <td>VRNW4</td>
-          <td class="title">MMSI</td>
-          <td>477585600</td>
-        </tr>
-        <tr>
-          <td class="title">IMO</td>
-          <td>9535785</td>
-          <td class="title">类型</td>
-          <td>其他油船</td>
-        </tr>
-        <tr>
-          <td class="title">状态</td>
-          <td>靠泊</td>
-          <td class="title">长宽吃水</td>
-          <td>330mX60mX20m</td>
-        </tr>
-        <tr>
-          <td class="title">经度</td>
-          <td>110º 24.433 E</td>
-          <td class="title">纬度</td>
-          <td>21º 9.206 N</td>
-        </tr>
-        <tr>
-          <td class="title">船首向</td>
-          <td>4度</td>
-          <td class="title">航迹向</td>
-          <td>213.1度</td>
-        </tr>
-        <tr>
-          <td class="title">航速</td>
-          <td>0节</td>
-          <td class="title">目的地</td>
-          <td>ZHANJH</td>
-        </tr>
-        <tr>
-          <td class="title">预到时间</td>
-          <td>2022-03-01 07:00</td>
-          <td class="title">更新时间</td>
-          <td>2022-03-03 09:38:01</td>
-        </tr>
-      </table>
-      `;
-        let marker = L.marker([0 + Math.random() * 30, 80 + Math.random() * 80], {
+        <h3>船只详情:</h3>
+        <table border="1" cellspacing="0" width="500px" height="240px">
+          <tr>
+            <td class="title">船名</td>
+            <td>${item.shipName || '-'}</td>
+            <td class="title">中文船名</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td class="title">呼号</td>
+            <td>${item.callSign || '-'}</td>
+            <td class="title">MMSI</td>
+            <td>${item.mmsi || '-'}</td>
+          </tr>
+          <tr>
+            <td class="title">IMO</td>
+            <td>${item.imo || '-'}</td>
+            <td class="title">类型</td>
+            <td>${item.shipType || '-'}</td>
+          </tr>
+          <tr>
+            <td class="title">状态</td>
+            <td>${item.shipStatus || '-'}</td>
+            <td class="title">长宽吃水</td>
+            <td>${item.length || '-'}m x ${item.width || '-'}m x ${item.draught || '-'}m</td>
+          </tr>
+          <tr>
+            <td class="title">经度</td>
+            <td>${item.longitude || '-'}</td>
+            <td class="title">纬度</td>
+            <td>${item.latitude || '-'}</td>
+          </tr>
+          <tr>
+            <td class="title">船首向</td>
+            <td>${item.trackDirection || '-'}</td>
+            <td class="title">航迹向</td>
+            <td>${item.trackDirection || '-'}</td>
+          </tr>
+          <tr>
+            <td class="title">航速</td>
+            <td>${item.shipSpeed || '-'}</td>
+            <td class="title">目的地</td>
+            <td>${item.destination || '-'}</td>
+          </tr>
+          <tr>
+            <td class="title">预到时间</td>
+            <td>${item.eta || '-'}</td>
+            <td class="title">更新时间</td>
+            <td>${item.timestamp || '-'}</td>
+          </tr>
+        </table>
+        `;
+        let marker = L.marker([item.latitude, item.longitude], {
           icon: L.icon({
-            // iconUrl: 'src/assets/img/ship-direction.png',
             iconUrl: shipImgPath,
             iconSize: [14, 14],
             iconAnchor: [7, 7]
@@ -123,8 +126,9 @@ export default {
           draggable: true
         }).bindPopup(html);
         markers.push(marker);
-      }
+      })
       state.shipLayer.addLayers(markers);
+      console.log(state.shipLayer);
     }
     //船只操作事件
     const isShip = ref(false)
@@ -155,7 +159,18 @@ export default {
         loading.value = false
       }
     }
-
+    //时间格式化
+    onBeforeMount(() => {
+      const getShipListPromise = getShipList({ shipType: 70, shipSpeed: '', shipLength: '' });
+      getShipListPromise.then(res => {
+        console.log(res);
+        const { code, data } = res
+        console.log(code, data);
+        if (code !== 200) return;
+        state.shipList = data?.records
+        console.log(state.shipList);
+      })
+    })
     return {
       loading,
       ...toRefs(state),

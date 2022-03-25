@@ -12,7 +12,7 @@ function pathResolve(dir) {
 export default defineConfig({
   plugins: [vue(), vueJsx(), visualizer()],
   server: {
-    host: '0.0.0.0',
+    host: "0.0.0.0",
     // proxy: {
     //   "/search": {
     //     target: "http://192.168.10.206:9033",
@@ -20,7 +20,7 @@ export default defineConfig({
     //   },
     // },
   },
-  base: './',
+  base: "./",
   resolve: {
     alias: {
       "@": pathResolve("src"),
@@ -28,9 +28,9 @@ export default defineConfig({
   },
   build: {
     // 指定输出路径，默认'dist'
-    outDir: 'dist',
+    outDir: "dist",
     // 指定生成静态资源的存放路径(相对于build.outDir)
-    assetsDir: 'assets',
+    assetsDir: "assets",
     rollupOptions: {
       output: {
         manualChunks(id) {

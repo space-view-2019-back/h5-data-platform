@@ -6,16 +6,9 @@ import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import { getToken } from "@/utils/auth";
 
-// import { ElMessage } from 'element-plus';
-// import { store } from '../store';
-
 // 请求失败错误信息提示
 function checkCode(message) {
   console.log({ message, type: "error", customClass: "deep-message" });
-  // 弹出错误信息
-  // ElMessage.closeAll();
-  // ElMessage({ message, type: 'error', customClass: 'deep-message' });
-  // ElMessage.error(message)
 }
 
 // 响应时间
@@ -60,17 +53,13 @@ axios.interceptors.request.use(
     });
     return config;
   },
-  (error) =>
-    // endLoading()
-    // eslint-disable-next-line implicit-arrow-linebreak
-    Promise.reject(error)
+  (error) => Promise.reject(error)
 );
 
 // 添加返回拦截器
 axios.interceptors.response.use(
   (response) => {
     NProgress.done();
-    // endLoading()
     removePending(response.config); // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
     const {
       data,

@@ -67,11 +67,11 @@
         </n-form>
         <div class="toggle-login">
           <n-button type="text" @click="changTab">
-            <n-icon size="22">
+            <n-icon size="22" color="#6874AD">
               <PhonePortraitOutline v-if="isName" />
               <PersonOutline v-else />
             </n-icon>
-            <span>{{ isName ? " 使用手机登陆" : " 使用用户名登陆" }}</span>
+            <span class="toggle-login-text">{{ isName ? " 使用手机登陆" : " 使用用户名登陆" }}</span>
           </n-button>
         </div>
       </n-card>
@@ -80,7 +80,7 @@
 </template>
 
 <script>
-import { reactive, toRefs } from "vue";
+import { reactive, toRefs, defineComponent, onMounted, onBeforeUnmount } from "vue";
 import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard, } from "naive-ui";
 import backgroundImage from '@/assets/img/GEOEYE.jpg'
 import { PhonePortraitOutline, LockClosed, PersonOutline } from '@vicons/ionicons5'
@@ -89,7 +89,7 @@ import { setToken } from '@/utils/auth'
 import router from '@/router';
 import { sendSms, smsLogin, userLogin } from '@/api/login'
 
-export default {
+export default defineComponent({
   name: "Login",
   components: {
     NForm, NFormItem, NInput, NButton, NIcon, PhonePortraitOutline,
@@ -122,30 +122,30 @@ export default {
       */
       async getVerificationCode() {
         const { mobile } = state.loginForm;
-        const res = await sendSms({ mobile, type: "1" });
+        const res = await sendSms({ mobile, type: "1" })
         try {
           if (res.success) {
-            window.$message.success("验证码发送成功");
+            window.$message.success("验证码发送成功")
             if (!state.timer) {
-              state.count = 60;
-              state.isCodeSent = true;
+              state.count = 60
+              state.isCodeSent = true
               state.timer = setInterval(() => {
                 if (state.count > 0 && state.count <= 60) {
-                  state.count--;
+                  state.count--
                 } else {
-                  state.isCodeSent = false;
-                  console.log(state.isCodeSent);
-                  clearInterval(state.timer);
-                  state.timer = null;
+                  state.isCodeSent = false
+                  console.log(state.isCodeSent)
+                  clearInterval(state.timer)
+                  state.timer = null
                 }
-              }, 1000);
+              }, 1000)
             }
           } else if (res.code === '99999') {
-            window.$message.warning("验证码已发送，请稍后再试");
+            window.$message.warning("验证码已发送，请稍后再试")
           }
         } catch (error) {
-          window.$message.error("验证码发送失败，请稍后再试");
-          console.log(error);
+          window.$message.error("验证码发送失败，请稍后再试")
+          console.log(error)
         }
       },
       //验证码登录
@@ -159,23 +159,23 @@ export default {
                 grant_type: 'sms_code',
                 client_id: 'platform',
                 client_secret: 'plat_secret'
-              });
-              console.log(res);
+              })
+              console.log(res)
               if (res.success) {
-                window.$message.success("登录成功");
-                state.isLogin = true;
+                window.$message.success("登录成功")
+                state.isLogin = true
                 setToken(res.info.token)
                 await router.push({ path: '/search' })
               } else {
-                window.$message.warning(res?.msg);
+                window.$message.warning(res?.msg)
               }
             } catch (error) {
-              window.$message.error("验证失败，请重试");
+              window.$message.error("验证失败，请重试")
             }
           } else {
-            window.$message.error("输入不合法！");
+            window.$message.error("输入不合法！")
           }
-        });
+        })
       },
       //用户登录
       loginByUser() {
@@ -188,42 +188,57 @@ export default {
                 grant_type: 'password',
                 client_id: 'platform',
                 client_secret: 'plat_secret'
-              });
-              console.log(res);
+              })
+              console.log(res)
               if (res.success) {
-                window.$message.success("登录成功");
-                state.isLogin = true;
+                window.$message.success("登录成功")
+                state.isLogin = true
                 setToken(res.info.token)
                 await router.push({ path: '/search' })
               } else {
-                window.$message.warning(res?.msg);
+                window.$message.warning(res?.msg)
               }
             } catch (error) {
-              window.$message.error("验证失败，请重试");
+              window.$message.error("验证失败，请重试")
             }
           } else {
-            window.$message.error("输入不合法！");
+            window.$message.error("输入不合法！")
           }
-        });
+        })
       },
       changTab() {
-        state.loginForm.mobile = '';
-        state.loginForm.smsCode = '';
-        state.loginForm.username = '';
-        state.loginForm.password = '';
-        state.isName = !state.isName;
+        state.loginForm.mobile = ''
+        state.loginForm.smsCode = ''
+        state.loginForm.username = ''
+        state.loginForm.password = ''
+        state.isName = !state.isName
       },
       toRegister() {
         router.push({ path: '/register' })
       },
-    };
-
+      //绑定回车监听事件
+      keyDown(e) {
+        if (e.keyCode == 13) {
+          if (state.isName) {
+            methods.loginByUser()
+          } else {
+            methods.loginBySms()
+          }
+        }
+      },
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', methods.keyDown)
+    })
+    onBeforeUnmount(() => {
+      window.removeEventListener('keydown', methods.keyDown)
+    })
     return {
       ...toRefs(state),
       ...methods,
-    };
+    }
   },
-};
+})
 </script>
 
 <style lang="scss" scoped>
@@ -285,6 +300,9 @@ export default {
   .toggle-login {
     margin-top: 20px;
     text-align: center;
+    .toggle-login-text {
+      color: #6874ad;
+    }
   }
 }
 </style>
