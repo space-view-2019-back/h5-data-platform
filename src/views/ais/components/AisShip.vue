@@ -1,23 +1,17 @@
 <template>
   <div class="ship">
-    <n-tooltip trigger="hover" placement="left">
-      <template #trigger>
-        <n-button
-          quaternary
-          circle
-          :focusable="false"
-          :disabled="loading"
-          :class="isShip ? 'ship-active' : ''"
-          @click="toggleShowShip"
-        >
-          <n-icon size="24" color="#fff">
-            <ship />
-          </n-icon>
-        </n-button>
-      </template>
-      <span v-if="!loading">显示/隐藏区域内船</span>
-      <span v-if="loading">数据删除中,请等待...</span>
-    </n-tooltip>
+    <n-button
+      type="text"
+      :focusable="false"
+      :disabled="isDisabled"
+      @click="toggleShowShip"
+      :class="{ active: hasShip }"
+    >
+      <n-icon size="16">
+        <ship />
+      </n-icon>
+      <span>{{ hasShip ? '隐藏船舶' : '显示船舶' }}</span>
+    </n-button>
   </div>
   <n-modal v-model:show="loading" :mask-closable="false">
     <n-card
@@ -26,155 +20,110 @@
       :bordered="false"
       role="dialog"
       aria-modal="true"
-    >数据删除中,请等待...</n-card>
+    >数据{{ hasShip ? '删除' : '加载' }}中,请稍后...</n-card>
   </n-modal>
 </template>
 
 <script>
-import { computed, reactive, ref, toRefs, toRaw, onBeforeMount } from "vue";
+import { computed, ref, onBeforeMount, onBeforeUnmount, toRaw } from "vue";
 import { useStore } from 'vuex'
-import { NTooltip, NButton, NIcon, NModal, NCard } from "naive-ui";
+import { NButton, NIcon, NModal, NCard } from "naive-ui";
 import { Ship } from '@vicons/tabler'
-import * as L from "leaflet";
 import { getShipList } from '@/api/ais'
+import bus from '@/utils/bus'
+import { addAisShip } from '@/utils/aisUtils'
 import shipImgPath from '@/assets/img/ship.png'
 
 export default {
-  components: { NTooltip, NButton, NIcon, Ship, NModal, NCard },
+  components: { NButton, NIcon, Ship, NModal, NCard },
   name: "AisShip",
   setup() {
     const store = useStore()
-    let markers = reactive([])
     let loading = ref(false)
-    const state = reactive({
-      map: null,
-      shipLayer: null,
-      layerGroup: null,
-      shipList: [],
-    })
-    //初始化地图配置
-    function initMap() {
-      state.map = computed(() => store.state.mapOptions.map)
-      state.shipLayer = L.canvasIconLayer({}).addTo(toRaw(state.map));
-      // state.shipLayer = L.canvasMarkerLayer({}).addTo(toRaw(state.map));
-      // state.shipLayer.addOnClickListener(function (e, data) { console.log(data) });
-    }
-    //加载船只
-    function addShip() {
-      console.log(state.shipList);
-      state.shipList.forEach(item => {
-        let html = `
-        <h3>船只详情:</h3>
-        <table border="1" cellspacing="0" width="500px" height="240px">
-          <tr>
-            <td class="title">船名</td>
-            <td>${item.shipName || '-'}</td>
-            <td class="title">中文船名</td>
-            <td>-</td>
-          </tr>
-          <tr>
-            <td class="title">呼号</td>
-            <td>${item.callSign || '-'}</td>
-            <td class="title">MMSI</td>
-            <td>${item.mmsi || '-'}</td>
-          </tr>
-          <tr>
-            <td class="title">IMO</td>
-            <td>${item.imo || '-'}</td>
-            <td class="title">类型</td>
-            <td>${item.shipType || '-'}</td>
-          </tr>
-          <tr>
-            <td class="title">状态</td>
-            <td>${item.shipStatus || '-'}</td>
-            <td class="title">长宽吃水</td>
-            <td>${item.length || '-'}m x ${item.width || '-'}m x ${item.draught || '-'}m</td>
-          </tr>
-          <tr>
-            <td class="title">经度</td>
-            <td>${item.longitude || '-'}</td>
-            <td class="title">纬度</td>
-            <td>${item.latitude || '-'}</td>
-          </tr>
-          <tr>
-            <td class="title">船首向</td>
-            <td>${item.trackDirection || '-'}</td>
-            <td class="title">航迹向</td>
-            <td>${item.trackDirection || '-'}</td>
-          </tr>
-          <tr>
-            <td class="title">航速</td>
-            <td>${item.shipSpeed || '-'}</td>
-            <td class="title">目的地</td>
-            <td>${item.destination || '-'}</td>
-          </tr>
-          <tr>
-            <td class="title">预到时间</td>
-            <td>${item.eta || '-'}</td>
-            <td class="title">更新时间</td>
-            <td>${item.timestamp || '-'}</td>
-          </tr>
-        </table>
-        `;
-        let marker = L.marker([item.latitude, item.longitude], {
-          icon: L.icon({
-            iconUrl: shipImgPath,
-            iconSize: [14, 14],
-            iconAnchor: [7, 7]
-          }),
-          rotationAngle: 45,
-          draggable: true
-        }).bindPopup(html);
-        markers.push(marker);
-      })
-      state.shipLayer.addLayers(markers);
-      console.log(state.shipLayer);
-    }
-    //船只操作事件
-    const isShip = ref(false)
-    function sleep(time) {
-      return new Promise((resolve) => setTimeout(resolve, time))
-    }
+    let isDisabled = ref(true)
+    let map = null//地图实例
+    let aisShipLayer = null//船舶图层
+    let shipList = []//请求的船舶数据
+    let totalShip = null//当前船舶总数
+    const hasShip = ref(false)//是否已经加载了船舶数据
+    //切换显示和隐藏船舶
     const toggleShowShip = async () => {
-      if (isShip.value) {
+      if (hasShip.value) {
+        //一次性删除
+        deleteAllShip()
+      } else {
+        bus.$emit('deleteFilterShip')//如果过滤船只有数据，先删除
         loading.value = true
         await sleep(100)
-        try {
-          markers.forEach((item, index) => {
-            state.shipLayer.removeLayer(item)//removeLayer
-          })
-        } catch (error) {
-          console.log(error);
-        } finally {
-          loading.value = false
-          markers = []
-          isShip.value = false
-        }
-      } else {
-        loading.value = true
-        // await sleep(100)
-        initMap()
         addShip()
-        isShip.value = true
+        hasShip.value = true
         loading.value = false
       }
     }
-    //时间格式化
-    onBeforeMount(() => {
-      const getShipListPromise = getShipList({ shipType: 70, shipSpeed: '', shipLength: '' });
+    //删除所有船舶
+    const deleteAllShip = () => {
+      //删除船只
+      if (!hasShip.value) return
+      aisShipLayer.value?.clear()
+      hasShip.value = false
+      store.commit('aisOptions/setTotalShip', null)
+    }
+    //加载所有船舶
+    function addShip() {
+      initMap()
+      const Options = {
+        iconUrl: shipImgPath
+      }
+      if (totalShip < 1) {
+        window.$message.warning('没有船舶数据')
+        return
+      }
+      addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      console.log(totalShip);
+      store.commit('aisOptions/setTotalShip', totalShip)
+    }
+    //sleep函数
+    function sleep(time) {
+      return new Promise((resolve) => setTimeout(resolve, time))
+    }
+    //初始化地图，加载多次加载数据只执行一次
+    function initMap() {
+      if (!map) {
+        map = computed(() => store.state.mapOptions.map)
+        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
+      }
+    }
+    //请求船舶数据
+    function getAllShipList() {
+      var shipTypeArr = Array.from(Array(100), (v, k) => k);
+      const params = {
+        shipType: shipTypeArr,
+        shipStatus: ["staticShip", "movingShip"],
+        shipLength: [0, 500],
+      }
+      const getShipListPromise = getShipList(params);
       getShipListPromise.then(res => {
-        console.log(res);
         const { code, data } = res
         console.log(code, data);
         if (code !== 200) return;
-        state.shipList = data?.records
-        console.log(state.shipList);
-      })
+        shipList = data?.records || []
+        totalShip = data?.total || 0
+        isDisabled.value = false
+        console.log(shipList);
+      }).catch(e => console.log(e))
+    }
+    onBeforeMount(() => {
+      bus.$on('deleteAllShip', deleteAllShip)
+      getAllShipList()
     })
+    onBeforeUnmount(() => {
+      bus.$off('deleteAllShip', deleteAllShip)
+    });
     return {
       loading,
-      ...toRefs(state),
-      isShip,
+      isDisabled,
+      hasShip,
+      deleteAllShip,
       toggleShowShip,
     };
   },
@@ -182,11 +131,19 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.n-button:hover {
-  background-color: #00caca;
-}
-
-.ship-active {
-  background-color: #00bfbf;
+.ship {
+  .n-button {
+    color: #465a3e;
+    padding: 0 5px;
+    span {
+      margin-left: 2px;
+    }
+    &:hover {
+      color: #2770d4;
+    }
+  }
+  .active {
+    color: #2770d4;
+  }
 }
 </style>

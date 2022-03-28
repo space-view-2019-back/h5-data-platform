@@ -28,7 +28,6 @@ export default {
 //pc
 .main-panel-pc {
   width: 376px;
-  background-color: #00bfbf;
 }
 //mobile
 .main-panel-mobile {

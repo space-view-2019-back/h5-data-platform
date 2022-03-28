@@ -10,7 +10,7 @@ import { cloneDeep } from "lodash";
  * 初始化绘制
  * @param {Object} map
  */
-const initDraw = function (map) {
+const initDraw = function(map) {
   map.off("click");
   map.off("mousedown");
   map.off("mouseup");
@@ -23,8 +23,8 @@ const initDraw = function (map) {
  * 添加标注
  * @param {Object} map
  */
-const drawMark = function (_lng, _lat, map) {
-  return new Promise(function (resolve) {
+const drawMark = function(_lng, _lat, map) {
+  return new Promise(function(resolve) {
     let lng = Number(_lng);
     let lat = Number(_lat);
     const myIcon = L.icon({
@@ -32,34 +32,33 @@ const drawMark = function (_lng, _lat, map) {
       iconSize: [30, 30],
       iconAnchor: [15, 30],
     });
-    const markLayerObj = new L.Marker(
-      { lng, lat },
-      {
-        icon: myIcon,
-      }
-    ); // 添加标注
+    const markLayerObj = new L.Marker({ lng, lat }, {
+      icon: myIcon,
+    }); // 添加标注
     resolve(markLayerObj);
     markLayerObj.addTo(map);
     map.flyTo({ lng, lat }, 14, { duration: 1 });
   });
 };
-const drawCustomMark = function (
+/**
+ * 添加标注
+ * @param {Object} map
+ * @param {imgPath:string,} options
+ * @param {{imgPath?:string,iconSize?:[number,number],iconAnchor?:[number,number]}} options
+ */
+const drawCustomMark = function(
   _lng,
   _lat,
   map,
-  imgPath,
-  iconSize,
-  iconAnchor
+  options
 ) {
-  return new Promise(function (resolve) {
+  return new Promise(function(resolve) {
     let lng = Number(_lng);
     let lat = Number(_lat);
     const myIcon = L.icon({
-      iconUrl: imgPath || "src/assets/img/mark.png",
-      iconSize: iconSize || [14, 14],
-      iconAnchor: iconAnchor || [7, 7],
-      // iconSize: [34, 34],
-      // iconAnchor: [17, 34],
+      iconUrl: options.imgPath || "src/assets/img/mark.png",
+      iconSize: options.iconSize || [14, 14],
+      iconAnchor: options.iconAnchor || [7, 7],
     });
     const markLayer = new L.Marker([lat, lng], {
       icon: myIcon,
@@ -73,7 +72,7 @@ const drawCustomMark = function (
  * 添加点
  * @param {Object} map
  */
-const drawPoint = function (_lng, _lat, map, options) {
+const drawPoint = function(_lng, _lat, map, options) {
   let lng = Number(_lng);
   let lat = Number(_lat);
   let point = L.circle([lat, lng], {
@@ -92,7 +91,7 @@ const drawPoint = function (_lng, _lat, map, options) {
  * @param {Number} lat
  * @param {Number} lat
  */
-const drawTextMarker = function (map, text, lat, lng) {
+const drawTextMarker = function(map, text, lat, lng) {
   return new Promise((resolve) => {
     let textMarker = L.divIcon({
       html: `<p>${text}</p>`, //marker标注
@@ -148,8 +147,8 @@ const drawTextMarker = function (map, text, lat, lng) {
  * @param {number} width
  * @param {number} height
  */
-const pointRectBuffer2 = function (map, lng, lat, width, height) {
-  return new Promise(function (resolve) {
+const pointRectBuffer2 = function(map, lng, lat, width, height) {
+  return new Promise(function(resolve) {
     initDraw(map);
     let latlngs;
     let xy = lonLat2WebMercator2(114, 23);
@@ -191,8 +190,8 @@ const pointRectBuffer2 = function (map, lng, lat, width, height) {
  * @param {number} width
  * @param {number} height
  */
-const pointRectBuffer = function (map, lng, lat, width, height) {
-  return new Promise(function (resolve) {
+const pointRectBuffer = function(map, lng, lat, width, height) {
+  return new Promise(function(resolve) {
     initDraw(map);
     let latlngs;
     let drawLayerObjs = [];
@@ -227,12 +226,13 @@ const pointRectBuffer = function (map, lng, lat, width, height) {
  * 绘制折线
  * @param {Object} map
  * @param {[lat,lng][]} pointsArr
+ * @param {{color?:string,weight?:number}} options
  */
-const drawPolyline = function (map, pointsArr, color, weight) {
+const drawPolyline = function(map, pointsArr, options) {
   return new Promise((resolve) => {
     let polylineLayer = L.polyline(pointsArr, {
-      color: color || "#5298ff",
-      weight: weight || 7,
+      color: options.color || "#5298ff",
+      weight: options.weight || 7,
     });
     resolve(polylineLayer);
     polylineLayer.addTo(map);
@@ -246,21 +246,19 @@ const drawPolyline = function (map, pointsArr, color, weight) {
  * @param {Object} map
  * @param {Object} polyline
  */
-const drawPolylineDecorator = function (map, polyline) {
+const drawPolylineDecorator = function(map, polyline) {
   return new Promise((resolve) => {
     let polylineDecoratorLayer = L.polylineDecorator(polyline, {
-      patterns: [
-        {
-          offset: 30, // 箭头起始位置距离线条两端的距离
-          repeat: 60, // 箭头重复的间隔
-          symbol: L.Symbol.arrowHead({
-            pixelSize: 4, // 箭头大小
-            headAngle: 90, // 角度
-            polygon: false,
-            pathOptions: { stroke: true, weight: 2, color: "#fff" },
-          }),
-        },
-      ],
+      patterns: [{
+        offset: 30, // 箭头起始位置距离线条两端的距离
+        repeat: 60, // 箭头重复的间隔
+        symbol: L.Symbol.arrowHead({
+          pixelSize: 4, // 箭头大小
+          headAngle: 90, // 角度
+          polygon: false,
+          pathOptions: { stroke: true, weight: 2, color: "#fff" },
+        }),
+      }, ],
     }).addTo(map);
     resolve(polylineDecoratorLayer);
   });
@@ -270,7 +268,7 @@ const drawPolylineDecorator = function (map, polyline) {
  * pm自带画多边形
  * @param {Object} map
  */
-const drawPmPolygon = function (map) {
+const drawPmPolygon = function(map) {
   map.pm.enableDraw("Polygon", {
     snappable: true,
   });
@@ -280,8 +278,8 @@ const drawPmPolygon = function (map) {
  * 独立封装画多边形
  * @param {Object} map
  */
-const drawPolygon = function (map) {
-  return new Promise(function (resolve) {
+const drawPolygon = function(map) {
+  return new Promise(function(resolve) {
     initDraw(map);
     L.DomUtil.addClass(map._container, "leaflet-cursor-pointer"); //画图时，修改鼠标样式为自定义的图片样式
     let drawLayerObjs = [];
@@ -321,7 +319,9 @@ const drawPolygon = function (map) {
         tempPolygon.remove();
       }
       if (points.length > 0) {
-        ls = [points[points.length - 1], [e.latlng.lat, e.latlng.lng]];
+        ls = [points[points.length - 1],
+          [e.latlng.lat, e.latlng.lng]
+        ];
         tempLines.setLatLngs(ls);
         map.addLayer(tempLines);
       }
@@ -423,8 +423,8 @@ const drawPolygon = function (map) {
  * 画矩形,两次点击完成
  * @param {Object} map
  */
-const drawRectangle = function (mapv) {
-  return new Promise(function (resolve) {
+const drawRectangle = function(mapv) {
+  return new Promise(function(resolve) {
     const map = mapv;
     initDraw(map);
     let drawLayerObjs = [];
@@ -498,10 +498,9 @@ const drawRectangle = function (mapv) {
  * wms满足layer.wmsParams != undefined
  * @param {Object} map
  */
-const removeAll = function (map) {
-  map.eachLayer(function (layer) {
-    if (
-      !layer._container ||
+const removeAll = function(map) {
+  map.eachLayer(function(layer) {
+    if (!layer._container ||
       layer._container.tagName !== "DIV" ||
       layer.wmsParams
     ) {
@@ -515,7 +514,7 @@ const removeAll = function (map) {
  * @param {Object} map
  * @param {Array | Object} drawLayerObjs
  */
-const removeDrawLayer = function (map, layerObjs) {
+const removeDrawLayer = function(map, layerObjs) {
   if (Array.isArray(layerObjs)) {
     layerObjs.forEach((layer) => {
       layer ? map.removeLayer(layer) : "";
@@ -534,7 +533,7 @@ const removeDrawLayer = function (map, layerObjs) {
  * @param {Object} jsonLayerObjsByFilter
  * @param {Array} imageRecordsByFilter
  */
-const filterJsonLayer = function (
+const filterJsonLayer = function(
   map,
   jsonLayerObjs,
   jsonLayerObjsByFilter,
@@ -563,8 +562,8 @@ const filterJsonLayer = function (
  * @param {Object} file
  * @param {Object} map
  */
-const addKml = function (file, map) {
-  return new Promise(function (resolve) {
+const addKml = function(file, map) {
+  return new Promise(function(resolve) {
     let drawLayerObjs = [];
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -600,11 +599,11 @@ const addKml = function (file, map) {
  * @param {Object} file
  * @param {Object} map
  */
-const addShapefile = function (file, map) {
-  return new Promise(function (resolve) {
+const addShapefile = function(file, map) {
+  return new Promise(function(resolve) {
     let drawLayerObjs = [];
     const reader = new FileReader();
-    reader.onload = function (e) {
+    reader.onload = function(e) {
       let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
       drawLayerObjs.push(shpfile);
       setTimeout(() => {
@@ -617,7 +616,7 @@ const addShapefile = function (file, map) {
           return;
         }
       }, 0);
-      shpfile.on("data:loaded", function (e) {
+      shpfile.on("data:loaded", function(e) {
         map.fitBounds(shpfile.getBounds());
       });
       shpfile.addTo(map);
@@ -632,7 +631,7 @@ const addShapefile = function (file, map) {
  * @param {Array} imageRecords
  * @param {Object} map
  */
-const addGeoJSON = function (imageRecords, map) {
+const addGeoJSON = function(imageRecords, map) {
   let geoJsonLayers = {};
   imageRecords.forEach((imageRecord) => {
     let geoJson = JSON.parse(imageRecord.geometry);
@@ -642,17 +641,18 @@ const addGeoJSON = function (imageRecords, map) {
     //   geoJson.coordinates[0][2]
     // )[0]; //index的2和3互换
     geoJsonLayers[imageRecord.key] = L.geoJSON(geoJson, {
-      style: {
-        color: "#ff000055",
-        fillColor: "#ff000000",
-        weight: 2,
-      },
-      onEachFeature: myonEachFeature,
-    })
-      .on("click", function (e) {
+        style: {
+          color: "#ff000055",
+          fillColor: "#ff000000",
+          weight: 2,
+        },
+        onEachFeature: myonEachFeature,
+      })
+      .on("click", function(e) {
         // console.log(e);
       })
       .addTo(map);
+
     function myonEachFeature(feature, layer) {
       let popupContent = `
       <h3>影像详情:</h3>
@@ -733,7 +733,7 @@ const addGeoJSON = function (imageRecords, map) {
  * @param {JSON} json
  * @param {Object} map
  */
-const addCurrentGeoJSON = function (json, map) {
+const addCurrentGeoJSON = function(json, map) {
   let geoJson = JSON.parse(json);
   // console.log(geoJson);
   // geoJson.coordinates[0].forEach((coordinate) => {
@@ -761,7 +761,7 @@ const addCurrentGeoJSON = function (json, map) {
  * @param {Object} map
  * http://192.168.10.106:8080/geoserver/WORK-XMU1/wms?service=WMS&version=1.1.0&request=GetMap&layers=WORK-XMU1:XMU1_0A_20220218_100729_013_B02
  */
-const addWmsLayers = function (imageRecords, map) {
+const addWmsLayers = function(imageRecords, map) {
   let layerObjs = {};
   imageRecords.forEach((image) => {
     if (!image.previewUrl) return;
@@ -783,7 +783,7 @@ const addWmsLayers = function (imageRecords, map) {
  * @param {Object} image
  * @param {Object} map
  */
-const addWmsLayer = function (image, map) {
+const addWmsLayer = function(image, map) {
   if (!image.previewUrl) return;
   let url = image.previewUrl.split("?")[0] + "?";
   let layers = image.previewUrl.split("?")[1].split("&");

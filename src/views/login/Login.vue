@@ -245,6 +245,7 @@ export default defineComponent({
 #login-page {
   width: 100%;
   height: 100vh;
+  overflow: hidden;
 }
 .backgroung-img {
   height: 100%;

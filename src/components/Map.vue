@@ -35,7 +35,6 @@ export default {
         }
         return area
       }
-
     })
     const state = reactive({
       map: null,//地图实例
@@ -43,6 +42,7 @@ export default {
       lat: "",//纬度
       area,//感兴趣区域面积
     });
+    let aisShipLayer = null
     const methods = {
       initMap() {
         /**
@@ -59,7 +59,7 @@ export default {
           center: [23.024, 114.506], // 地图中心
           zoom: 4, //缩放比列
           maxZoom: 20,
-          minZoom: 3,
+          minZoom: 2,
           layers: [TDTLayer, TDTLabel],
           zoomControl: true, //不禁用 + - 按钮
           doubleClickZoom: false, // 禁用双击放大
@@ -68,6 +68,12 @@ export default {
         L.control.scale().addTo(state.map);
         store.state.mapOptions.map = state.map; //存储map实例到vuex中
         methods.getLonlat();
+        methods.initMarkersCanvas();
+      },
+      initMarkersCanvas() {
+        aisShipLayer = new L.MarkersCanvas();
+        aisShipLayer.addTo(toRaw(state.map));
+        store.commit('aisOptions/setAisShipLayer', aisShipLayer);
       },
       getLonlat() {
         let timer = null;

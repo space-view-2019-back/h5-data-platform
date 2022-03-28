@@ -6,7 +6,6 @@
 </template>
 
 <script>
-
 import Map from "@/components/Map.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import NavBar from "./components/NavBar.vue";

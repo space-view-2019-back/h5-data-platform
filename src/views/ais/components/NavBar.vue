@@ -142,6 +142,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  background-color: #00bfbf;
   padding: 5px 20px;
   height: 38px;
   &-title {

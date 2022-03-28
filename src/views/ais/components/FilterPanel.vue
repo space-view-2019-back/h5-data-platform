@@ -296,11 +296,11 @@ export default {
       state.cloudPercent = newValue
     })
     onBeforeMount(() => {
-      const productOptionsPromise = getDataList();
-      productOptionsPromise.then(res => {
-        state.productOptions = res?.info || [];
-        state.satelliteId = '9';
-      })
+      // const productOptionsPromise = getDataList();
+      // productOptionsPromise.then(res => {
+      //   state.productOptions = res?.info || [];
+      //   state.satelliteId = '9';
+      // })
       bus.$on("updateDateRange", () => state.dateRange = null)
     });
     onBeforeUnmount(() => {
