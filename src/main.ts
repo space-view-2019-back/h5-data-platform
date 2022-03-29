@@ -13,9 +13,7 @@ import "@/styles/login.scss";
 import "@/utils/shp";
 import "@/utils/L.KML.js";
 import "@/utils/leaflet.shpfile.js";
-// import "leaflet-canvas-marker"; //海量点
 import "leaflet-markers-canvas"; //海量点
-// import "@/utils/leaflet-markers-canvas.js"; //海量点
 import "leaflet-velocity"; //风场
 import "@/styles/leaflet-velocity.css"; //风场
 import "leaflet-polylinedecorator"; //轨迹线

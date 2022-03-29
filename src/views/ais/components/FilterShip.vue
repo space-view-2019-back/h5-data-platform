@@ -2,9 +2,7 @@
   <div class="filter-panel">
     <div class="filter-content">
       <div class="ship-type">
-        <div>
-          <h3>船舶类型</h3>
-        </div>
+        <span class="ship-type-title">船舶类型</span>
         <div>
           <n-checkbox-group v-model:value="shipTypeSelected">
             <n-space item-style="display: flex;" align="center">
@@ -20,9 +18,7 @@
       </div>
       <n-divider />
       <div class="ship-length">
-        <div>
-          <h3>船舶长度</h3>
-        </div>
+        <span class="ship-type-title">船舶长度</span>
         <div>
           <n-space justify="space-between" align="center">
             <span>最小值:</span>
@@ -35,9 +31,7 @@
       </div>
       <n-divider />
       <div class="ship-status">
-        <div>
-          <h3>船舶状态</h3>
-        </div>
+        <span class="ship-type-title">船舶状态</span>
         <div>
           <n-checkbox-group v-model:value="shipStatusSelected">
             <n-space item-style="display: flex;" align="center">
@@ -69,16 +63,9 @@ import { reactive, onBeforeMount, onBeforeUnmount, computed, toRaw, ref } from "
 import { useStore } from "vuex";
 import {
   NIcon,
-  NInput,
-  NConfigProvider,
-  NDatePicker,
-  NTreeSelect,
-  NCascader,
   NSlider,
   NInputNumber,
   NButton,
-  zhCN,
-  dateZhCN,
   NCheckboxGroup,
   NSpace,
   NCheckbox,
@@ -86,25 +73,19 @@ import {
   NCard,
   NDivider,
 } from "naive-ui";
-import { InformationCircleOutline } from '@vicons/ionicons5'
 import { getShipList } from '@/api/ais'
 import { addAisShip, shipReclass } from '@/utils/aisUtils'
 import bus from "@/utils/bus";
+import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
 
 export default {
   name: "FilterShip",
   components: {
     NIcon,
-    NInput,
-    NConfigProvider,
-    NDatePicker,
-    NTreeSelect,
-    NCascader,
     NSlider,
     NInputNumber,
     NButton,
-    InformationCircleOutline,
     NCheckboxGroup,
     NSpace,
     NCheckbox,
@@ -112,10 +93,10 @@ export default {
     NCard,
     NDivider
   },
-  setup(props) {
+  setup() {
     const store = useStore();
     //船舶类型可选列表
-    let shipTypeOptions = reactive([
+    const shipTypeOptions = reactive([
       {
         label: '地翼',
         value: 20
@@ -154,21 +135,24 @@ export default {
     let shipStatusSelected = ref(['staticShip', 'movingShip'])
     //已选船舶尺寸范围，默认全选
     let shipLengthRange = ref([0, 500])
-    //过滤后船舶数据集
-    let shipList = []//请求的船舶数据
+    //请求的船舶数据
+    let shipList = []
     //地图对象
     let map = null
+    //船舶图层数据
     let aisShipLayer = null
     //加载状态
     let loading = ref(false)
     //船只操作事件
-    const hasShip = ref(false)
+    let hasShip = ref(false)
+    //响应式方法集合
     const methods = {
       //更新过滤查询结果
       async updateQuery() {
+        loading.value = true
         bus.$emit('deleteAllShip')//删除所有船舶
         methods.deleteAllFilterShip()
-        const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value));
+        const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value))
         const params = {
           shipType: shipTypeReclass,
           shipLength: toRaw(shipLengthRange.value),
@@ -176,13 +160,13 @@ export default {
         }
         console.log(JSON.stringify(params))
         const { records, total } = await getFilterShipList(params)//请求数据
-        if (total && total < 1) {
+        if (total < 1) {
           window.$message.info('没有符合条件的船只')
+          loading.value = false
           return
         }
         shipList = records || []
         console.log(shipList);
-        loading.value = true
         await sleep(100)
         addShip(total)
         hasShip.value = true
@@ -204,31 +188,30 @@ export default {
       }
       if (shipList.length < 1) {
         window.$message.warning('没有船舶数据')
+        loading.value = false
         return
       }
       addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
       store.commit('aisOptions/setTotalShip', total)
       window.$message.success(`船舶过滤成功 , 共${total}艘`)
     }
-    function sleep(time) {
-      return new Promise((resolve) => setTimeout(resolve, time))
-    }
     //初始化地图，加载多次加载数据只执行一次
     function initMap() {
       if (!map) {
         map = computed(() => store.state.mapOptions.map)
-        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
+        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer)
       }
     }
     //过滤船舶数据
     function getFilterShipList(params) {
       return new Promise((resolve) => {
-        const getShipListPromise = getShipList(params);
+        const getShipListPromise = getShipList(params)
         getShipListPromise.then(res => {
           const { code, data } = res
-          console.log(code, data);
+          console.log(code, data)
           if (code !== 200) {
-            window.$message.console('数据更新失败');
+            loading.value = false
+            window.$message.console('数据更新失败')
             return
           };
           const { records, total } = data
@@ -249,8 +232,6 @@ export default {
       shipTypeSelected,
       shipStatusSelected,
       shipLengthRange,
-      zhCN,
-      dateZhCN,
       ...methods,
     };
   },
@@ -267,8 +248,10 @@ export default {
   .ship-type,
   .ship-length,
   .ship-status {
-    h3 {
+    .ship-type-title {
+      display: block;
       margin-bottom: 8px;
+      font-weight: 700;
     }
     cursor: pointer;
     .n-slider {
@@ -281,28 +264,6 @@ export default {
   }
   .n-divider {
     margin: 14px 0;
-  }
-  .area-off-nadir,
-  .sun-elevation {
-    cursor: pointer;
-    height: 44px;
-  }
-  .auto-selection {
-    div {
-      position: relative;
-      cursor: pointer;
-      padding: 5px 0 0 0;
-    }
-    .tooltip {
-      display: inline-block;
-      position: absolute;
-      right: 20px;
-      bottom: 0;
-    }
-  }
-  .n-cascader,
-  .n-date-picker {
-    margin: 5px;
   }
   .n-slider {
     --fill-color: #00bfbf !important;
@@ -317,19 +278,5 @@ export default {
   background-color: #fff;
   height: 48px;
   padding: 10px 60px;
-  // .n-button {
-  //   color: #fff;
-  //   font-size: 16px;
-  //   width: 200px;
-  //   background-color: #00aaaa;
-  //   &:hover {
-  //     color: #ddd;
-  //     background-color: #009c9c;
-  //   }
-  // }
-  .filter-footer-delete {
-    cursor: pointer;
-    color: rgb(51, 255, 0);
-  }
 }
 </style>

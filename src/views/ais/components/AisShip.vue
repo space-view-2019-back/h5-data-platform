@@ -10,7 +10,7 @@
       <n-icon size="16">
         <ship />
       </n-icon>
-      <span>{{ hasShip ? '隐藏船舶' : '显示船舶' }}</span>
+      <span>{{ hasShip ? '删除全部' : '全部船舶' }}</span>
     </n-button>
   </div>
   <n-modal v-model:show="loading" :mask-closable="false">
@@ -32,6 +32,7 @@ import { Ship } from '@vicons/tabler'
 import { getShipList } from '@/api/ais'
 import bus from '@/utils/bus'
 import { addAisShip } from '@/utils/aisUtils'
+import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
 
 export default {
@@ -39,13 +40,13 @@ export default {
   name: "AisShip",
   setup() {
     const store = useStore()
-    let loading = ref(false)
-    let isDisabled = ref(true)
+    let loading = ref(false)//加载状态条
+    let isDisabled = ref(true)//数据请求到之前，设置不可点击
     let map = null//地图实例
     let aisShipLayer = null//船舶图层
     let shipList = []//请求的船舶数据
     let totalShip = null//当前船舶总数
-    const hasShip = ref(false)//是否已经加载了船舶数据
+    let hasShip = ref(false)//是否已经加载了船舶数据
     //切换显示和隐藏船舶
     const toggleShowShip = async () => {
       if (hasShip.value) {
@@ -82,10 +83,6 @@ export default {
       console.log(totalShip);
       store.commit('aisOptions/setTotalShip', totalShip)
     }
-    //sleep函数
-    function sleep(time) {
-      return new Promise((resolve) => setTimeout(resolve, time))
-    }
     //初始化地图，加载多次加载数据只执行一次
     function initMap() {
       if (!map) {
@@ -95,7 +92,7 @@ export default {
     }
     //请求船舶数据
     function getAllShipList() {
-      var shipTypeArr = Array.from(Array(100), (v, k) => k);
+      const shipTypeArr = Array.from(Array(100), (v, k) => k);
       const params = {
         shipType: shipTypeArr,
         shipStatus: ["staticShip", "movingShip"],
