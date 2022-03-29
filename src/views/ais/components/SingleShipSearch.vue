@@ -145,6 +145,11 @@ export default {
         return
       }
       markers = addSingleShip(toRaw(map.value), shipList, Options)
+      if (markers.length === 0) {
+        window.$message.warning('该船舶无经纬度信息，无法添加到地图')
+      } else {
+
+      }
     }
     //初始化地图配置
     function initMap() {

@@ -191,9 +191,10 @@ export default {
         loading.value = false
         return
       }
-      addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
-      store.commit('aisOptions/setTotalShip', total)
-      window.$message.success(`船舶过滤成功 , 共${total}艘`)
+      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      let totalShip = markers?.length
+      store.commit('aisOptions/setTotalShip', totalShip)
+      window.$message.success(`船舶过滤成功`)
     }
     //初始化地图，加载多次加载数据只执行一次
     function initMap() {

@@ -79,8 +79,8 @@ export default {
         window.$message.warning('没有船舶数据')
         return
       }
-      addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
-      console.log(totalShip);
+      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      totalShip = markers?.length
       store.commit('aisOptions/setTotalShip', totalShip)
     }
     //初始化地图，加载多次加载数据只执行一次

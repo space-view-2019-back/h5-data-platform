@@ -14,7 +14,7 @@ export const addAisShip = function (
   aisShipLayer: any,
   options: Options
 ) {
-  let markers: L.Marker<any>[] = [];
+  const markers: L.Marker<any>[] = [];
   shipList.forEach((item) => {
     let html = `
     <h3>船只详情:</h3>
@@ -53,7 +53,7 @@ export const addAisShip = function (
       </tr>
       <tr>
         <td class="title">船首向</td>
-        <td>-</td>
+        <td>${item.bowDirection ? item.bowDirection + "°" : "-"}</td>
         <td class="title">航迹向</td>
         <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
       </tr>
@@ -71,19 +71,22 @@ export const addAisShip = function (
       </tr>
     </table>
     `;
-    let marker = L.marker([item.latitude, item.longitude], {
-      icon: L.icon({
-        iconUrl: options.iconUrl || "src/assets/img/ship-direction.png",
-        iconSize: options.iconSize || [14, 14],
-        iconAnchor: options.iconAnchor || [7, 7],
-      }),
-      draggable: true,
-    }).bindPopup(html);
-    markers.push(marker);
+    if (item.latitude && item.longitude) {
+      let marker = L.marker([item.latitude, item.longitude], {
+        icon: L.icon({
+          iconUrl: options.iconUrl || "src/assets/img/ship-direction.png",
+          iconSize: options.iconSize || [14, 14],
+          iconAnchor: options.iconAnchor || [7, 7],
+        }),
+        draggable: true,
+      }).bindPopup(html);
+      markers.push(marker);
+    }
   });
   aisShipLayer.addMarkers(markers);
   let bounds = aisShipLayer.getBounds();
   map.fitBounds(bounds);
+  return markers;
 };
 
 /**
@@ -137,10 +140,10 @@ export const addSingleShip = function (
         <td>${item.latitude || "-"}°</td>
       </tr>
       <tr>
-        <td class="title">船首向</td>
-        <td>${item.trackDirection || "-"}°</td>
-        <td class="title">航迹向</td>
-        <td>${item.trackDirection || "-"}°</td>
+      <td class="title">船首向</td>
+      <td>${item.bowDirection ? item.bowDirection + "°" : "-"}</td>
+      <td class="title">航迹向</td>
+      <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
       </tr>
       <tr>
         <td class="title">航速</td>
@@ -156,18 +159,20 @@ export const addSingleShip = function (
       </tr>
     </table>
     `;
-    let marker = L.marker([item.latitude, item.longitude], {
-      icon: L.icon({
-        iconUrl: options.iconUrl || "src/assets/img/ship-direction.png",
-        iconSize: options.iconSize || [14, 14],
-        iconAnchor: options.iconAnchor || [7, 7],
-      }),
-    }).bindPopup(html);
-    marker.addTo(map);
-    markers.push(marker);
-  });
-  map.flyTo({ lng: shipList[0].longitude, lat: shipList[0].latitude }, 10, {
-    duration: 0.2,
+    if (item.latitude && item.longitude) {
+      let marker = L.marker([item.latitude, item.longitude], {
+        icon: L.icon({
+          iconUrl: options.iconUrl || "src/assets/img/ship-direction.png",
+          iconSize: options.iconSize || [14, 14],
+          iconAnchor: options.iconAnchor || [7, 7],
+        }),
+      }).bindPopup(html);
+      marker.addTo(map);
+      markers.push(marker);
+      // map.flyTo([shipList[0].latitude, shipList[0].longitude], 10, {
+      //   duration: 0.2,
+      // });
+    }
   });
   return markers;
 };
