@@ -1,7 +1,7 @@
 <template>
   <div class="single-ship">
     <div class="single-ship-type">
-      <h3>检索类型</h3>
+      <span class="ship-ship-title">检索类型</span>
       <div>
         <n-radio-group v-model:value="searchTypeSelected" name="radiogroup">
           <n-space>
@@ -46,7 +46,7 @@ import {
 } from "naive-ui";
 import { Search } from '@vicons/ionicons5'
 import { getSingleShip } from '@/api/ais'
-import { addSingleShip } from '@/utils/aisUtils'
+import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
 
@@ -84,8 +84,8 @@ export default {
     let searchTypeSelected = ref('mmsi')//已选船舶类型，默认全选
     let searchValue = ref('')//输入框值
     let map = null//地图对象
-    let markers = []//点图层集合
     let shipList = []//请求的船舶数据
+    let aisShipLayer = null//船舶图层数据
     let loading = ref(false)//加载状态
     let hasShip = ref(false)//船只操作事件
     //响应式方法集合
@@ -94,7 +94,7 @@ export default {
       async updateQuery() {
         loading.value = true
         if (hasShip.value) {
-          await methods.deleteShip()
+          methods.deleteShip()
         }
         const params = {
           mmsi: '',
@@ -116,21 +116,11 @@ export default {
         loading.value = false
       },
       //删除船舶
-      async deleteShip() {
-        if (markers.length === 0)
-          loading.value = true
-        await sleep(100)
-        try {
-          markers.forEach((item, index) => {
-            item.remove()
-          })
-          markers = []
-          hasShip.value = false
-        } catch (error) {
-          console.log(error);
-        } finally {
-          loading.value = false
-        }
+      deleteShip() {
+        if (!hasShip.value) return;
+        aisShipLayer.value?.clear()
+        store.commit('aisOptions/setTotalShip', null)
+        hasShip.value = false
       }
     };
     //加载船只
@@ -144,17 +134,16 @@ export default {
         loading.value = false
         return
       }
-      markers = addSingleShip(toRaw(map.value), shipList, Options)
-      if (markers.length === 0) {
-        window.$message.warning('该船舶无经纬度信息，无法添加到地图')
-      } else {
-
-      }
+      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      let totalShip = markers?.length
+      store.commit('aisOptions/setTotalShip', totalShip)
+      window.$message.success(`查询成功`)
     }
     //初始化地图配置
     function initMap() {
       if (!map) {
         map = computed(() => store.state.mapOptions.map)
+        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer)
       }
     }
     //请求船舶数据
@@ -193,8 +182,10 @@ export default {
     color: #333;
     padding: 15px 25px;
     cursor: pointer;
-    h3 {
-      margin-bottom: 10px;
+    .ship-ship-title {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
     }
     .n-input {
       margin: 10px 0;

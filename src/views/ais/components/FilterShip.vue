@@ -161,7 +161,7 @@ export default {
         console.log(JSON.stringify(params))
         const { records, total } = await getFilterShipList(params)//请求数据
         if (total < 1) {
-          window.$message.info('没有符合条件的船只')
+          window.$message.info('暂没有符合条件的船只')
           loading.value = false
           return
         }
@@ -181,7 +181,7 @@ export default {
       }
     };
     //加载船只
-    function addShip(total) {
+    function addShip() {
       initMap()
       const Options = {
         iconUrl: shipImgPath
@@ -209,13 +209,13 @@ export default {
         const getShipListPromise = getShipList(params)
         getShipListPromise.then(res => {
           const { code, data } = res
-          console.log(code, data)
           if (code !== 200) {
             loading.value = false
             window.$message.console('数据更新失败')
             return
           };
           const { records, total } = data
+          console.log({ records, total })
           resolve({ records, total })
         }).catch(e => console.log(e))
       })

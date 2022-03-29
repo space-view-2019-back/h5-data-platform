@@ -83,9 +83,11 @@ export const addAisShip = function (
       markers.push(marker);
     }
   });
-  aisShipLayer.addMarkers(markers);
-  let bounds = aisShipLayer.getBounds();
-  map.fitBounds(bounds);
+  if (markers.length > 0) {
+    aisShipLayer.addMarkers(markers);
+    let bounds = aisShipLayer.getBounds();
+    map.fitBounds(bounds);
+  }
   return markers;
 };
 
