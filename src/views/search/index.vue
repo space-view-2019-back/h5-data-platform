@@ -5,7 +5,7 @@
     <div v-if="isLargeDisplay" class="logo">
       <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt />
     </div>
-    <ais class="ais-demo" />
+    <!-- <ais class="ais-demo" /> -->
   </div>
 </template>
 
@@ -16,7 +16,7 @@ import MainPanel from "./components/MainPanel.vue";
 import { onBeforeUnmount } from "vue";
 import { useStore } from 'vuex'
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-import Ais from "./components/Ais.vue";
+// import Ais from "./components/Ais.vue";
 
 export default {
   components: {
@@ -24,7 +24,7 @@ export default {
     NDialog,
     Map,
     MainPanel,
-    Ais
+    // Ais
   },
   setup() {
     const { isLargeDisplay } = useIsLargeDisplay();

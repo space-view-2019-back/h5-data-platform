@@ -1,14 +1,20 @@
 <template>
-  <div class="filter-panel">
-    <div class="filter-content">
+  <div class="track-panel">
+    <div class="track-content">
       <div class="ship-mmsi">
-        <h3>MMSI</h3>
+        <span class="ship-mmsi-title">MMSI</span>
         <div>
-          <n-input type="text" v-model:value="mmsi" placeholder="输入船舶MMSI编号" clearable />
+          <n-input type="text" v-model:value="mmsi" placeholder="输入船舶MMSI编号" clearable>
+            <template #prefix>
+              <n-icon>
+                <Search />
+              </n-icon>
+            </template>
+          </n-input>
         </div>
       </div>
-      <div class="ship-length">
-        <h3>日期范围</h3>
+      <div class="track-date">
+        <span class="ship-mmsi-date">日期范围</span>
         <div>
           <n-config-provider :locale="zhCN" :date-locale="dateZhCN">
             <n-date-picker v-model:value="dateRange" type="daterange" clearable />
@@ -17,54 +23,41 @@
       </div>
     </div>
     <div class="filter-footer">
-      <n-button @click="removeTrack" :disabled="!isTrack">删除</n-button>
+      <n-button @click="removeTrack" :disabled="!hasTrack">删除</n-button>
       <n-button type="info" @click="updateQuery" :disabled="loading">查询</n-button>
     </div>
   </div>
 </template>
 
 <script>
-import { reactive, onBeforeMount, onBeforeUnmount, toRefs, computed, watch, toRaw, ref, unref } from "vue";
+import { reactive, computed, toRaw, ref } from "vue";
 import { getSingleShipTrack } from '@/api/ais'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
+import { Search } from '@vicons/ionicons5'
+import { sleep } from "@/utils/asyncUtils";
+import startImgPath from '@/assets/img/start.png'
+import endImgPath from '@/assets/img/end.png'
 
 import {
-  NIcon,
   NInput,
   NConfigProvider,
   NDatePicker,
-  NTreeSelect,
-  NCascader,
-  NSlider,
-  NInputNumber,
   NButton,
   zhCN,
   dateZhCN,
-  NRadioGroup,
-  NSpace,
-  NRadio,
-  NModal,
-  NCard,
+  NIcon,
 } from "naive-ui";
 
 export default {
   name: "TrackSearch",
   components: {
-    NIcon,
     NInput,
     NConfigProvider,
     NDatePicker,
-    NTreeSelect,
-    NCascader,
-    NSlider,
-    NInputNumber,
     NButton,
-    NRadioGroup,
-    NSpace,
-    NRadio,
-    NModal,
-    NCard
+    NIcon,
+    Search,
   },
   setup(props) {
     const store = useStore()
@@ -72,7 +65,7 @@ export default {
     let dateRange = reactive([1183135260000, Date.now()])//默认日期范围，时间戳
     let mmsi = ref('')//mmsi
     let loading = ref(false)//加载状态
-    let isTrack = ref(false)//轨迹显示状态
+    let hasTrack = ref(false)//轨迹显示状态
     let trackNodes = []//轨迹数据
     let trackLayer = []//轨迹图层
     let map = null;
@@ -81,54 +74,54 @@ export default {
       async updateQuery() {
         console.log(mmsi.value)
         console.log(dateRange)
-        if (isTrack.value) {
+        if (hasTrack.value) {
           methods.removeTrack()
         }
         const params = {
           mmsi: mmsi.value,
-          startDate: dateRange[0],
-          endDate: dateRange[1],
+          startDate: Math.floor(dateRange[0] / 1000),
+          endData: Math.floor(dateRange[1] / 1000),
         }
         console.log(params);
 
-        // const { code, data } = await getSingleShipTrack(params);
-        // console.log(code, data);
-        // if (code !== 200) {
-        //   window.$message.error('数据更新失败,状态码：', code ? code : '未知')
-        //   return
-        // }
-        // trackNodes = data
-        initMap()
+        const data = await getShipTrackList(params);
+        console.log(data);
+        if (data?.length === 0) {
+          window.$message.info('无轨迹数据，请核对SSMI编号和时间区间！')
+          loading.value = false
+          return
+        }
+        trackNodes = data
+        await sleep(100)
         addTrack()
-        isTrack.value = true
+        hasTrack.value = true
+        loading.value = false
       },
       //删除轨迹线
       removeTrack() {
+        if (!hasTrack.value) return;
         trackLayer.forEach(layer => {
           layer.remove()
         })
         trackLayer = []
-        isTrack.value = false
+        hasTrack.value = false
       }
     };
     //初始化地图配置
     function initMap() {
-      map = computed(() => store.state.mapOptions.map)
+      if (!map) {
+        map = computed(() => store.state.mapOptions.map)
+      }
     }
     //绘制轨迹线
     async function addTrack() {
+      initMap()
       const _map = toRaw(map.value)
       console.log(_map);
-      let trackNodes = [
-        { lat: 25, lng: 130, time: '2022-01-01' },
-        { lat: 26, lng: 134, time: '2022-01-02' },
-        { lat: 28, lng: 135, time: '2022-01-03' },
-        { lat: 29, lng: 136, time: '2022-01-04' },
-        { lat: 31, lng: 137, time: '2022-01-05' },
-      ];
+      console.log(trackNodes);
       let pointsArr = []
       trackNodes.forEach(item => {
-        pointsArr.push([item.lat, item.lng])
+        pointsArr.push([item.latitude, item.longitude])
       })
       //step1,绘制基础路线
       let polylineLayer = await mapUtils.drawPolyline(_map, pointsArr, { color: '#5298ff', weight: 7 })
@@ -139,26 +132,44 @@ export default {
       //step3,画节点和其标注
       const sumNodes = trackNodes.length
       for (let i = 0; i < sumNodes; i++) {
-        let markerLayer = await mapUtils.drawCustomMark(trackNodes[i].lng, trackNodes[i].lat, _map, { imgPath: 'src/assets/img/circle.png' })
-        let textLayer = await mapUtils.drawTextMarker(_map, trackNodes[i].time, trackNodes[i].lat, trackNodes[i].lng)
+        if (!trackNodes[i].longitude || !trackNodes[i].latitude) return;
+        let markerLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, { imgPath: 'src/assets/img/circle.png' })
+        let textLayer = await mapUtils.drawTextMarker(_map, trackNodes[i].timestamp, trackNodes[i].latitude, trackNodes[i].longitude)
         trackLayer.push(markerLayer, textLayer)
         if (i === 0) {
           //起点
-          const startLayerOptions = { imgPath: 'src/assets/img/start.png', iconSize: [30, 30], iconAnchor: [15, 30] }
-          let startMarkLayer = await mapUtils.drawCustomMark(trackNodes[i].lng, trackNodes[i].lat, _map, startLayerOptions)
+          const startLayerOptions = { imgPath: startImgPath, iconSize: [30, 30], iconAnchor: [15, 30] }
+          let startMarkLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, startLayerOptions)
           trackLayer.push(startMarkLayer)
         } else if (i === sumNodes - 1) {
           //终点
-          const endLayerOptions = { imgPath: 'src/assets/img/end.png', iconSize: [30, 30], iconAnchor: [15, 30] }
-          let endMarkLayer = await mapUtils.drawCustomMark(trackNodes[i].lng, trackNodes[i].lat, _map, endLayerOptions)
+          const endLayerOptions = { imgPath: endImgPath, iconSize: [30, 30], iconAnchor: [15, 30] }
+          let endMarkLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, endLayerOptions)
           trackLayer.push(endMarkLayer)
         }
       }
     }
+    //请求轨迹数据
+    function getShipTrackList(params) {
+      return new Promise((resolve) => {
+        const getShipListPromise = getSingleShipTrack(params);
+        getShipListPromise.then(res => {
+          console.log(res);
+          if (!res) {
+            loading.value = false
+            window.$message.error('API接口请求失败')
+            return
+          };
+          const { data } = res
+          console.log(data)
+          resolve(data)
+        }).catch(e => console.log(e))
+      })
+    }
 
     return {
       loading,
-      isTrack,
+      hasTrack,
       zhCN,
       dateZhCN,
       dateRange,
@@ -170,45 +181,24 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.filter-content {
+.track-content {
   background-color: #fff;
   padding: 0px 15px;
   color: #333;
   .ship-mmsi,
-  .ship-length {
+  .track-date {
     height: 70px;
     padding: 15px 10px 0 0;
     cursor: pointer;
-    h3 {
-      margin-bottom: 5px;
+    .ship-mmsi-title,
+    .ship-mmsi-date {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
     }
   }
-  .area-off-nadir,
-  .sun-elevation {
-    cursor: pointer;
-    height: 44px;
-  }
-  .auto-selection {
-    div {
-      position: relative;
-      cursor: pointer;
-      padding: 5px 0 0 0;
-    }
-    .tooltip {
-      display: inline-block;
-      position: absolute;
-      right: 20px;
-      bottom: 0;
-    }
-  }
-  .n-cascader,
   .n-date-picker {
     margin: 5px;
-  }
-  .n-slider {
-    --fill-color: #00bfbf !important;
-    --dot-border-active: #00bfbf !important;
-    --fill-color-hover: #00bfbf !important;
   }
 }
 .filter-footer {
@@ -220,10 +210,6 @@ export default {
   padding: 10px 60px;
   .n-button {
     width: 84px;
-  }
-  .filter-footer-delete {
-    cursor: pointer;
-    color: rgb(51, 255, 0);
   }
 }
 </style>

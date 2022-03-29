@@ -36,7 +36,4 @@ export default {
     z-index: 9;
   }
 }
-//mobile
-.search-mobile {
-}
 </style>

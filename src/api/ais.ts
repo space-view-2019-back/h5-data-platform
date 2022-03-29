@@ -32,5 +32,7 @@ interface SingleShipTrack {
   endDate: number;
 }
 export function getSingleShipTrack(params: SingleShipTrack) {
+  // let paramsJson = JSON.stringify(params);
+  // return http.post(`${baseUrl}search/track`, paramsJson);
   return http.post(`${baseUrl}search/track?${qs.stringify(params)}`);
 }

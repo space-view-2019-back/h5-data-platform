@@ -100,9 +100,12 @@ export default {
       }
       const getShipListPromise = getShipList(params);
       getShipListPromise.then(res => {
-        const { code, data } = res
-        console.log(code, data);
-        if (code !== 200) return;
+        console.log(res);
+        if (!res) {
+          loading.value = false
+          return
+        };
+        const { data } = res
         shipList = data?.records || []
         totalShip = data?.total || 0
         isDisabled.value = false

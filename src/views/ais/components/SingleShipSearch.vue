@@ -36,14 +36,7 @@
 <script>
 import { reactive, computed, toRaw, ref } from "vue";
 import { useStore } from "vuex";
-import {
-  NInput,
-  NButton,
-  NRadioGroup,
-  NSpace,
-  NRadio,
-  NIcon
-} from "naive-ui";
+import { NInput, NButton, NRadioGroup, NSpace, NRadio, NIcon } from "naive-ui";
 import { Search } from '@vicons/ionicons5'
 import { getSingleShip } from '@/api/ais'
 import { addAisShip } from '@/utils/aisUtils'
@@ -52,15 +45,7 @@ import shipImgPath from '@/assets/img/ship.png'
 
 export default {
   name: "SingleShipSearch",
-  components: {
-    NInput,
-    NButton,
-    Search,
-    NRadioGroup,
-    NSpace,
-    NRadio,
-    NIcon
-  },
+  components: { NInput, NButton, Search, NRadioGroup, NSpace, NRadio, NIcon },
   setup(props) {
     const store = useStore();
     const searchTypeOptions = reactive([
@@ -151,12 +136,12 @@ export default {
       return new Promise((resolve) => {
         const getShipListPromise = getSingleShip(params);
         getShipListPromise.then(res => {
-          const { code, data } = res
-          if (code !== 200) {
+          if (!res) {
             loading.value = false
-            window.$message.console('数据查询失败')
+            window.$message.error('API接口请求失败')
             return
           };
+          const { data } = res
           const { records, total } = data
           console.log({ records, total })
           resolve({ records, total })
@@ -180,7 +165,7 @@ export default {
   .single-ship-type {
     background-color: #fff;
     color: #333;
-    padding: 15px 25px;
+    padding: 10px 25px;
     cursor: pointer;
     .ship-ship-title {
       display: block;
@@ -188,7 +173,7 @@ export default {
       font-weight: 700;
     }
     .n-input {
-      margin: 10px 0;
+      margin-top: 20px;
     }
   }
   .single-ship-footer {

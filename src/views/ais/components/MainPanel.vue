@@ -6,13 +6,12 @@
 </template>
 
 <script>
-import { reactive, onMounted, toRefs } from "vue";
+import { onMounted } from "vue";
 import NavBar from "./NavBar.vue";
-import SearchBar from "./SearchBar.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import FootBar from './FootBar.vue';
 export default {
-  components: { NavBar, SearchBar, FootBar },
+  components: { NavBar, FootBar },
   name: "MainPanel",
   setup() {
     const { isLargeDisplay } = useIsLargeDisplay();

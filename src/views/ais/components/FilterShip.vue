@@ -143,7 +143,7 @@ export default {
     let aisShipLayer = null
     //加载状态
     let loading = ref(false)
-    //船只操作事件
+    //当前场景中是否存在船只
     let hasShip = ref(false)
     //响应式方法集合
     const methods = {
@@ -158,7 +158,6 @@ export default {
           shipLength: toRaw(shipLengthRange.value),
           shipStatus: toRaw(shipStatusSelected.value)
         }
-        console.log(JSON.stringify(params))
         const { records, total } = await getFilterShipList(params)//请求数据
         if (total < 1) {
           window.$message.info('暂没有符合条件的船只')
@@ -208,12 +207,12 @@ export default {
       return new Promise((resolve) => {
         const getShipListPromise = getShipList(params)
         getShipListPromise.then(res => {
-          const { code, data } = res
-          if (code !== 200) {
+          if (!res) {
             loading.value = false
-            window.$message.console('数据更新失败')
+            window.$message.error('API接口请求失败')
             return
           };
+          const { data } = res
           const { records, total } = data
           console.log({ records, total })
           resolve({ records, total })
