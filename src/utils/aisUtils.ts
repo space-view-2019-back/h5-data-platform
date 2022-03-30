@@ -35,7 +35,7 @@ export const addAisShip = function (
         <td class="title">IMO</td>
         <td>${item.imo || "-"}</td>
         <td class="title">类型</td>
-        <td>${item.shipType || "-"}</td>
+        <td>${item.shipTypeDesc || "-"}</td>
       </tr>
       <tr>
         <td class="title">状态</td>
@@ -94,7 +94,9 @@ export const addAisShip = function (
   if (markers.length > 0) {
     aisShipLayer.addMarkers(markers);
     let bounds = aisShipLayer.getBounds();
-    map.fitBounds(bounds);
+    map.fitBounds(bounds, {
+      maxZoom: 10,
+    });
   }
   return markers;
 };
@@ -104,7 +106,7 @@ export const addAisShip = function (
  * 输入[10,30,40] => 输出[10,11,...19,...30...49,]
  * 不可用船（0）归到其他（90）
  */
-export const shipReclass = function (shipTypeSelected: number[]) {
+export const shipReclass = function (shipTypeSelected: number[]): number[] {
   let shipArr = new Array();
   shipTypeSelected.forEach((item) => {
     if (item === 90) {

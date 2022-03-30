@@ -33,25 +33,44 @@
   </div>
 </template>
 
-<script>
-import { reactive, computed, toRaw, ref } from "vue";
+<script lang="ts">
+import { defineComponent, reactive, computed, toRaw, ref } from "vue";
 import { useStore } from "vuex";
 import { NInput, NButton, NRadioGroup, NSpace, NRadio, NIcon } from "naive-ui";
 import { Search } from '@vicons/ionicons5'
 import { getSingleShip } from '@/api/ais'
 import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from "@/utils/asyncUtils";
-import shipImgPath from '@/assets/img/ship.png'
+import shipImgPath from '@/assets/img/ship-selected.png'
 import bus from "@/utils/bus";
+import { ShipListType } from './typing'
 
-export default {
+//船舶类型
+interface ShipRadioType {
+  label: string;
+  value: string;
+}
+interface ParamsType {
+  mmsi: string;
+  callSign: string;
+  imo: string;
+  name: string;
+  [key: string]: string, // 字段扩展声明
+};
+interface MarkOptions {
+  iconUrl?: string;
+  iconSize?: [number, number];
+  iconAnchor?: [number, number];
+}
+
+export default defineComponent({
   name: "SingleShipSearch",
   components: { NInput, NButton, Search, NRadioGroup, NSpace, NRadio, NIcon },
-  setup(props) {
+  setup() {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
     const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
-    const searchTypeOptions = reactive([
+    const searchTypeOptions = reactive<ShipRadioType[]>([
       {
         value: "mmsi",
         label: "MMSI"
@@ -69,11 +88,11 @@ export default {
         label: "船名"
       }
     ])
-    let searchTypeSelected = ref('mmsi')//已选船舶类型，默认全选
-    let searchValue = ref('')//输入框值
-    let shipList = []//请求的船舶数据
-    let loading = ref(false)//加载状态
-    let hasShip = ref(false)//船只操作事件
+    let searchTypeSelected = ref<string>('mmsi')//已选船舶类型，默认全选
+    let searchValue = ref<string>('')//输入框值
+    let shipList: ShipListType[]//请求的船舶数据
+    let loading = ref<boolean>(false)//加载状态
+    let hasShip = ref<boolean>(false)//船只操作事件
     //响应式方法集合
     const methods = {
       //更新过滤查询结果
@@ -86,14 +105,15 @@ export default {
         if (hasShip.value) {
           methods.deleteShip()
         }
-        const params = {
+
+        const params: ParamsType = {
           mmsi: '',
           callSign: '',
           imo: '',
           name: '',
         }
         params[searchTypeSelected.value] = searchValue.value.trim()
-        const records = await getSingleShipList(params)//请求数据
+        const records: any = await getSingleShipList(params)//请求数据
         let total = records?.length || 0
         if (total < 1) {
           window.$message.info('暂没有符合条件的船只')
@@ -119,8 +139,10 @@ export default {
     };
     //加载船只
     function addShip() {
-      const Options = {
-        iconUrl: shipImgPath
+      const Options: MarkOptions = {
+        iconUrl: shipImgPath,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
       }
       const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
       let totalShip = markers?.length
@@ -128,7 +150,7 @@ export default {
       window.$message.success(`查询成功`)
     }
     //请求船舶数据
-    function getSingleShipList(params) {
+    function getSingleShipList(params: ParamsType) {
       return new Promise((resolve) => {
         const getShipListPromise = getSingleShip(params);
         getShipListPromise.then(res => {
@@ -155,7 +177,7 @@ export default {
       ...methods,
     };
   },
-};
+});
 </script>
 
 <style lang="scss" scoped>

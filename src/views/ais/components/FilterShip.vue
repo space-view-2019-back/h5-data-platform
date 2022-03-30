@@ -58,8 +58,8 @@
   </n-modal>
 </template>
 
-<script>
-import { reactive, onBeforeMount, onBeforeUnmount, computed, toRaw, ref } from "vue";
+<script lang="ts">
+import { defineComponent, reactive, onBeforeMount, onBeforeUnmount, computed, toRaw, ref } from "vue";
 import { useStore } from "vuex";
 import {
   NIcon,
@@ -78,8 +78,20 @@ import { addAisShip, shipReclass } from '@/utils/aisUtils'
 import bus from "@/utils/bus";
 import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
+import { ShipListType } from './typing'
 
-export default {
+//船舶类型
+interface ShipCheckType {
+  label: string;
+  value: number;
+}
+//请求参数类型
+interface ParamsType {
+  shipType: number[];
+  shipLength: number[];
+  shipStatus: string[];
+}
+export default defineComponent({
   name: "FilterShip",
   components: {
     NIcon,
@@ -97,8 +109,7 @@ export default {
     const store = useStore();
     const map = computed(() => store.state.mapOptions.map);
     const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
-    //船舶类型可选列表
-    const shipTypeOptions = reactive([
+    const shipTypeOptions = reactive<ShipCheckType[]>([
       {
         label: '地翼',
         value: 20
@@ -134,15 +145,15 @@ export default {
     //已选船舶类型，默认全选
     let shipTypeSelected = ref(shipTypeOptions.map(item => item.value))
     //已选船舶状态，默认全选
-    let shipStatusSelected = ref(['staticShip', 'movingShip'])
+    let shipStatusSelected = ref<string[]>(['staticShip', 'movingShip'])
     //已选船舶尺寸范围，默认全选
-    let shipLengthRange = ref([0, 500])
+    let shipLengthRange = ref<number[]>([0, 500])
     //请求的船舶数据
-    let shipList = []
+    let shipList: ShipListType[]
     //加载状态
-    let loading = ref(false)
+    let loading = ref<boolean>(false)
     //当前场景中是否存在船只
-    let hasShip = ref(false)
+    let hasShip = ref<boolean>(false)
     //响应式方法集合
     const methods = {
       //更新过滤查询结果
@@ -150,12 +161,12 @@ export default {
         loading.value = true
         methods.deleteAllFilterShip()
         const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value))
-        const params = {
+        const params: ParamsType = {
           shipType: shipTypeReclass,
           shipLength: toRaw(shipLengthRange.value),
           shipStatus: toRaw(shipStatusSelected.value)
         }
-        const records = await getFilterShipList(params)//请求数据
+        const records: any = await getFilterShipList(params)//请求数据
         let total = records?.length || 0
         if (total < 1) {
           window.$message.info('暂没有符合条件的船只')
@@ -189,7 +200,7 @@ export default {
       window.$message.success(`船舶过滤成功`)
     }
     //过滤船舶数据
-    function getFilterShipList(params) {
+    function getFilterShipList(params: ParamsType) {
       return new Promise((resolve) => {
         const getShipListPromise = getShipList(params)
         getShipListPromise.then(res => {
@@ -222,7 +233,7 @@ export default {
       ...methods,
     };
   },
-};
+});
 </script>
 
 <style lang="scss" scoped>

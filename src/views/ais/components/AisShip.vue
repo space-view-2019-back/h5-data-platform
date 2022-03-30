@@ -1,7 +1,7 @@
 <template>
   <div class="ship">
     <n-button
-      type="text"
+      text
       :focusable="false"
       :disabled="isDisabled"
       @click="toggleShowShip"
@@ -24,8 +24,8 @@
   </n-modal>
 </template>
 
-<script>
-import { computed, ref, onBeforeMount, onBeforeUnmount, toRaw } from "vue";
+<script lang="ts">
+import { defineComponent, computed, ref, onBeforeMount, onBeforeUnmount, toRaw } from "vue";
 import { useStore } from 'vuex'
 import { NButton, NIcon, NModal, NCard } from "naive-ui";
 import { Ship } from '@vicons/tabler'
@@ -34,8 +34,9 @@ import bus from '@/utils/bus'
 import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
+import { ShipListType } from './typing'
 
-export default {
+export default defineComponent({
   components: { NButton, NIcon, Ship, NModal, NCard },
   name: "AisShip",
   setup() {
@@ -44,9 +45,9 @@ export default {
     let isDisabled = ref(true)//数据请求到之前，设置不可点击
     const map = computed(() => store.state.mapOptions.map);
     const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
-    let shipList = []//请求的船舶数据
-    let totalShip = null//当前船舶总数
-    let hasShip = ref(false)//是否已经加载了船舶数据
+    let shipList: ShipListType[] = []//请求的船舶数据
+    let totalShip: number//当前船舶总数
+    let hasShip = ref<boolean>(false)//是否已经加载了船舶数据
     //切换显示和隐藏船舶
     const toggleShowShip = async () => {
       if (hasShip.value) {
@@ -78,7 +79,6 @@ export default {
         window.$message.warning('没有船舶数据')
         return
       }
-      console.log(shipList);
       const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
       totalShip = markers?.length
       store.commit('aisOptions/setTotalShip', totalShip)
@@ -120,7 +120,7 @@ export default {
       toggleShowShip,
     };
   },
-};
+});
 </script>
 
 <style lang="scss" scoped>

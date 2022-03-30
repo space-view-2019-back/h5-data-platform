@@ -4,9 +4,9 @@ import globalVariable from "@/utils/globalVariable";
 
 //获取船舶数据
 interface ShipList {
-  shipType: Array<number>;
-  shipStatus: Array<string>;
-  shipLength: [number, number];
+  shipType: number[];
+  shipStatus: string[];
+  shipLength: number[];
 }
 export function getShipList(params: ShipList) {
   let paramsJson = JSON.stringify(params);

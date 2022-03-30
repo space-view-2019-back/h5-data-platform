@@ -2,7 +2,7 @@ import router from "@/router";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import { getToken } from "@/utils/auth";
-const whiteList = ["/login", "/register", "/404"]; // 白名单,不需要登录的路由
+const whiteList = ["/login", "/register", "/404", "/ais"]; // 白名单,不需要登录的路由
 
 //挂载路由导航守卫,控制页面权限
 router.beforeEach((to, from) => {
