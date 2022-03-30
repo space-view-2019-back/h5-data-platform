@@ -95,6 +95,8 @@ export default {
   },
   setup() {
     const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
+    const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
     //船舶类型可选列表
     const shipTypeOptions = reactive([
       {
@@ -137,10 +139,6 @@ export default {
     let shipLengthRange = ref([0, 500])
     //请求的船舶数据
     let shipList = []
-    //地图对象
-    let map = null
-    //船舶图层数据
-    let aisShipLayer = null
     //加载状态
     let loading = ref(false)
     //当前场景中是否存在船只
@@ -150,7 +148,6 @@ export default {
       //更新过滤查询结果
       async updateQuery() {
         loading.value = true
-        bus.$emit('deleteAllShip')//删除所有船舶
         methods.deleteAllFilterShip()
         const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value))
         const params = {
@@ -158,16 +155,18 @@ export default {
           shipLength: toRaw(shipLengthRange.value),
           shipStatus: toRaw(shipStatusSelected.value)
         }
-        const { records, total } = await getFilterShipList(params)//请求数据
+        const records = await getFilterShipList(params)//请求数据
+        let total = records?.length || 0
         if (total < 1) {
           window.$message.info('暂没有符合条件的船只')
           loading.value = false
           return
         }
+        bus.$emit('deleteAllShip')//请求到数据之后，删除之前所有船舶
         shipList = records || []
         console.log(shipList);
         await sleep(100)
-        addShip(total)
+        addShip()
         hasShip.value = true
         loading.value = false
       },
@@ -181,42 +180,30 @@ export default {
     };
     //加载船只
     function addShip() {
-      initMap()
       const Options = {
         iconUrl: shipImgPath
       }
-      if (shipList.length < 1) {
-        window.$message.warning('没有船舶数据')
-        loading.value = false
-        return
-      }
-      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
       let totalShip = markers?.length
       store.commit('aisOptions/setTotalShip', totalShip)
       window.$message.success(`船舶过滤成功`)
-    }
-    //初始化地图，加载多次加载数据只执行一次
-    function initMap() {
-      if (!map) {
-        map = computed(() => store.state.mapOptions.map)
-        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer)
-      }
     }
     //过滤船舶数据
     function getFilterShipList(params) {
       return new Promise((resolve) => {
         const getShipListPromise = getShipList(params)
         getShipListPromise.then(res => {
-          if (!res) {
+          if (!res || res.success !== true) {
             loading.value = false
             window.$message.error('API接口请求失败')
             return
           };
-          const { data } = res
-          const { records, total } = data
-          console.log({ records, total })
-          resolve({ records, total })
-        }).catch(e => console.log(e))
+          const { info } = res
+          resolve(info)
+        }).catch(e => {
+          window.$message.error('API接口请求失败')
+          console.log(e)
+        })
       })
     }
     onBeforeMount(() => {

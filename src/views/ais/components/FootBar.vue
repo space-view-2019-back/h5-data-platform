@@ -168,6 +168,6 @@ export default {
   border-radius: 2px;
   text-align: center;
   height: 38px;
-  line-height: 18px;
+  line-height: 20px;
 }
 </style>

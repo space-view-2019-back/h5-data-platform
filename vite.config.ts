@@ -15,8 +15,9 @@ export default defineConfig({
     host: "0.0.0.0",
     // proxy: {
     //   "/search": {
-    //     target: "http://192.168.10.206:9033",
-    //     changeOrigin: true
+    //     target: "http://192.168.10.192:9090",
+    //     changeOrigin: true,
+    //     rewrite: (path) => path.replace(/^\/search/, ""),
     //   },
     // },
   },

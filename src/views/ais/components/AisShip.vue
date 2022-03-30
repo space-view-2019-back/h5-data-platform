@@ -42,8 +42,8 @@ export default {
     const store = useStore()
     let loading = ref(false)//加载状态条
     let isDisabled = ref(true)//数据请求到之前，设置不可点击
-    let map = null//地图实例
-    let aisShipLayer = null//船舶图层
+    const map = computed(() => store.state.mapOptions.map);
+    const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
     let shipList = []//请求的船舶数据
     let totalShip = null//当前船舶总数
     let hasShip = ref(false)//是否已经加载了船舶数据
@@ -71,7 +71,6 @@ export default {
     }
     //加载所有船舶
     function addShip() {
-      initMap()
       const Options = {
         iconUrl: shipImgPath
       }
@@ -79,16 +78,10 @@ export default {
         window.$message.warning('没有船舶数据')
         return
       }
-      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      console.log(shipList);
+      const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
       totalShip = markers?.length
       store.commit('aisOptions/setTotalShip', totalShip)
-    }
-    //初始化地图，加载多次加载数据只执行一次
-    function initMap() {
-      if (!map) {
-        map = computed(() => store.state.mapOptions.map)
-        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
-      }
     }
     //请求船舶数据
     function getAllShipList() {
@@ -101,13 +94,13 @@ export default {
       const getShipListPromise = getShipList(params);
       getShipListPromise.then(res => {
         console.log(res);
-        if (!res) {
+        if (!res || res.success !== true) {
           loading.value = false
           return
         };
-        const { data } = res
-        shipList = data?.records || []
-        totalShip = data?.total || 0
+        const { info } = res
+        shipList = info || []
+        totalShip = shipList.length || 0
         isDisabled.value = false
         console.log(shipList);
       }).catch(e => console.log(e))

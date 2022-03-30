@@ -28,7 +28,8 @@ export default {
 
 <style lang="scss" scoped>
 //PC
-.search-pc {
+.search-pc,
+.search-mobile {
   .main-panel {
     position: absolute;
     left: 7px;

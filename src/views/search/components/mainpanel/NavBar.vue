@@ -6,15 +6,14 @@
           <home-outline />
         </n-icon>
       </router-link>-->
-      <div class="header-title-text">
-        <n-dropdown :options="menuOptions" :on-select="toggleMenu" size="small">
-          <n-button type="text" class="logout">
-            <n-icon size="28" color="#fff">
-              <Menu />
-            </n-icon>
-          </n-button>
-        </n-dropdown>
-      </div>
+      <n-dropdown :options="menuOptions" :on-select="toggleMenu" size="small">
+        <n-button type="text" class="dropdown-item">
+          <n-icon size="28" color="#fff">
+            <Menu />
+          </n-icon>
+          <span>菜单</span>
+        </n-button>
+      </n-dropdown>
     </div>
     <div class="header-help">
       <!-- <span class="header-help-item">反馈</span>
@@ -22,7 +21,7 @@
       <span class="header-help-item">帮助</span>-->
       <span v-if="!isLogin" @click="login">登录/注册</span>
       <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
-        <n-button type="text" class="logout">
+        <n-button type="text" class="dropdown-item">
           <n-icon size="20">
             <PersonSharp />
           </n-icon>
@@ -62,25 +61,25 @@ export default {
         label: '遥感数据检索',
         key: 'search',
         disabled: true,
-        icon: () => {
-          return h(NIcon, null, {
-            default: () => h(Search)
-          })
-        }
+        // icon: () => {
+        //   return h(NIcon, null, {
+        //     default: () => h(Search)
+        //   })
+        // }
       },
       {
         label: "AIS船舶检索",
         key: "ais",
-        icon: () => {
-          return h(NIcon, null, {
-            default: () => h(Ship)
-          })
-        }
+        // icon: () => {
+        //   return h(NIcon, null, {
+        //     default: () => h(Ship)
+        //   })
+        // }
       }
     ])
     const userOptions = reactive([
       {
-        label: '编辑用户资料',
+        label: '用户编辑',
         key: 'editProfile',
         disabled: true,
         icon: () => {
@@ -156,11 +155,21 @@ export default {
   align-items: center;
   padding: 5px 20px;
   height: 38px;
-  &-title {
+  .dropdown-item {
+    color: #fff;
+    height: 20px;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
     cursor: pointer;
-    margin-top: 6px;
-    &-text {
+    margin-top: 2px;
+    span {
       color: #fff;
+      font-size: 16px;
+    }
+    &:hover {
+      color: #002dbf !important;
     }
   }
   .header-help {
@@ -175,10 +184,6 @@ export default {
       &:hover {
         color: #ddd;
       }
-    }
-    .logout {
-      color: #fff;
-      height: 20px;
     }
   }
 }

@@ -42,12 +42,15 @@ import { getSingleShip } from '@/api/ais'
 import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from "@/utils/asyncUtils";
 import shipImgPath from '@/assets/img/ship.png'
+import bus from "@/utils/bus";
 
 export default {
   name: "SingleShipSearch",
   components: { NInput, NButton, Search, NRadioGroup, NSpace, NRadio, NIcon },
   setup(props) {
     const store = useStore();
+    const map = computed(() => store.state.mapOptions.map);
+    const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
     const searchTypeOptions = reactive([
       {
         value: "mmsi",
@@ -68,15 +71,17 @@ export default {
     ])
     let searchTypeSelected = ref('mmsi')//已选船舶类型，默认全选
     let searchValue = ref('')//输入框值
-    let map = null//地图对象
     let shipList = []//请求的船舶数据
-    let aisShipLayer = null//船舶图层数据
     let loading = ref(false)//加载状态
     let hasShip = ref(false)//船只操作事件
     //响应式方法集合
     const methods = {
       //更新过滤查询结果
       async updateQuery() {
+        if (searchValue.value.trim() === '') {
+          window.$message.warning('请输入查询内容后开始！')
+          return
+        }
         loading.value = true
         if (hasShip.value) {
           methods.deleteShip()
@@ -88,14 +93,18 @@ export default {
           name: '',
         }
         params[searchTypeSelected.value] = searchValue.value.trim()
-        const { records, total } = await getSingleShipList(params)//请求数据
-        if (total === 0) {
+        const records = await getSingleShipList(params)//请求数据
+        let total = records?.length || 0
+        if (total < 1) {
           window.$message.info('暂没有符合条件的船只')
           loading.value = false
           return
         }
+        bus.$emit('deleteAllShip')//请求到数据之后，删除之前所有船舶
+        bus.$emit('deleteFilterShip')//请求到数据之后，删除之前所有船舶
+        // bus.$emit('deleteFilterShip')//请求到数据之后，删除之前所有船舶
         shipList = records || []
-        addShip(total)//绘制船只
+        addShip()//绘制船只
         hasShip.value = true
         await sleep(100)
         loading.value = false
@@ -110,42 +119,31 @@ export default {
     };
     //加载船只
     function addShip() {
-      initMap()
       const Options = {
         iconUrl: shipImgPath
       }
-      if (shipList.length < 1) {
-        window.$message.warning('没有船舶数据')
-        loading.value = false
-        return
-      }
-      const markers = addAisShip(toRaw(map.value), shipList, aisShipLayer.value, Options)
+      const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
       let totalShip = markers?.length
       store.commit('aisOptions/setTotalShip', totalShip)
       window.$message.success(`查询成功`)
-    }
-    //初始化地图配置
-    function initMap() {
-      if (!map) {
-        map = computed(() => store.state.mapOptions.map)
-        aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer)
-      }
     }
     //请求船舶数据
     function getSingleShipList(params) {
       return new Promise((resolve) => {
         const getShipListPromise = getSingleShip(params);
         getShipListPromise.then(res => {
-          if (!res) {
+          console.log(res);
+          if (!res || res.success !== true) {
             loading.value = false
             window.$message.error('API接口请求失败')
             return
           };
-          const { data } = res
-          const { records, total } = data
-          console.log({ records, total })
-          resolve({ records, total })
-        }).catch(e => console.log(e))
+          const { info } = res
+          resolve(info)
+        }).catch(e => {
+          console.log(e)
+          window.$message.error('API接口请求失败')
+        })
       })
     }
     return {

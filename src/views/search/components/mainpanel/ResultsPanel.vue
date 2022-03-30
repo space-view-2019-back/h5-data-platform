@@ -54,7 +54,8 @@ import router from "@/router";
 import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-import { baseUrl, getloadImgUrl } from '@/api/search'
+import { getloadImgUrl } from '@/api/search'
+import globalVariable from "@/utils/globalVariable";
 import { Eye, Download } from '@vicons/tabler'
 import { formatImageRecords } from '@/utils/formatData'
 import http from '@/utils/http'
@@ -284,7 +285,7 @@ export default {
         if (row?.canDownload) {
           let res = await getloadImgUrl({ id: row.id })
           if (res?.success) {
-            const objectUrl = `${baseUrl}/downloadZip?${qs.stringify({ token: res.info })}`;
+            const objectUrl = `${globalVariable.baseUrl.dataPlatform}/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
             downloadFileByBlob(objectUrl)
           } else {
             window.$message.warning(res?.msg)
@@ -352,7 +353,7 @@ export default {
       //执行查询
       async query() {
         console.log(geometryQueryParms.value);
-        const url = baseUrl + '/search';
+        const url = globalVariable.baseUrl.dataPlatform + '/search';
         try {
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
           mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除加载的瓦片图层

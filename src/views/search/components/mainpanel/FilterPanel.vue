@@ -159,7 +159,7 @@ import {
   dateZhCN,
 } from "naive-ui";
 import { InformationCircleOutline } from '@vicons/ionicons5'
-import { baseUrl } from '@/api/search'
+import globalVariable from "@/utils/globalVariable";
 import mapUtils from "@/utils/mapUtils";
 import { getDataList } from "@/api/search";
 import { formatImageRecords } from '@/utils/formatData'
@@ -194,7 +194,6 @@ export default {
     const satelliteIdRef = computed(() => store.state.mapOptions.satelliteId);//卫星id
     const cloudPercentRef = computed(() => store.state.mapOptions.cloudPercent);//云量
     const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
-
     const state = reactive({
       map,
       satelliteId: null,//已选卫星产品种类
@@ -260,11 +259,11 @@ export default {
       async updateQuery() {
         console.log(geometryQueryParms.value);
         bus.$emit('openTableLoading')//显示表格加载状态
-        const url = baseUrl + '/search'
+        const url = globalVariable.baseUrl.dataPlatform + '/search'
         try {
           store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
           const images = await http.post(url, geometryQueryParms.value)
-          // console.log(images);
+          console.log(images);
           store.commit('mapOptions/toggleShowFilterPanel', false);//关闭过滤面板
           if (images.info.records.length === 0) {
             window.$message.warning('数据更新成功,没有满足过滤条件的数据！')

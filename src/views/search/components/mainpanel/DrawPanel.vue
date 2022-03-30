@@ -135,7 +135,7 @@ import mapUtils from "@/utils/mapUtils.js";
 import { pointBufferRules } from '@/utils/validate.ts'
 import http from '@/utils/http'
 import { formatImageRecords } from '@/utils/formatData'
-import { baseUrl } from '@/api/search'
+import globalVariable from "@/utils/globalVariable";
 import bus from "@/utils/bus";
 
 export default {
@@ -211,7 +211,6 @@ export default {
           store.commit('mapOptions/addPointsArr', points);//存储感兴趣区域点集合，用于空间查询
           store.commit('mapOptions/addDrawLayerObj', drawLayerObjs);//存储感兴趣区域的图层信息
         }
-
       },
       //绘制矩形
       async drawRectangle() {
@@ -306,7 +305,7 @@ export default {
       async query() {
         store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
         state.isLoading = true;
-        const url = baseUrl + '/search';
+        const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search';
         try {
           store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
           console.log(state.geometryQueryParms);

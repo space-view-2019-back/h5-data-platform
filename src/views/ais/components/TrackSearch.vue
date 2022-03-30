@@ -61,6 +61,7 @@ export default {
   },
   setup(props) {
     const store = useStore()
+    const map = computed(() => store.state.mapOptions.map);
     //船舶类型可选列表
     let dateRange = reactive([1183135260000, Date.now()])//默认日期范围，时间戳
     let mmsi = ref('')//mmsi
@@ -68,7 +69,6 @@ export default {
     let hasTrack = ref(false)//轨迹显示状态
     let trackNodes = []//轨迹数据
     let trackLayer = []//轨迹图层
-    let map = null;
     const methods = {
       //更新过滤查询结果
       async updateQuery() {
@@ -79,11 +79,10 @@ export default {
         }
         const params = {
           mmsi: mmsi.value,
-          startDate: Math.floor(dateRange[0] / 1000),
-          endData: Math.floor(dateRange[1] / 1000),
+          startDate: dateRange[0],
+          endDate: dateRange[1],
         }
         console.log(params);
-
         const data = await getShipTrackList(params);
         console.log(data);
         if (data?.length === 0) {
@@ -107,17 +106,9 @@ export default {
         hasTrack.value = false
       }
     };
-    //初始化地图配置
-    function initMap() {
-      if (!map) {
-        map = computed(() => store.state.mapOptions.map)
-      }
-    }
     //绘制轨迹线
     async function addTrack() {
-      initMap()
       const _map = toRaw(map.value)
-      console.log(_map);
       console.log(trackNodes);
       let pointsArr = []
       trackNodes.forEach(item => {
@@ -132,7 +123,7 @@ export default {
       //step3,画节点和其标注
       const sumNodes = trackNodes.length
       for (let i = 0; i < sumNodes; i++) {
-        if (!trackNodes[i].longitude || !trackNodes[i].latitude) return;
+        if (!trackNodes[i].longitude || !trackNodes[i].latitude) continue;
         let markerLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, { imgPath: 'src/assets/img/circle.png' })
         let textLayer = await mapUtils.drawTextMarker(_map, trackNodes[i].timestamp, trackNodes[i].latitude, trackNodes[i].longitude)
         trackLayer.push(markerLayer, textLayer)
@@ -155,14 +146,13 @@ export default {
         const getShipListPromise = getSingleShipTrack(params);
         getShipListPromise.then(res => {
           console.log(res);
-          if (!res) {
+          if (!res || res.success !== true) {
             loading.value = false
             window.$message.error('API接口请求失败')
             return
           };
-          const { data } = res
-          console.log(data)
-          resolve(data)
+          const { info } = res
+          resolve(info)
         }).catch(e => console.log(e))
       })
     }
@@ -196,9 +186,6 @@ export default {
       margin-bottom: 8px;
       font-weight: 700;
     }
-  }
-  .n-date-picker {
-    margin: 5px;
   }
 }
 .filter-footer {
