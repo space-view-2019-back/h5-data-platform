@@ -40,7 +40,7 @@ export const addAisShip = function (
       </tr>
       <tr>
         <td class="title">状态</td>
-        <td>${item.shipStatus || "-"}</td>
+        <td>${item.shipStatusDesc || "-"}</td>
         <td class="title">长宽吃水</td>
         <td>${item.length || "-"}m x ${item.width || "-"}m x ${
       item.draught || "-"
@@ -49,20 +49,28 @@ export const addAisShip = function (
       <tr>
         <td class="title">经度</td>
         <td>${
-          item.longitude > 0
+          item.longitude === undefined
+            ? "-"
+            : item.longitude > 0
             ? item.longitude + "°E"
             : Math.abs(item.longitude) + "°W"
         }</td>
         <td class="title">纬度</td>
         <td>${
-          item.latitude > 0
+          item.latitude === undefined
+            ? "-"
+            : item.latitude > 0
             ? item.latitude + "°N"
             : Math.abs(item.latitude) + "°S"
         }</td>
       </tr>
       <tr>
         <td class="title">船首向</td>
-        <td>${item.bowDirection ? item.bowDirection + "°" : "-"}</td>
+        <td>${
+          item.bowDirection === 0
+            ? "0°"
+            : item.bowDirection || item.bowDirection + "°"
+        }</td>
         <td class="title">航迹向</td>
         <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
       </tr>

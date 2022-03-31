@@ -212,14 +212,14 @@ function getFilterShipList(params: ParamsType) {
     })
   })
 }
-//请求参数判断
+//请求中断函数
 function requestInterrupt(params: ParamsType) {
   if (params.shipLength[1] - params.shipLength[0] < 0) {
-    window.$message.info('船舶长度输入不规范')
+    window.$message.warning('船舶长度输入不规范')
     return true
   }
   if (params.shipType.length === 0 || params.shipStatus.length === 0) {
-    window.$message.info('暂没有符合条件的船只')
+    window.$message.warning('暂没有符合条件的船只')
     return true
   }
 }

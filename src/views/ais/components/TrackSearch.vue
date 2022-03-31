@@ -77,13 +77,17 @@ let trackLayer: Array<Polyline | Marker | any> = []//轨迹图层
 
 //更新过滤查询结果
 const updateQuery = async () => {
+  if (mmsi.value.trim() === '') {
+    window.$message.warning('请输入MMSI编号之后开始！')
+    return
+  }
   console.log(mmsi.value)
   console.log(dateRange)
   if (hasTrack.value) {
     removeTrack()
   }
   const params: ParamsType = {
-    mmsi: mmsi.value,
+    mmsi: mmsi.value.trim(),
     startDate: dateRange.value[0],
     endDate: dateRange.value[1],
   }

@@ -79,7 +79,7 @@ const searchTypeOptions = reactive<ShipRadioType[]>([
     label: "船名"
   }
 ])
-const searchTypeSelected = ref<string>('mmsi')//已选船舶类型，默认全选
+const searchTypeSelected = ref<string>('mmsi')//已选船舶类型
 const searchValue = ref<string>('')//输入框值
 let shipList: ShipListType[]//请求的船舶数据
 const loading = ref<boolean>(false)//加载状态
