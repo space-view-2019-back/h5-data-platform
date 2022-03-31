@@ -51,66 +51,37 @@
   </n-collapse-transition>
 </template>
 
-<script>
+<script lang="ts" setup>
 import { ref, computed } from "vue";
 import { useStore } from 'vuex'
 import { NIcon, NCollapseTransition } from "naive-ui";
 import { Search } from "@vicons/ionicons5";
-import { Ship, Filter } from '@vicons/tabler'
+import { Filter } from '@vicons/tabler'
 import FilterShip from "./FilterShip.vue";
 import AisShip from "./AisShip.vue";
 import SingleShipSearch from "./SingleShipSearch.vue";
 import TrackSearch from "./TrackSearch.vue";
 
-export default {
-  name: "FootBar",
-  components: {
-    NIcon,
-    FilterShip,
-    Filter,
-    NCollapseTransition,
-    Search,
-    Ship,
-    AisShip,
-    SingleShipSearch,
-    TrackSearch
-  },
-  setup(props) {
-    const store = useStore()
-    let isFilterPanel = ref(false)
-    let isSingleShipSearchPanel = ref(false)
-    let isTrackPanel = ref(false)
-    const isFilter = () => {
-      isSingleShipSearchPanel.value = false
-      isTrackPanel.value = false
-      isFilterPanel.value = !isFilterPanel.value
-    }
-    const isSingleShipSearch = () => {
-      isFilterPanel.value = false
-      isTrackPanel.value = false
-      isSingleShipSearchPanel.value = !isSingleShipSearchPanel.value
-    }
-    const isTrack = () => {
-      isSingleShipSearchPanel.value = false
-      isFilterPanel.value = false
-      isTrackPanel.value = !isTrackPanel.value
-    }
-    let isSearchShip = ref(false)
-    let isSearchTrack = ref(false)
-    let totalShip = computed(() => store.state.aisOptions.totalShip)
-    return {
-      isFilterPanel,
-      isSingleShipSearchPanel,
-      isTrackPanel,
-      isFilter,
-      isSingleShipSearch,
-      isTrack,
-      isSearchShip,
-      isSearchTrack,
-      totalShip
-    };
-  },
-};
+const store = useStore()
+const isFilterPanel = ref<boolean>(false)
+const isSingleShipSearchPanel = ref<boolean>(false)
+const isTrackPanel = ref<boolean>(false)
+const isFilter = () => {
+  isSingleShipSearchPanel.value = false
+  isTrackPanel.value = false
+  isFilterPanel.value = !isFilterPanel.value
+}
+const isSingleShipSearch = () => {
+  isFilterPanel.value = false
+  isTrackPanel.value = false
+  isSingleShipSearchPanel.value = !isSingleShipSearchPanel.value
+}
+const isTrack = () => {
+  isSingleShipSearchPanel.value = false
+  isFilterPanel.value = false
+  isTrackPanel.value = !isTrackPanel.value
+}
+const totalShip = computed(() => store.state.aisOptions.totalShip)
 </script>
 
 <style lang="scss" scoped>
@@ -161,7 +132,7 @@ export default {
   position: absolute;
   left: 420px;
   top: 4px;
-  background-color: #2080f0;
+  background-color: #00bfbf;
   color: #fff;
   padding: 3px;
   width: 100px;

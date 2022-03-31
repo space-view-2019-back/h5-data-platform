@@ -5,22 +5,12 @@
   </div>
 </template>
 
-<script>
-import { onMounted } from "vue";
+<script lang="ts" setup>
 import NavBar from "./NavBar.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import FootBar from './FootBar.vue';
-export default {
-  components: { NavBar, FootBar },
-  name: "MainPanel",
-  setup() {
-    const { isLargeDisplay } = useIsLargeDisplay();
-    onMounted(() => { });
-    return {
-      isLargeDisplay,
-    };
-  },
-};
+
+const { isLargeDisplay } = useIsLargeDisplay();
 </script>
 
 <style lang="scss" scoped>

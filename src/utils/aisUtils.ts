@@ -1,4 +1,5 @@
 import * as L from "leaflet";
+import { ShipListType } from "@/views/ais/components/typing";
 
 /**
  * 加载船只
@@ -9,8 +10,8 @@ interface Options {
   iconAnchor?: [number, number];
 }
 export const addAisShip = function (
-  map: any,
-  shipList: any[],
+  map: L.Map,
+  shipList: ShipListType[],
   aisShipLayer: any,
   options: Options
 ) {
@@ -86,7 +87,7 @@ export const addAisShip = function (
           iconSize: options.iconSize || [14, 14],
           iconAnchor: options.iconAnchor || [7, 7],
         }),
-        draggable: true,
+        // draggable: true,
       }).bindPopup(html);
       markers.push(marker);
     }
@@ -96,6 +97,7 @@ export const addAisShip = function (
     let bounds = aisShipLayer.getBounds();
     map.fitBounds(bounds, {
       maxZoom: 10,
+      animate: true,
     });
   }
   return markers;

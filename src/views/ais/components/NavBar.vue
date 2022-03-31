@@ -2,7 +2,7 @@
   <div class="header">
     <div class="header-title">
       <n-dropdown :options="menuOptions" :on-select="toggleMenu" size="small">
-        <n-button type="text" class="dropdown-item">
+        <n-button text class="dropdown-item">
           <n-icon size="28" color="#fff">
             <Menu />
           </n-icon>
@@ -13,7 +13,7 @@
     <div class="header-help">
       <span v-if="!isLogin" @click="login">登录/注册</span>
       <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
-        <n-button type="text" class="dropdown-item">
+        <n-button text class="dropdown-item">
           <n-icon size="20">
             <PersonSharp />
           </n-icon>
@@ -23,117 +23,88 @@
   </div>
 </template>
 
-<script>
-import { computed, onMounted, reactive, ref, h } from "vue";
-import { useStore } from "vuex";
-import { Menu, PersonSharp, HomeOutline, LogOutOutline, Pencil, Search } from '@vicons/ionicons5'
-import { NIcon, NButton, NDropdown, NTooltip } from "naive-ui";
+<script lang="ts" setup>
+import { onMounted, ref, h } from "vue";
+import { Menu, PersonSharp, Pencil, } from '@vicons/ionicons5'
+import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 import { getToken, removeToken } from '@/utils/auth'
-import { Ship } from '@vicons/tabler'
+import { dropdownItemType } from './typing'
 
-
-export default {
-  name: "NavBar",
-  components: {
-    NIcon,
-    Menu,
-    NButton,
-    NDropdown,
-    PersonSharp,
-    Ship,
-    NTooltip,
-    HomeOutline,
-    LogOutOutline,
-    Pencil,
-    Search
+const menuOptions = ref<dropdownItemType[]>([
+  {
+    label: '遥感数据检索',
+    key: 'search',
+    // icon: () => {
+    //   return h(NIcon, null, {
+    //     default: () => h(Search)
+    //   })
+    // }
   },
-  setup(props) {
-    const store = useStore();
-    const menuOptions = reactive([
-      {
-        label: '遥感数据检索',
-        key: 'search',
-        // icon: () => {
-        //   return h(NIcon, null, {
-        //     default: () => h(Search)
-        //   })
-        // }
-      },
-      {
-        label: "AIS船舶检索",
-        key: "ais",
-        disabled: true,
-        // icon: () => {
-        //   return h(NIcon, null, {
-        //     default: () => h(Ship)
-        //   })
-        // }
-      }
-    ])
-    const userOptions = reactive([
-      {
-        label: '用户编辑',
-        key: 'search',
-        disabled: true,
-        icon: () => {
-          return h(NIcon, null, {
-            default: () => h(Pencil)
-          })
-        }
-      },
-      {
-        label: "退出登录",
-        key: "logout",
-        icon: () => {
-          return h(NIcon, null, {
-            default: () => h(PersonSharp)
-          })
-        }
-      }
-    ])
-    //菜单切换
-    const toggleMenu = (e) => {
-      switch (e) {
-        case 'search':
-          router.push({ path: '/search' })
-          break;
-        case 'ais':
-          router.push({ path: '/ais' })
-          break;
-        default:
-          break;
-      }
+  {
+    label: "AIS船舶检索",
+    key: "ais",
+    disabled: true,
+    // icon: () => {
+    //   return h(NIcon, null, {
+    //     default: () => h(Ship)
+    //   })
+    // }
+  }
+])
+const userOptions = ref<dropdownItemType[]>([
+  {
+    label: '用户编辑',
+    key: 'search',
+    disabled: true,
+    icon: () => {
+      return h(NIcon, null, {
+        default: () => h(Pencil)
+      })
     }
-    const isLogin = ref(false);
-    //登录切换菜单
-    const logout = (e) => {
-      //清除登录token
-      removeToken()
-      isLogin.value = false;
-      router.push({ path: '/login' })
-    };
-    const login = () => {
-      router.push({ path: '/login' })
-    }
-    onMounted(() => {
-      const tokenStr = getToken();
-      if (tokenStr) {
-        isLogin.value = true;
-      } else {
-        isLogin.value = false;
-      }
-    })
-    return {
-      isLogin,
-      menuOptions,
-      userOptions,
-      toggleMenu,
-      logout,
-      login,
-    };
   },
+  {
+    label: "退出登录",
+    key: "logout",
+    icon: () => {
+      return h(NIcon, null, {
+        default: () => h(PersonSharp)
+      })
+    }
+  }
+])
+//菜单切换
+const toggleMenu = (e: string) => {
+  switch (e) {
+    case 'search':
+      router.push({ path: '/search' })
+      break;
+    case 'ais':
+      router.push({ path: '/ais' })
+      break;
+    default:
+      break;
+  }
+}
+const isLogin = ref<boolean>(false);
+//登录切换菜单
+const logout = () => {
+  //清除登录token
+  removeToken()
+  isLogin.value = false;
+  router.push({ path: '/login' })
 };
+const login = () => {
+  router.push({ path: '/login' })
+}
+onMounted(() => {
+  const tokenStr = getToken();
+  if (tokenStr) {
+    isLogin.value = true;
+  } else {
+    isLogin.value = false;
+  }
+})
 </script>
 
 <style lang="scss" scoped>
@@ -142,7 +113,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   background-color: #00bfbf;
-  padding: 5px 20px;
+  padding: 5px 25px;
   height: 38px;
   .dropdown-item {
     color: #fff;

@@ -1,3 +1,4 @@
+/* 船舶数据类型 */
 export interface ShipListType {
   bowDirection: number | undefined;
   callSign: string | undefined;
@@ -16,4 +17,19 @@ export interface ShipListType {
   timestamp: string | undefined;
   trackDirection: number | undefined;
   width: number | undefined;
+}
+
+/* 船舶符号 */
+export interface MarkOptionsType {
+  iconUrl?: string;
+  iconSize?: [number, number];
+  iconAnchor?: [number, number];
+}
+
+/* 菜单Item类型 */
+export interface dropdownItemType {
+  label: string;
+  key: string | number;
+  disabled?: true;
+  icon?: () => void;
 }

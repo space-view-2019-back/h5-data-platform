@@ -1,6 +1,9 @@
 <template>
   <div id="map">
-    <div class="lnglat" v-show="lng">经度 : {{ lng }} , 纬度 : {{ lat }}</div>
+    <div class="lnglat" v-show="lng">
+      <span>{{ lat }}</span>
+      <span>{{ lng }}</span>
+    </div>
     <div :class="isLargeDisplay ? 'area-pc' : 'area-mobile'" v-show="area">
       <span>面积 : {{ area }}</span>
       <sup>2</sup>
@@ -83,9 +86,9 @@ export default {
         state.map.on("mousemove", ({ latlng }) => {
           clearTimeout(timer);
           timer = setTimeout(() => {
-            state.lng = latlng.lng.toString().substr(0, 7);
-            state.lat = latlng.lat.toString().substr(0, 6);
-          }, 20);
+            state.lng = (latlng.lng > 0 ? latlng.lng.toFixed(4) + '° E' : -latlng.lng.toFixed(4) + '° W');
+            state.lat = (latlng.lat > 0 ? latlng.lat.toFixed(4) + '° N' : -latlng.lat.toFixed(4) + '° S');
+          }, 12);
         });
       },
       addShpScript() {
@@ -120,6 +123,9 @@ export default {
   z-index: 1;
   .lnglat {
     position: absolute;
+    display: flex;
+    flex-direction: column;
+    // align-content: left;
     bottom: 10px;
     right: 20px;
     z-index: 999;

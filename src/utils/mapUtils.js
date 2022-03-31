@@ -46,7 +46,6 @@ const drawMark = function (_lng, _lat, map) {
 /**
  * 添加标注
  * @param {Object} map
- * @param {imgPath:string,} options
  * @param {{imgPath?:string,iconSize?:[number,number],iconAnchor?:[number,number]}} options
  */
 const drawCustomMark = function (_lng, _lat, map, options) {
@@ -252,8 +251,8 @@ const drawPolylineDecorator = function (map, polyline) {
           offset: 30, // 箭头起始位置距离线条两端的距离
           repeat: 60, // 箭头重复的间隔
           symbol: L.Symbol.arrowHead({
-            pixelSize: 4, // 箭头大小
-            headAngle: 90, // 角度
+            pixelSize: 5, // 箭头大小
+            headAngle: 75, // 角度
             polygon: false,
             pathOptions: { stroke: true, weight: 2, color: "#fff" },
           }),

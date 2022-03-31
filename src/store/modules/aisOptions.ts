@@ -10,10 +10,15 @@ export default {
     setTotalShip(state: any, value: number | null) {
       state.totalShip = value;
     },
+    //设置ais船舶数据MarkersCanvas图层信息
+    setHasShip(state: any, value: boolean) {
+      state.hasShip = value;
+    },
   },
   state: () => ({
     aisShipLayer: null, //ais船舶数据MarkersCanvas图层信息
     totalShip: null, //船舶总数
+    hasShip: false, //记录地图场景中是否存在船舶
   }),
   getters: {},
 };
