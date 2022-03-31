@@ -81,12 +81,7 @@ function addShip() {
 }
 //请求船舶数据
 function getAllShipList() {
-  const shipTypeArr = Array.from(Array(100), (v, k) => k);
-  const params = {
-    shipType: shipTypeArr,
-    shipStatus: ["staticShip", "movingShip"],
-    shipLength: [0, 500],
-  }
+  const params = {}
   const getShipListPromise = getShipList(params);
   getShipListPromise.then(res => {
     console.log(res);

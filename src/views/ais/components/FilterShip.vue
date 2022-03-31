@@ -22,9 +22,19 @@
         <div>
           <n-space justify="space-between" align="center">
             <span>最小值:</span>
-            <n-input-number v-model:value="shipLengthRange[0]" :min="0" :max="500" size="small" />
+            <n-input-number
+              v-model:value="shipLengthRange[0]"
+              :min="0"
+              :max="shipLengthRange[1]"
+              size="small"
+            />
             <span>最大值:</span>
-            <n-input-number v-model:value="shipLengthRange[1]" :min="0" :max="500" size="small" />
+            <n-input-number
+              v-model:value="shipLengthRange[1]"
+              :min="shipLengthRange[0]"
+              :max="500"
+              size="small"
+            />
           </n-space>
           <n-slider v-model:value="shipLengthRange" :step="1" range :min="0" :max="500" />
         </div>
@@ -148,6 +158,11 @@ const updateQuery = async () => {
     shipLength: toRaw(shipLengthRange.value),
     shipStatus: toRaw(shipStatusSelected.value)
   }
+  const flag = requestInterrupt(params)
+  if (flag) {
+    loading.value = false
+    return;
+  }
   const records: any = await getFilterShipList(params)//请求数据
   let total = records?.length || 0
   if (total < 1) {
@@ -197,6 +212,18 @@ function getFilterShipList(params: ParamsType) {
     })
   })
 }
+//请求参数判断
+function requestInterrupt(params: ParamsType) {
+  if (params.shipLength[1] - params.shipLength[0] < 0) {
+    window.$message.info('船舶长度输入不规范')
+    return true
+  }
+  if (params.shipType.length === 0 || params.shipStatus.length === 0) {
+    window.$message.info('暂没有符合条件的船只')
+    return true
+  }
+}
+
 </script>
 
 <style lang="scss" scoped>
