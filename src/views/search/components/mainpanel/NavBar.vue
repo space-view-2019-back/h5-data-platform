@@ -37,9 +37,9 @@ import { HomeOutline, LogOutOutline, PersonSharp, Pencil, Menu } from '@vicons/i
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 import { getToken, removeToken } from '@/utils/auth'
-import { dropdownItemType } from '../typing'
+import { DropdownItemType } from '../typing'
 
-const menuOptions = reactive<dropdownItemType[]>([
+const menuOptions = reactive<DropdownItemType[]>([
   {
     label: '遥感数据检索',
     key: 'search',
@@ -60,7 +60,7 @@ const menuOptions = reactive<dropdownItemType[]>([
     // }
   }
 ])
-const userOptions = reactive<dropdownItemType[]>([
+const userOptions = reactive<DropdownItemType[]>([
   {
     label: '用户编辑',
     key: 'editProfile',
@@ -82,33 +82,33 @@ const userOptions = reactive<dropdownItemType[]>([
   }
 ])
 //菜单切换
-const toggleMenu = (e: string) => {
+const toggleMenu = async (e: string) => {
   switch (e) {
     case 'search':
-      router.push({ path: '/search' })
+      await router.push({ path: '/search' })
       break;
     case 'ais':
-      router.push({ path: '/ais' })
+      await router.push({ path: '/ais' })
       break;
     default:
       break;
   }
 }
 const isLogin = ref<boolean>(false);
-const logout = () => {
+const logout = async () => {
   //清除登录token
   removeToken()
   isLogin.value = false;
-  router.push({ path: '/login' })
+  await router.push({ path: '/login' })
 };
 //跳转到起始点
-const goHomePosition = () => {
+const goHomePosition = async () => {
   // let map = computed(() => store.state.mapOptions.map);
   // map.value.flyTo([23.024, 114.506], 4, { duration: 1 })
-  router.push({ path: '/ais' })
+  await router.push({ path: '/ais' })
 }
-const login = () => {
-  router.push({ path: '/login' })
+const login = async () => {
+  await router.push({ path: '/login' })
 }
 onMounted(() => {
   const tokenStr = getToken();

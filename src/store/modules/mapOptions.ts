@@ -1,12 +1,50 @@
+import { LayerObjs, JsonLayerObjs } from "@/views/search/components/typing";
+import { Map, Polygon, Polyline, Rectangle } from "leaflet";
+import { imageRecordItem } from "@/utils/formatData";
+import { Commit } from "vuex";
+
+interface MapState {
+  map: Map | null;
+  lng: string;
+  lat: string;
+  area: string;
+  isShowResult: false;
+  isDrawPanel: false;
+  isFilterPanel: false;
+  polygon: [number, number][];
+  imageRecords: imageRecordItem[];
+  checkedImageKeys: string[];
+  layerObjs: LayerObjs;
+  drawLayerObjs: Array<Polygon | Polyline | Rectangle | any>;
+  jsonLayerObjs: JsonLayerObjs;
+  satelliteId: string;
+  dateRange: string[];
+  cloudPercent: number;
+  imageTotal: number;
+  currentPage: number;
+  pageSize: number;
+}
+
 export default {
   namespaced: true,
   actions: {
-    // searchImage(context: any, value: any) {
-    //   setTimeout(() => {
-    //     context.commit('toggleShowResult', value)
-    //     // context.commit('hiddenShowLoading', false)
-    //   }, 1500);
-    // }
+    addRoiResult(
+      { commit }: { commit: Commit },
+      { points, drawLayerObjsNew, area }: any
+    ) {
+      commit("setArea", area); //存储感兴趣区域面积
+      commit("addPointsArr", points); //存储感兴趣区域点集合，用于空间查询
+      commit("addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
+    },
+    addImageResult(
+      { commit }: any,
+      { formatImages, imageTotal, jsonLayerObjsNew, isShowResult }: any
+    ) {
+      commit("addImageRecords", formatImages); //更新影像存储结果
+      commit("updateImageTotal", imageTotal); //更新影像总数
+      commit("addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据
+      commit("setShowResult", isShowResult); //显示查询结果面板
+    },
   },
   mutations: {
     //更新map
@@ -18,11 +56,11 @@ export default {
       state.area = value;
     },
     //影像搜索结果面板显示与隐藏
-    toggleShowResult(state: any, value: boolean) {
-      if (value !== undefined) {
-        state.isShowResult = value;
+    setShowResult(state: any, value: boolean | undefined) {
+      if (value === undefined) {
+        return;
       } else {
-        state.isShowResult = !state.isShowResult;
+        state.isShowResult = value;
       }
     },
     //感兴趣区域绘制面板显示与隐藏
@@ -179,7 +217,8 @@ export default {
       state.cloudPercent = 100; //初始化云量
     },
   },
-  state: () => ({
+
+  state: (): MapState => ({
     map: null, //leaflet地图实例
     lng: "", //右下角经度
     lat: "", //右下角纬度
@@ -189,16 +228,12 @@ export default {
     isFilterPanel: false, //显示影像过滤条件面板
     polygon: [], //多边形(矩形、缓冲区、shp\kml)查询坐标集合
     imageRecords: [], //影像查询结果
-    imageRecordsByFilter: [], //过滤后的影像查询结果
-    isFilterImageRecords: false, //是否过滤影像查询结果
     checkedImageKeys: [], //手动选中的key值,初始值为全不选
     layerObjs: {}, //添加到leaflet中的影像瓦片对象
     drawLayerObjs: [], //添加到leaflet中的用于查询的polygon图层对象
     jsonLayerObjs: {}, //添加到leaflet中的影像轮廓图层对象
-    jsonLayerObjsByFilter: {}, //只存储上次删掉之后的image图层轮廓对象
-    satelliteId: "9", //默认选中的卫星产品种类
-    // dateRange: ["2007-06-02", "2022-02-28"], //默认日期范围
-    dateRange: [], //默认日期范围
+    satelliteId: "15", //默认选中的卫星产品种类
+    dateRange: [], //默认日期范围,如["2007-06-02", "2022-02-28"]
     cloudPercent: 100, //云量
     imageTotal: 0, //影像总数
     currentPage: 1, //默认当前页

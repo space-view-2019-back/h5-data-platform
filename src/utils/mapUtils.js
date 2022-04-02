@@ -182,16 +182,12 @@ const pointRectBuffer2 = function (map, lng, lat, width, height) {
  * 一般算法，面积在任何地方都相等
  * 点缓冲区，返回矩形map, lng, lat, width, height
  * @param {Object} map
- * @param {number} lng
- * @param {number} lat
- * @param {number} width
- * @param {number} height
  */
-const pointRectBuffer = function (map, lng, lat, width, height) {
+const pointRectBuffer = function (map, { lng, lat, width, height }) {
   return new Promise(function (resolve) {
     initDraw(map);
     let latlngs;
-    let drawLayerObjs = [];
+    let drawLayerObjsNew = [];
     //在经线上，纬度每差1度,实地距离大约为111.32千米。即距离差1km，纬度相差1/111.32度
     //在纬线上，经度每差1度,实际距离为111.32×cosθ千米。即经度差1km，纬度差1/(111.32*cosθ),θ代表纬度
     let diffLat = height / 111.32;
@@ -207,7 +203,7 @@ const pointRectBuffer = function (map, lng, lat, width, height) {
       weight: 2.5,
     });
     rectangle.addTo(map);
-    drawLayerObjs.push(rectangle);
+    drawLayerObjsNew.push(rectangle);
     let points = latlngsToCoordinates(rectangle._latlngs[0]);
     let pointsReverse = cloneDeep(points);
     reverseLatlng(pointsReverse);
@@ -215,7 +211,7 @@ const pointRectBuffer = function (map, lng, lat, width, height) {
     let area = calArea(pointsReverse);
     let bounds = rectangle.getBounds();
     map.fitBounds(bounds);
-    resolve({ points, drawLayerObjs, area });
+    resolve({ points, drawLayerObjsNew, area });
   });
 };
 
@@ -281,7 +277,7 @@ const drawPolygon = function (map) {
   return new Promise(function (resolve) {
     initDraw(map);
     L.DomUtil.addClass(map._container, "leaflet-cursor-pointer"); //画图时，修改鼠标样式为自定义的图片样式
-    let drawLayerObjs = [];
+    let drawLayerObjsNew = [];
     let points = [];
     let tempPolygon; //临时多边形
     let lines = new L.polyline([], {
@@ -309,7 +305,7 @@ const drawPolygon = function (map) {
         fillOpacity: 1,
         interactive: false,
       });
-      drawLayerObjs.push(pointLayer);
+      drawLayerObjsNew.push(pointLayer);
       map.addLayer(pointLayer);
     }
 
@@ -336,12 +332,12 @@ const drawPolygon = function (map) {
       let drawLayerObj = L.polygon([points], {
         interactive: false,
       }).addTo(map);
-      drawLayerObjs.push(lines, tempLines, drawLayerObj);
+      drawLayerObjsNew.push(lines, tempLines, drawLayerObj);
       let lastPoint = cloneDeep(points.pop());
       points.unshift(lastPoint);
       let area = calArea(points);
       reverseLatlng(points); //反转经纬度为纬经度
-      resolve({ points, drawLayerObjs, area });
+      resolve({ points, drawLayerObjsNew, area });
       points = [];
       lines = new L.polyline([]);
       map.off("click"); //点击地图
@@ -424,7 +420,7 @@ const drawRectangle = function (mapv) {
   return new Promise(function (resolve) {
     const map = mapv;
     initDraw(map);
-    let drawLayerObjs = [];
+    let drawLayerObjsNew = [];
     L.DomUtil.addClass(map._container, "leaflet-cursor-pointer");
     let rectangle;
     let tmprec;
@@ -471,7 +467,7 @@ const drawRectangle = function (mapv) {
         fillOpacity: 0.2,
         weight: 2.5,
       });
-      drawLayerObjs.push(rectangle);
+      drawLayerObjsNew.push(rectangle);
       rectangle.addTo(map);
       map.off("click"); //点击地图
       map.off("dblclick"); //双击完成
@@ -482,7 +478,7 @@ const drawRectangle = function (mapv) {
       let tempPoints = cloneDeep(points);
       reverseLatlng(tempPoints);
       let area = calArea(tempPoints);
-      resolve({ points, drawLayerObjs, area });
+      resolve({ points, drawLayerObjsNew, area });
       //调整view范围
       // map.fitBounds(latlngs)
     }
@@ -562,7 +558,7 @@ const filterJsonLayer = function (
  */
 const addKml = function (file, map) {
   return new Promise(function (resolve) {
-    let drawLayerObjs = [];
+    let drawLayerObjsNew = [];
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -573,7 +569,7 @@ const addKml = function (file, map) {
           const kml = parser.parseFromString(kmltext, "text/xml");
           const track = new L.KML(kml);
           let points = latlngsToCoordinates(track.latLngs);
-          drawLayerObjs.push(track);
+          drawLayerObjsNew.push(track);
           let multiPolygon = splitPolygon(points);
           let pointsReverse = cloneDeep(points);
           reverseLatlng(pointsReverse);
@@ -581,7 +577,7 @@ const addKml = function (file, map) {
           console.log(multiPolygon);
           console.log(multiPolygonReverse);
           let area = calMultiPolygonArea(multiPolygonReverse);
-          resolve({ points: multiPolygon, drawLayerObjs, area });
+          resolve({ points: multiPolygon, drawLayerObjsNew, area });
           map.addLayer(track);
           // Adjust map to show the kml
           const bounds = track.getBounds();
@@ -599,18 +595,18 @@ const addKml = function (file, map) {
  */
 const addShapefile = function (file, map) {
   return new Promise(function (resolve) {
-    let drawLayerObjs = [];
+    let drawLayerObjsNew = [];
     const reader = new FileReader();
     reader.onload = function (e) {
       let shpfile = new L.Shapefile(e.target.result, { isArrayBufer: true });
-      drawLayerObjs.push(shpfile);
+      drawLayerObjsNew.push(shpfile);
       setTimeout(() => {
         for (let key in shpfile._layers) {
           let points = shpfile._layers[key].feature.geometry.coordinates[0];
           let pointsReverse = cloneDeep(points);
           reverseLatlng(pointsReverse);
           let area = calArea(points);
-          resolve({ points, drawLayerObjs, area });
+          resolve({ points, drawLayerObjsNew, area });
           return;
         }
       }, 0);

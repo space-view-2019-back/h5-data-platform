@@ -29,9 +29,9 @@ import { Menu, PersonSharp, Pencil, } from '@vicons/ionicons5'
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from '@/router';
 import { getToken, removeToken } from '@/utils/auth'
-import { dropdownItemType } from './typing'
+import { DropdownItemType } from './typing'
 
-const menuOptions = ref<dropdownItemType[]>([
+const menuOptions = ref<DropdownItemType[]>([
   {
     label: '遥感数据检索',
     key: 'search',
@@ -52,7 +52,7 @@ const menuOptions = ref<dropdownItemType[]>([
     // }
   }
 ])
-const userOptions = ref<dropdownItemType[]>([
+const userOptions = ref<DropdownItemType[]>([
   {
     label: '用户编辑',
     key: 'search',
@@ -74,13 +74,13 @@ const userOptions = ref<dropdownItemType[]>([
   }
 ])
 //菜单切换
-const toggleMenu = (e: string) => {
+const toggleMenu = async (e: string) => {
   switch (e) {
     case 'search':
-      router.push({ path: '/search' })
+      await router.push({ path: '/search' })
       break;
     case 'ais':
-      router.push({ path: '/ais' })
+      await router.push({ path: '/ais' })
       break;
     default:
       break;
@@ -88,14 +88,14 @@ const toggleMenu = (e: string) => {
 }
 const isLogin = ref<boolean>(false);
 //登录切换菜单
-const logout = () => {
+const logout = async () => {
   //清除登录token
   removeToken()
   isLogin.value = false;
-  router.push({ path: '/login' })
+  await router.push({ path: '/login' })
 };
-const login = () => {
-  router.push({ path: '/login' })
+const login = async () => {
+  await router.push({ path: '/login' })
 }
 onMounted(() => {
   const tokenStr = getToken();

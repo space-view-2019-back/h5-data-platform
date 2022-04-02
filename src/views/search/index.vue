@@ -3,40 +3,23 @@
     <Map />
     <main-panel class="main-panel" />
     <div v-if="isLargeDisplay" class="logo">
-      <img src="@/assets/img/qxsj-logo.ace19e7b.png" alt />
+      <img src="@/assets/img/qxsj-logo.ace19e7b.png" />
     </div>
-    <!-- <ais class="ais-demo" /> -->
   </div>
 </template>
 
-<script>
-import { useMessage, NDialog } from "naive-ui";
+<script lang="ts" setup>
 import Map from "@/components/Map.vue";
 import MainPanel from "./components/MainPanel.vue";
 import { onBeforeUnmount } from "vue";
 import { useStore } from 'vuex'
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-// import Ais from "./components/Ais.vue";
 
-export default {
-  components: {
-    useMessage,
-    NDialog,
-    Map,
-    MainPanel,
-    // Ais
-  },
-  setup() {
-    const { isLargeDisplay } = useIsLargeDisplay();
-    const store = useStore()
-    onBeforeUnmount(() => {
-      store.commit('mapOptions/deleteAll')
-    })
-    return {
-      isLargeDisplay,
-    };
-  },
-};
+const { isLargeDisplay } = useIsLargeDisplay();
+const store = useStore()
+onBeforeUnmount(() => {
+  store.commit('mapOptions/deleteAll')
+})
 </script>
 
 <style lang="scss" scoped>

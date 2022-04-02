@@ -24,84 +24,68 @@
   </div>
 </template>
 
-<script>
-import { reactive, onMounted, toRefs, h } from "vue";
+<script lang="ts" setup>
+import { toRaw, ref, computed, h } from "vue";
 import { NDropdown, NInput, NIcon } from "naive-ui";
+import { useStore } from 'vuex'
 import { Search } from '@vicons/ionicons5'
 import { LocationOutline } from "@vicons/ionicons5";
 import { getAddressList } from '@/api/search'
-import useMap from '@/hooks/useMap'
 import mapUtils from "@/utils/mapUtils.js";
 
-export default {
-  name: "SearchBar",
-  components: { NDropdown, NInput, NIcon, Search, LocationOutline },
-  setup(props) {
-    const { map } = useMap();
-    const state = reactive({
-      searchValue: null,//地址搜索关键词
-      searchShow: false,
-      userAddress: [],
-      options: [],
-      map,
-      showDropdown: false,//搜索地址结果面板
-      timeout: null,//地址搜索防抖
-    });
-    const methods = {
-      //搜索框内容变化时触发
-      input() {
-        //地理编码查询
-        clearTimeout(state.timeout)
-        state.timeout = setTimeout(async () => {
-          let res = await getAddressList(state.searchValue);
-          state.userAddress = [];
-          if (res && res.lineData != null) {
-            state.userAddress = res.lineData
-          } else if (res && res.pois) {
-            state.userAddress = res.pois
-          }
-          state.options = []
-          if (state.userAddress.length >= 1) {
-            state.showDropdown = true
-            state.userAddress.forEach(item => {
-              state.options.push({
-                label: item.name + ' , ' + item.address,
-                key: item.lonlat,
-                icon: () => {
-                  return h(NIcon, null, {
-                    default: () => h(LocationOutline)
-                  })
+const store = useStore()
+const map = computed(() => store.state.mapOptions.map);
+const searchValue = ref<string>('')
+let userAddress: any[] = []
+const options = ref<any[]>([])
+const showDropdown = ref<boolean>(false)
+let timeout: NodeJS.Timeout
 
-                }
-              })
-            });
-          } else if (state.searchValue) {
-            window.$message.warning('要搜索的地址不存在 ！');
-            state.showDropdown = false;
-          } else {
-            state.showDropdown = false;
+//搜索框内容变化时触发
+const input = () => {
+  //地理编码查询
+  clearTimeout(timeout)
+  timeout = setTimeout(async () => {
+    let res = await getAddressList(searchValue.value);
+    userAddress = [];
+    if (res && res.lineData != null) {
+      userAddress = res.lineData
+    } else if (res && res.pois) {
+      userAddress = res.pois
+    }
+    options.value = []
+    if (userAddress.length >= 1) {
+      showDropdown.value = true
+      userAddress.forEach(item => {
+        options.value.push({
+          label: item.name + ' , ' + item.address,
+          key: item.lonlat,
+          icon: () => {
+            return h(NIcon, null, {
+              default: () => h(LocationOutline)
+            })
           }
-        }, 300)
-      },
-      //点击地址条目，跳转,画点标注
-      goAddress(value) {
-        state.options = [];
-        state.showDropdown = false;
-        mapUtils.removeDrawLayer(state.map);
-        let lnglat = value.split(',');
-        let lng = Number(lnglat[0]);
-        let lat = Number(lnglat[1]);
-        mapUtils.drawMark(lng, lat, state.map)
-        state.map.flyTo({ lng, lat }, 13, { duration: 2 });
-      }
-    };
-    onMounted(() => { });
-    return {
-      ...toRefs(state),
-      ...methods,
-    };
-  },
-};
+        })
+      });
+    } else if (searchValue.value) {
+      window.$message.warning('要搜索的地址不存在 ！');
+      showDropdown.value = false;
+    } else {
+      showDropdown.value = false;
+    }
+  }, 300)
+}
+//点击地址条目，跳转,画点标注
+const goAddress = (value: string) => {
+  options.value = [];
+  showDropdown.value = false;
+  // mapUtils.removeDrawLayer(toRaw(map.value),);
+  let lnglat = value.split(',');
+  let lng = Number(lnglat[0]);
+  let lat = Number(lnglat[1]);
+  mapUtils.drawMark(lng, lat, toRaw(map.value))
+  map.value.flyTo({ lng, lat }, 13, { duration: 2 });
+}
 </script>
 
 <style lang="scss" scoped>

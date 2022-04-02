@@ -9,24 +9,14 @@
   </div>
 </template>
 
-<script>
-import { reactive, onMounted, toRefs } from "vue";
+<script lang="ts" setup>
 import NavBar from "./mainpanel/NavBar.vue";
 import FootBar from "./mainpanel/FootBar.vue";
 import SearchBar from "./mainpanel/SearchBar.vue";
 import ResultsPanel from "./mainpanel/ResultsPanel.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-export default {
-  components: { FootBar, SearchBar, ResultsPanel, NavBar },
-  name: "MainPanel",
-  setup() {
-    const { isLargeDisplay } = useIsLargeDisplay();
-    onMounted(() => { });
-    return {
-      isLargeDisplay,
-    };
-  },
-};
+
+const { isLargeDisplay } = useIsLargeDisplay();
 </script>
 
 <style lang="scss" scoped>

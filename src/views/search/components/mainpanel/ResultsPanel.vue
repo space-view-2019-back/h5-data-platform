@@ -37,11 +37,20 @@
       </div>-->
     </n-collapse-transition>
     <!-- 折叠结果开关 -->
-    <div
-      class="fold-results"
-      v-if="isShowResult"
-      @click="toggleFoldResults"
-    >{{ isFoldResult ? '↑↑↑ 折叠结果' : '↓↓↓ 展开结果' }}</div>
+    <div class="fold-results" v-if="isShowResult" @click="toggleFoldResults">
+      <div v-if="isFoldResult" class="common-flex">
+        <n-icon size="22">
+          <FoldUp />
+        </n-icon>
+        <span class="m-l-10px">折叠结果</span>
+      </div>
+      <div v-else class="common-flex">
+        <n-icon size="22">
+          <FoldDown />
+        </n-icon>
+        <span class="m-l-10px">展开结果</span>
+      </div>
+    </div>
     <!-- 蒙板 -->
     <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
   </div>
@@ -51,12 +60,12 @@
 import { reactive, toRefs, computed, h, watch, toRaw, onMounted, onBeforeUnmount } from "vue";
 import { useStore } from "vuex";
 import router from "@/router";
-import { NDataTable, NButton, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
+import { NDataTable, NButton, NIcon, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import { getloadImgUrl } from '@/api/search'
 import globalVariable from "@/utils/globalVariable";
-import { Eye, Download } from '@vicons/tabler'
+import { Eye, Download, FoldUp, FoldDown } from '@vicons/tabler'
 import { formatImageRecords } from '@/utils/formatData'
 import http from '@/utils/http'
 import bus from "@/utils/bus";
@@ -76,7 +85,10 @@ export default {
     Eye,
     Download,
     NImage,
-    NPagination
+    NIcon,
+    NPagination,
+    FoldUp,
+    FoldDown
   },
   setup() {
     const store = useStore();

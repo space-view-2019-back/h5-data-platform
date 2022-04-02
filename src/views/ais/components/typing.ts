@@ -28,7 +28,7 @@ export interface MarkOptionsType {
 }
 
 /* 菜单Item类型 */
-export interface dropdownItemType {
+export interface DropdownItemType {
   label: string;
   key: string | number;
   disabled?: true;

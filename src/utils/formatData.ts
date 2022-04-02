@@ -1,3 +1,8 @@
+export interface ImageRecordMetadata {
+  name: string;
+  value: string;
+}
+
 export interface imageRecordItem {
   canDownload: boolean;
   centerLatitude: number;
@@ -20,7 +25,7 @@ export interface imageRecordItem {
   sensor: string;
   solarElevation: number;
   watchType: string;
-  metadata?: any[];
+  metadata?: ImageRecordMetadata[];
 }
 
 export function formatImageRecords(
