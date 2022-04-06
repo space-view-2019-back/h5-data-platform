@@ -5,6 +5,7 @@
         <span>选择卫星</span>
         <div>
           <n-tree-select
+            multiple
             checkable
             clearable
             check-strategy="child"

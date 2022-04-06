@@ -1,6 +1,12 @@
 export default {
   namespaced: true,
-  actions: {},
+  actions: {
+    clearAisLayer({ commit }: any) {
+      commit("setAisShipLayer", null);
+      commit("setTotalShip", null);
+      commit("setHasShip", null);
+    },
+  },
   mutations: {
     //设置ais船舶数据MarkersCanvas图层信息
     setAisShipLayer(state: any, value: any) {

@@ -5,25 +5,18 @@
   </div>
 </template>
 
-<script>
+<script lang="ts" setup>
+import { onBeforeUnmount } from "vue";
+import { useStore } from 'vuex'
 import Map from "@/components/Map.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-import NavBar from "./components/NavBar.vue";
 import MainPanel from "./components/MainPanel.vue";
 
-export default {
-  components: {
-    Map,
-    NavBar,
-    MainPanel
-  },
-  setup() {
-    const { isLargeDisplay } = useIsLargeDisplay();
-    return {
-      isLargeDisplay,
-    };
-  },
-};
+const { isLargeDisplay } = useIsLargeDisplay();
+const store = useStore()
+onBeforeUnmount(() => {
+  store.dispatch('aisOptions/clearAisLayer')
+})
 </script>
 
 <style lang="scss" scoped>
