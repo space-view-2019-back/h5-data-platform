@@ -17,7 +17,7 @@ interface MapState {
   layerObjs: LayerObjs;
   drawLayerObjs: Array<Polygon | Polyline | Rectangle | any>;
   jsonLayerObjs: JsonLayerObjs;
-  satelliteId: string;
+  satelliteId: string[];
   dateRange: string[];
   cloudPercent: number;
   imageTotal: number;
@@ -161,7 +161,7 @@ export default {
       state.jsonLayerObjsByFilter = value;
     },
     //更新卫星产品id
-    updateSatelliteId(state: any, value: string) {
+    updateSatelliteId(state: any, value: string[]) {
       state.satelliteId = value;
     },
     //更新日期范围
@@ -211,7 +211,7 @@ export default {
       state.jsonLayerObjs = {}; //清空leaflet中的影像轮廓图层对象
       state.jsonLayerObjsByFilter = {}; //清空上次删掉之后的影像图层轮廓对象
       state.isShowResult = false; //关闭影像结果展示面板
-      state.satelliteId = "9"; //重置默认选中的卫星产品种类
+      state.satelliteId = []; //重置默认选中的卫星产品种类
       state.imageTotal = 0; //重置影像总数
       state.dateRange = []; //初始化日期范围
       state.cloudPercent = 100; //初始化云量
@@ -232,7 +232,7 @@ export default {
     layerObjs: {}, //添加到leaflet中的影像瓦片对象
     drawLayerObjs: [], //添加到leaflet中的用于查询的polygon图层对象
     jsonLayerObjs: {}, //添加到leaflet中的影像轮廓图层对象
-    satelliteId: "15", //默认选中的卫星产品种类
+    satelliteId: [], //默认选中的卫星产品种类
     dateRange: [], //默认日期范围,如["2007-06-02", "2022-02-28"]
     cloudPercent: 100, //云量
     imageTotal: 0, //影像总数

@@ -154,6 +154,7 @@ const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添
 const removable = computed(() => {
   return drawLayerObjs.value.length || Object.keys(layerObjs.value).length
 })//重置按钮是否激活
+const hasSatelliteId = computed(() => store.state.mapOptions.satelliteId.length > 0)//重置按钮是否激活
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
 const isShowModal = ref<boolean>(false);
 const isShowBufferBox = ref<boolean>(false);
@@ -244,6 +245,10 @@ const handleFileSelect = async (data: { fileList: UploadFileInfo[] }) => {
 //执行查询
 const query = async () => {
   if (!hasPolygon.value) return;
+  if (!hasSatelliteId.value) {
+    window.$message.warning('请在过滤条件中选择卫星数据集')
+    return
+  }
   store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
   isLoading.value = true;
   const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search';

@@ -28,10 +28,25 @@ export default defineConfig({
     },
   },
   build: {
+    minify: "terser",
+    terserOptions: {
+      compress: {
+        //生产环境时移除console
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
     // 指定输出路径，默认'dist'
     outDir: "dist",
     // 指定生成静态资源的存放路径(相对于build.outDir)
     assetsDir: "assets",
+    // terserOptions: {
+    //   compress: {
+    //     //生产环境时移除console
+    //     // drop_console: true,
+    //     // drop_debugger: true,
+    //   },
+    // },
     rollupOptions: {
       output: {
         manualChunks(id) {
