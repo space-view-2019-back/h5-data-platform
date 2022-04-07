@@ -1,16 +1,16 @@
 <template>
   <div class="footbar">
+    <div class="filter" @click="isFilter" :class="[isFilterPanel ? 'active' : 'notactive']">
+      <n-icon size="18">
+        <Filter />
+      </n-icon>
+      <span class="filter-title">查询条件</span>
+    </div>
     <div class="interest-area" @click="isIntArea" :class="[isDrawPanel ? 'active' : 'notactive']">
       <n-icon size="22">
         <draw-polygon />
       </n-icon>
       <span class="interest-area-title">选择区域</span>
-    </div>
-    <div class="filter" @click="isFilter" :class="[isFilterPanel ? 'active' : 'notactive']">
-      <n-icon size="18">
-        <Filter />
-      </n-icon>
-      <span class="filter-title">过滤条件</span>
     </div>
   </div>
   <!-- 选择区域面板 -->

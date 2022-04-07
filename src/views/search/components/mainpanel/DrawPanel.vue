@@ -94,7 +94,7 @@
       </n-icon>
       <span>重置</span>
     </div>
-    <div :class="[hasPolygon ? 'active-search' : 'deactive-search']">
+    <div class="active-search">
       <n-button :disabled="!hasPolygon" strong secondary round type="primary" @click="query">查询</n-button>
     </div>
   </div>
@@ -154,7 +154,9 @@ const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添
 const removable = computed(() => {
   return drawLayerObjs.value.length || Object.keys(layerObjs.value).length
 })//重置按钮是否激活
-const hasSatelliteId = computed(() => store.state.mapOptions.satelliteId.length > 0)//重置按钮是否激活
+const hasSatelliteId = computed(() => {
+  return store.state.mapOptions.satelliteId.length > 0 || store.state.mapOptions.satelliteId > 0
+})//重置按钮是否激活
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
 const isShowModal = ref<boolean>(false);
 const isShowBufferBox = ref<boolean>(false);
@@ -224,6 +226,7 @@ const delAll = () => {
   delAllLayers()
   store.commit('mapOptions/deleteAll')//清空vuex中保存的相关数据
   bus.$emit('updateDateRange')//更新默认日期范围
+  bus.$emit('resetProductOptions')//更新卫星多选状态
 }
 //导入kml或shp
 const uploadClick = () => {
@@ -246,7 +249,7 @@ const handleFileSelect = async (data: { fileList: UploadFileInfo[] }) => {
 const query = async () => {
   if (!hasPolygon.value) return;
   if (!hasSatelliteId.value) {
-    window.$message.warning('请在过滤条件中选择卫星数据集')
+    window.$message.warning('请在查询条件中选择卫星数据集')
     return
   }
   store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
@@ -259,7 +262,7 @@ const query = async () => {
     console.log(images);
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)
     mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)
-    let formatImages = formatImageRecords(images.info.records);//格式化数据
+    const formatImages = formatImageRecords(images.info.records);//格式化数据
     console.log(formatImages);
     if (!formatImages.length) {
       window.$message.info('该区域无数据，请选中其它区域。')
@@ -365,7 +368,6 @@ function delAllLayers() {
     }
   }
   .active-search {
-    pointer-events: auto;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -381,7 +383,6 @@ function delAllLayers() {
     }
   }
   .deactive-search {
-    // pointer-events: none;
     display: flex;
     justify-content: center;
     align-items: center;

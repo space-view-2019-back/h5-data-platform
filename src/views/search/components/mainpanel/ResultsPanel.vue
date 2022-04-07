@@ -167,7 +167,7 @@ export default {
               width: '30',
             },
             {
-              default: () => row.imageDate?.split(' ')[0]
+              default: () => row.imageDate ? row.imageDate.split(' ')[0] : '-'
             }
           )
         }
@@ -183,7 +183,7 @@ export default {
               width: '30',
             },
             {
-              default: () => row.cloudPercent + '%'
+              default: () => row.cloudPercent ? row.cloudPercent + '%' : '-'
             }
           )
         }
@@ -365,7 +365,7 @@ export default {
       //执行查询
       async query() {
         console.log(geometryQueryParms.value);
-        const url = globalVariable.baseUrl.dataPlatform + '/search';
+        const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search';
         try {
           mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
           mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除加载的瓦片图层
@@ -509,6 +509,7 @@ export default {
       text-align: center;
       padding: 1px 5px !important;
       min-width: 80px;
+      min-height: 79px;
       background-color: rgb(228, 228, 228) !important;
     }
   }

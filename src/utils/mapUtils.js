@@ -661,10 +661,6 @@ const addGeoJSON = function (imageRecords, map) {
                 <a href="${
                   imageRecord.imagePath || ""
                 }"  target="_blank">预览</a>
-                <a href="${
-                  imageRecord.downloadUrl || ""
-                }"  target="tempiframe">下载</a>
-                <iframe name="tempiframe" style="display:none;"></iframe>
               </div>
             </td>
             <td class="title"  style="height:52px; width:65px">数据名</td>

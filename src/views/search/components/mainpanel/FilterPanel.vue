@@ -5,12 +5,13 @@
         <span>选择卫星</span>
         <div>
           <n-tree-select
-            multiple
+            :multiple="isMultiple"
             checkable
             clearable
             check-strategy="child"
             placeholder="卫星选择"
             :value="satelliteId"
+            max-tag-count="responsive"
             :options="productOptions"
             @update:value="handleProductType"
           />
@@ -126,13 +127,20 @@
       </div>-->
     </div>
     <div class="filter-footer">
-      <n-button strong secondary round type="primary" @click="updateQuery">更新查询结果</n-button>
+      <n-button
+        :disabled="!hasImageRecords"
+        strong
+        secondary
+        round
+        type="primary"
+        @click="updateQuery"
+      >更新查询结果</n-button>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onBeforeMount, onBeforeUnmount, ref, computed, toRaw } from "vue";
+import { onBeforeMount, onBeforeUnmount, ref, computed, toRaw, watch } from "vue";
 import { useStore } from "vuex";
 import {
   NConfigProvider,
@@ -151,11 +159,14 @@ import { getDataList } from "@/api/search";
 import { formatImageRecords } from '@/utils/formatData'
 import http from '@/utils/http'
 import bus from "@/utils/bus";
-
+import { cloneDeep } from 'lodash'
+import { formatProductOptions } from '@/utils/formatData'
 interface ProductOptionsType {
   children?: ProductOptionsType[],
-  key: string;
+  key: string | number;
   label: string;
+  multiple?: boolean;
+  disabled?: boolean;
 }
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
@@ -164,14 +175,75 @@ const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到le
 const satelliteId = computed(() => store.state.mapOptions.satelliteId);//卫星id
 const cloudPercent = computed(() => store.state.mapOptions.cloudPercent);//云量
 const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
-const productOptions = ref<ProductOptionsType[]>([])
 const dateRange = ref<null | number[] | any>(null)
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
-
+const hasImageRecords = computed(() => store.state.mapOptions.imageRecords.length > 0);
+const isMultiple = ref<boolean>(true)
+const productOptions = ref<ProductOptionsType[]>([])
+const productOptionsCopy = ref<ProductOptionsType[]>([])
 //更新卫星ID
-const handleProductType = (satelliteId: string) => {
-  console.log(satelliteId)
+const handleProductType = (satelliteId: string[] | string | null) => {
+  console.log(satelliteId);
+  if (isMultiple.value) {
+    //多选时,satelliteId的值为string[]或[]
+    //判断是否存在单选数据
+    const isOtherData = (satelliteId as string[]).some(item => {
+      return item?.split('-')[1] === 'false';
+    });
+    if (isOtherData) {
+      //存在单选数据
+      satelliteId = (satelliteId as string[])[0]
+      // store.commit('mapOptions/updateIsMultiple', false)
+      isMultiple.value = false
+      let currentFatherKey = satelliteId.split("-")[0]
+      //设置其他的不可选
+      productOptions.value.forEach(item => {
+        if (item.key !== currentFatherKey) {
+          item.disabled = true
+          item.children = []
+        }
+      })
+    } else if ((satelliteId as string[]).length > 0) {
+      //多选数据,设置其他不可选
+      let satelliteIdStr = (satelliteId as string[])[0]
+      let currentFatherKey = satelliteIdStr.split("-")[0]
+      // store.commit('mapOptions/updateIsMultiple', true)
+      isMultiple.value = true
+      //设置其他的不可选
+      productOptions.value.forEach(item => {
+        if (item.key !== currentFatherKey) {
+          item.disabled = true
+          item.children = []
+        }
+      })
+    } else {
+      //清空时
+      resetProductOptions()
+    }
+  } else {
+    //单选时,satelliteId的值为string或null
+    if (satelliteId === null) {
+      //清空时
+      resetProductOptions()
+    } else if (!!satelliteId) {
+      //选择单选数据时候，别的数据都不可选
+      // store.commit('mapOptions/updateIsMultiple', false)
+      isMultiple.value = false
+      let currentFatherKey = (satelliteId as string).split("-")[0]
+      //设置其他的不可选
+      productOptions.value.forEach(item => {
+        if (item.key !== currentFatherKey) {
+          item.disabled = true
+          item.children = []
+        }
+      })
+    }
+  }
   store.commit('mapOptions/updateSatelliteId', satelliteId)
+}
+const resetProductOptions = () => {
+  isMultiple.value = true
+  productOptions.value = cloneDeep(productOptionsCopy.value)
 }
 //日期只能选过去的日期
 const disablePreviousDate = (ts: number) => {
@@ -228,11 +300,16 @@ onBeforeMount(() => {
   const productOptionsPromise = getDataList();
   productOptionsPromise.then(res => {
     productOptions.value = res?.info || [];
+    console.log(productOptions.value);
+    formatProductOptions(productOptions.value)
+    productOptionsCopy.value = cloneDeep(productOptions.value)
   })
   bus.$on("updateDateRange", () => dateRange.value = null)
+  bus.$on('resetProductOptions', resetProductOptions)//更新卫星多选状态
 });
 onBeforeUnmount(() => {
   bus.$off("updateDateRange");
+  bus.$off('resetProductOptions')//更新卫星多选状态
 });
 </script>
 
@@ -293,7 +370,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #00bfbf;
+  background-color: #fff;
   height: 48px;
   .n-button {
     color: #fff;

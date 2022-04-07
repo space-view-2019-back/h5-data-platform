@@ -61,3 +61,22 @@ export function formatImageRecords(
   });
   return imageRecords;
 }
+
+/* 格式化卫星数据集 */
+interface ProductOptionsType {
+  children?: ProductOptionsType[];
+  key: string | number;
+  label: string;
+  multiple?: boolean;
+  disabled?: boolean;
+}
+export function formatProductOptions(
+  productOptions: ProductOptionsType[]
+): ProductOptionsType[] {
+  productOptions.forEach((item) => {
+    item.children?.forEach((itemChild) => {
+      itemChild.key = item.key + "-" + item.multiple + "-" + itemChild.key;
+    });
+  });
+  return productOptions;
+}

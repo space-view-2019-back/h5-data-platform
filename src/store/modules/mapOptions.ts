@@ -17,7 +17,7 @@ interface MapState {
   layerObjs: LayerObjs;
   drawLayerObjs: Array<Polygon | Polyline | Rectangle | any>;
   jsonLayerObjs: JsonLayerObjs;
-  satelliteId: string[];
+  satelliteId: string[] | string | null;
   dateRange: string[];
   cloudPercent: number;
   imageTotal: number;
@@ -240,8 +240,21 @@ export default {
     pageSize: 10, //默认分页大小
   }),
   getters: {
+    satelliteIdsQuery(state: any) {
+      let satelliteIdsType = typeof state.satelliteId;
+      if (satelliteIdsType === "string") {
+        let satelliteId = state.satelliteId.split("-")[2];
+        return [satelliteId];
+      } else {
+        let satelliteId: any[] = [];
+        state.satelliteId.forEach((item: string) => {
+          satelliteId.push(item.split("-")[2]);
+        });
+        return satelliteId;
+      }
+    },
     //搜索影像的请求参数
-    geometryQueryParms(state: any) {
+    geometryQueryParms(state: any, getters: any) {
       let geoJsonStr = "";
       if (state.polygon[0]) {
         if (isNaN(state.polygon[0][0])) {
@@ -264,7 +277,7 @@ export default {
           size: state.pageSize,
           current: state.currentPage,
         },
-        satelliteId: state.satelliteId,
+        satelliteIds: getters.satelliteIdsQuery,
         startTime: state.dateRange ? state.dateRange[0] : "",
         endTime: state.dateRange ? state.dateRange[1] : "",
         cloudPercent: state.cloudPercent || 100,
