@@ -4,7 +4,7 @@ import "leaflet-draw/dist/leaflet.draw.css";
 import bus from "@/utils/bus.js";
 import "proj4leaflet";
 import { cloneDeep } from "lodash";
-// import * as turf from '@turf/turf'
+import markImgPath from "@/assets/img/mark.png";
 
 /**
  * 初始化绘制
@@ -28,7 +28,7 @@ const drawMark = function (_lng, _lat, map) {
     let lng = Number(_lng);
     let lat = Number(_lat);
     const myIcon = L.icon({
-      iconUrl: "src/assets/img/mark.png",
+      iconUrl: markImgPath,
       iconSize: [30, 30],
       iconAnchor: [15, 30],
     });
@@ -53,7 +53,7 @@ const drawCustomMark = function (_lng, _lat, map, options) {
     let lng = Number(_lng);
     let lat = Number(_lat);
     const myIcon = L.icon({
-      iconUrl: options.imgPath || "src/assets/img/mark.png",
+      iconUrl: options.imgPath || markImgPath,
       iconSize: options.iconSize || [14, 14],
       iconAnchor: options.iconAnchor || [7, 7],
     });

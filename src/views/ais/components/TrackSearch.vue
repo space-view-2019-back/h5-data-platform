@@ -38,6 +38,7 @@ import { Search } from '@vicons/ionicons5'
 import { sleep } from "@/utils/asyncUtils";
 import startImgPath from '@/assets/img/start.png'
 import endImgPath from '@/assets/img/end.png'
+import circleImgPath from '@/assets/img/circle.png'
 import { Polyline, Marker } from 'leaflet'
 
 import {
@@ -134,7 +135,7 @@ async function addTrack() {
   const sumNodes = trackNodes.length
   for (let i = 0; i < sumNodes; i++) {
     if (!trackNodes[i].longitude || !trackNodes[i].latitude) continue;
-    let markerLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, { imgPath: 'src/assets/img/circle.png' })
+    let markerLayer = await mapUtils.drawCustomMark(trackNodes[i].longitude, trackNodes[i].latitude, _map, { imgPath: circleImgPath })
     let textLayer = await mapUtils.drawTextMarker(_map, trackNodes[i].timestamp, trackNodes[i].latitude as number, trackNodes[i].longitude as number)
     trackLayer.push(markerLayer, textLayer)
     if (i === 0) {
