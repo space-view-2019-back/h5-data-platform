@@ -42,13 +42,13 @@
         <n-icon size="22">
           <FoldUp />
         </n-icon>
-        <span class="m-l-10px">折叠结果</span>
+        <span class="m-l-10px">折 叠</span>
       </div>
       <div v-else class="common-flex">
         <n-icon size="22">
           <FoldDown />
         </n-icon>
-        <span class="m-l-10px">展开结果</span>
+        <span class="m-l-10px">展 开</span>
       </div>
     </div>
     <!-- 蒙板 -->
