@@ -4,7 +4,7 @@
       <div class="product-type">
         <!-- <span>选择卫星</span> -->
         <div>
-          <n-form :rules="rules">
+          <n-form :rules="rules" :model="formValue">
             <n-form-item label="选择卫星" path="imageType">
               <n-tree-select
                 :multiple="isMultiple"
@@ -144,7 +144,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeMount, onBeforeUnmount, ref, computed, toRaw, watch } from "vue";
+import { onBeforeMount, onBeforeUnmount, ref, computed, toRaw, watch, reactive } from "vue";
 import { useStore } from "vuex";
 import {
   NConfigProvider,
@@ -190,9 +190,12 @@ const rules = {
   imageType: {
     required: true,
     message: '请选择卫星数据集',
-    trigger: 'blur'
+    trigger: ['input', 'blur']
   }
 }
+const formValue = reactive({
+  imageType: ''
+})
 //更新卫星ID
 const handleProductType = (id: string[] | string | null) => {
   console.log(id);
@@ -251,6 +254,7 @@ const handleProductType = (id: string[] | string | null) => {
       })
     }
   }
+  formValue.imageType = id ? (id.length > 0 ? 'flag' : '') : ''
   store.commit('mapOptions/updateSatelliteId', id)
 }
 const resetProductOptions = () => {
@@ -279,7 +283,6 @@ const updateQuery = async () => {
   console.log(geometryQueryParms.value);
   store.commit('mapOptions/toggleShowFilterPanel', false);//关闭过滤面板
   bus.$emit('openTableLoading')//显示表格加载状态
-  // const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search'
   try {
     store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
     const res: ResType = await getImageRecords(geometryQueryParms.value)
@@ -328,6 +331,16 @@ function checkRes(res: ResType) {
     return true
   }
 }
+//用于重置时，清空卫星数据种类表单验证值
+watch(
+  () => satelliteId.value,
+  (newValue, oldValue) => {
+    formValue.imageType = newValue ? (newValue.length > 0 ? 'flag' : '') : ''
+  },
+  {
+    deep: true,
+  }
+);
 onBeforeMount(() => {
   const productOptionsPromise = getDataList();
   productOptionsPromise.then(res => {

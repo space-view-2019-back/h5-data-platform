@@ -179,12 +179,15 @@ export default {
       state.checkedImageKeys = [];
       state.layerObjs = {};
       state.jsonLayerObjsByFilter = {};
+      state.imageRecords = []; //清除影像搜索结果
+      state.jsonLayerObjs = {}; //清空leaflet中的影像轮廓图层对象
+      state.isShowResult = false; //关闭影像结果展示面板
+      state.imageTotal = 0; //重置影像总数
     },
     //页面更新初始化
     initPageQuery(state: any) {
       state.checkedImageKeys = [];
       state.layerObjs = {};
-      state.jsonLayerObjsByFilter = {};
     },
     //更新影像总数
     updateImageTotal(state: any, value: string) {
@@ -205,11 +208,8 @@ export default {
       state.polygon = []; //清除查询参数
       state.checkedImageKeys = []; //清除ResultsPanel.vue的数据选中状态
       state.imageRecords = []; //清除影像搜索结果
-      state.isFilterImageRecords = false; //默认不显示过滤后的图层
-      state.imageRecordsByFilter = []; //清空过滤后的影像查询结果
-      state.layerObjs = {}; //清空leaflet中的影像图层对象
+      state.layerObjs = {}; //清空leaflet中的影像wms图层对象
       state.jsonLayerObjs = {}; //清空leaflet中的影像轮廓图层对象
-      state.jsonLayerObjsByFilter = {}; //清空上次删掉之后的影像图层轮廓对象
       state.isShowResult = false; //关闭影像结果展示面板
       state.satelliteId = []; //重置默认选中的卫星产品种类
       state.imageTotal = 0; //重置影像总数
@@ -241,11 +241,12 @@ export default {
   }),
   getters: {
     satelliteIdsQuery(state: any) {
+      if (state.satelliteId === null) return;
       let satelliteIdsType = typeof state.satelliteId;
-      if (satelliteIdsType === "string") {
+      if (satelliteIdsType === "string" && state.satelliteId.length > 0) {
         let satelliteId = state.satelliteId.split("-")[2];
         return [satelliteId];
-      } else {
+      } else if (state.satelliteId.length > 0) {
         let satelliteId: any[] = [];
         state.satelliteId.forEach((item: string) => {
           satelliteId.push(item.split("-")[2]);

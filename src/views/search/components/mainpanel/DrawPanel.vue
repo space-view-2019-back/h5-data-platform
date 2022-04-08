@@ -254,13 +254,13 @@ const query = async () => {
   isLoading.value = true;
   try {
     store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
+    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)//移除边框数据
+    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)//移除wms图层
     console.log(geometryQueryParms.value);
     const res: ResType = await getImageRecords(geometryQueryParms.value)
     console.log(res)
     const flag = checkRes(res)
     if (!flag) return;
-    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)
-    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)
     const formatImages = formatImageRecords(res.info.records);//格式化数据
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value))//加载影像外边框
     store.dispatch('mapOptions/addImageResult', {
