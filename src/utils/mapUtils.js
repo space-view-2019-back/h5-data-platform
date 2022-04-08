@@ -720,7 +720,7 @@ const addGeoJSON = function (imageRecords, map) {
 
 /**
  * 鼠标在表格中onmouseover时激活的图层的geoJson数据
- * @param {JSON} json
+ * @param {JSON|string} json
  * @param {Object} map
  */
 const addCurrentGeoJSON = function (json, map) {

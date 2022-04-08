@@ -2,19 +2,23 @@
   <div class="filter-panel">
     <div class="filter-content">
       <div class="product-type">
-        <span>选择卫星</span>
+        <!-- <span>选择卫星</span> -->
         <div>
-          <n-tree-select
-            :multiple="isMultiple"
-            checkable
-            clearable
-            check-strategy="child"
-            placeholder="卫星选择"
-            :value="satelliteId"
-            max-tag-count="responsive"
-            :options="productOptions"
-            @update:value="handleProductType"
-          />
+          <n-form :rules="rules">
+            <n-form-item label="选择卫星" path="imageType">
+              <n-tree-select
+                :multiple="isMultiple"
+                checkable
+                clearable
+                check-strategy="child"
+                placeholder="卫星选择"
+                :value="satelliteId"
+                max-tag-count="responsive"
+                :options="productOptions"
+                @update:value="handleProductType"
+              />
+            </n-form-item>
+          </n-form>
         </div>
       </div>
       <!-- <div class="max-gsd">
@@ -152,15 +156,16 @@ import {
   NSpace,
   zhCN,
   dateZhCN,
+  NForm,
+  NFormItem
 } from "naive-ui";
-import globalVariable from "@/utils/globalVariable";
 import mapUtils from "@/utils/mapUtils";
 import { getDataList } from "@/api/search";
-import { formatImageRecords } from '@/utils/formatData'
-import http from '@/utils/http'
+import { formatImageRecords, ImageRecordItem } from '@/utils/formatData'
 import bus from "@/utils/bus";
 import { cloneDeep } from 'lodash'
 import { formatProductOptions } from '@/utils/formatData'
+import { getImageRecords } from "@/api/search";
 interface ProductOptionsType {
   children?: ProductOptionsType[],
   key: string | number;
@@ -181,21 +186,28 @@ const hasImageRecords = computed(() => store.state.mapOptions.imageRecords.lengt
 const isMultiple = ref<boolean>(true)
 const productOptions = ref<ProductOptionsType[]>([])
 const productOptionsCopy = ref<ProductOptionsType[]>([])
+const rules = {
+  imageType: {
+    required: true,
+    message: '请选择卫星数据集',
+    trigger: 'blur'
+  }
+}
 //更新卫星ID
-const handleProductType = (satelliteId: string[] | string | null) => {
-  console.log(satelliteId);
+const handleProductType = (id: string[] | string | null) => {
+  console.log(id);
   if (isMultiple.value) {
     //多选时,satelliteId的值为string[]或[]
     //判断是否存在单选数据
-    const isOtherData = (satelliteId as string[]).some(item => {
+    const isOtherData = (id as string[]).some(item => {
       return item?.split('-')[1] === 'false';
     });
     if (isOtherData) {
       //存在单选数据
-      satelliteId = (satelliteId as string[])[0]
+      id = (id as string[])[0]
       // store.commit('mapOptions/updateIsMultiple', false)
       isMultiple.value = false
-      let currentFatherKey = satelliteId.split("-")[0]
+      let currentFatherKey = id.split("-")[0]
       //设置其他的不可选
       productOptions.value.forEach(item => {
         if (item.key !== currentFatherKey) {
@@ -203,9 +215,9 @@ const handleProductType = (satelliteId: string[] | string | null) => {
           item.children = []
         }
       })
-    } else if ((satelliteId as string[]).length > 0) {
+    } else if ((id as string[]).length > 0) {
       //多选数据,设置其他不可选
-      let satelliteIdStr = (satelliteId as string[])[0]
+      let satelliteIdStr = (id as string[])[0]
       let currentFatherKey = satelliteIdStr.split("-")[0]
       // store.commit('mapOptions/updateIsMultiple', true)
       isMultiple.value = true
@@ -222,14 +234,14 @@ const handleProductType = (satelliteId: string[] | string | null) => {
     }
   } else {
     //单选时,satelliteId的值为string或null
-    if (satelliteId === null) {
+    if (id === null) {
       //清空时
       resetProductOptions()
-    } else if (!!satelliteId) {
+    } else if (!!id) {
       //选择单选数据时候，别的数据都不可选
       // store.commit('mapOptions/updateIsMultiple', false)
       isMultiple.value = false
-      let currentFatherKey = (satelliteId as string).split("-")[0]
+      let currentFatherKey = (id as string).split("-")[0]
       //设置其他的不可选
       productOptions.value.forEach(item => {
         if (item.key !== currentFatherKey) {
@@ -239,7 +251,7 @@ const handleProductType = (satelliteId: string[] | string | null) => {
       })
     }
   }
-  store.commit('mapOptions/updateSatelliteId', satelliteId)
+  store.commit('mapOptions/updateSatelliteId', id)
 }
 const resetProductOptions = () => {
   isMultiple.value = true
@@ -267,25 +279,20 @@ const updateQuery = async () => {
   console.log(geometryQueryParms.value);
   store.commit('mapOptions/toggleShowFilterPanel', false);//关闭过滤面板
   bus.$emit('openTableLoading')//显示表格加载状态
-  const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search'
+  // const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search'
   try {
     store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
-    const images = await http.post(url, geometryQueryParms.value)
-    console.log(images);
+    const res: ResType = await getImageRecords(geometryQueryParms.value)
+    console.log(res)
+    const flag = checkRes(res)
+    if (!flag) return;
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)//删除已绘制轮廓信息
     mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)//删除已加载的瓦片图层
-    if (images.info.records.length === 0) {
-      window.$message.info('数据更新成功,没有满足过滤条件的数据！')
-      store.commit('mapOptions/setShowResult', false);//关闭查询结果面板
-      return
-    } else {
-      store.commit('mapOptions/setShowResult', true);//显示查询结果面板
-    }
-    let formatImages = formatImageRecords(images.info.records);//格式化数据
+    let formatImages = formatImageRecords(res.info.records);//格式化数据
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value))//加载影像外边框
     store.dispatch('mapOptions/addImageResult', {
       formatImages,
-      imageTotal: images.info.total,
+      imageTotal: res.info.total,
       jsonLayerObjsNew,
     })
     bus.$emit('closeTableLoading')
@@ -296,11 +303,35 @@ const updateQuery = async () => {
     store.commit('mapOptions/setShowResult', false);//关闭查询结果面板
   }
 }
+//判断请求返回值
+interface ResType {
+  info: {
+    current: number;
+    records: ImageRecordItem[];
+    total: number;
+    [key: string]: any;
+  };
+  success: boolean;
+
+}
+function checkRes(res: ResType) {
+  if (!res.success) {
+    window.$message.error('数据获取失败，请重试！')
+    bus.$emit('closeTableLoading')
+    return false
+  } else if (res.info.total === 0) {
+    window.$message.info('该区域无数据，请选中其它区域。')
+    bus.$emit('closeTableLoading')
+    return false
+  } else if (!!res.info.total) {
+    store.commit('mapOptions/setShowResult', true);//显示查询结果面板
+    return true
+  }
+}
 onBeforeMount(() => {
   const productOptionsPromise = getDataList();
   productOptionsPromise.then(res => {
     productOptions.value = res?.info || [];
-    console.log(productOptions.value);
     formatProductOptions(productOptions.value)
     productOptionsCopy.value = cloneDeep(productOptions.value)
   })
@@ -316,23 +347,18 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .filter-content {
   background-color: #fff;
-  padding: 20px 15px;
+  padding: 20px 20px;
   color: #333;
-
-  .product-type,
-  .image-type,
-  .max-gsd,
   .date-range {
-    padding: 5px 10px 0 0;
     cursor: pointer;
     height: 60px;
   }
   .cloud-cover {
-    padding: 10px 0 0 0;
+    margin: 20px 0;
     cursor: pointer;
     height: 44px;
     .n-slider {
-      width: 240px;
+      width: 220px;
     }
     .n-input-number {
       width: 86px;
@@ -371,7 +397,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: center;
   background-color: #fff;
-  height: 48px;
+  padding-bottom: 8px;
   .n-button {
     color: #fff;
     font-size: 16px;

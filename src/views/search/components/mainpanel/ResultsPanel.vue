@@ -9,7 +9,7 @@
           :checked-row-keys="checkedImageKeys"
           :columns="columns"
           :row-props="rowProps"
-          :row-key="row => row.key"
+          :row-key="(row) => row.key"
           :loading="tableLoading"
           :data="imageRecords"
           striped
@@ -56,360 +56,350 @@
   </div>
 </template>
 
-<script>
-import { reactive, toRefs, computed, h, watch, toRaw, onMounted, onBeforeUnmount } from "vue";
+<script lang="ts" setup>
+import {
+  reactive,
+  ref,
+  computed,
+  h,
+  watch,
+  toRaw,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
 import { useStore } from "vuex";
 import router from "@/router";
-import { NDataTable, NButton, NIcon, NCollapseTransition, NSpin, NModal, NImage, NPagination } from "naive-ui";
+import {
+  NDataTable,
+  NIcon,
+  NCollapseTransition,
+  NImage,
+  NPagination,
+} from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
-import { getloadImgUrl } from '@/api/search'
+import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
+import { getloadImgUrl } from "@/api/search";
 import globalVariable from "@/utils/globalVariable";
-import { Eye, Download, FoldUp, FoldDown } from '@vicons/tabler'
-import { formatImageRecords } from '@/utils/formatData'
-import http from '@/utils/http'
+import { Download, FoldUp, FoldDown } from "@vicons/tabler";
+import { formatImageRecords, ImageRecordItem } from "@/utils/formatData";
+import http from "@/utils/http";
 import bus from "@/utils/bus";
 import { getToken } from "@/utils/auth";
 import { downloadFileByBlob } from "@/utils/fileDownload";
-import errorImg from "@/assets/img/fallbackImg.png"
+import errorImg from "@/assets/img/fallbackImg.png";
 import qs from "qs";
 
-export default {
-  name: "ResultsPanel",
-  components: {
-    NDataTable,
-    NButton,
-    NCollapseTransition,
-    NSpin,
-    NModal,
-    Eye,
-    Download,
-    NImage,
-    NIcon,
-    NPagination,
-    FoldUp,
-    FoldDown
+const store = useStore();
+const { isLargeDisplay } = useIsLargeDisplay();
+const map = computed(() => store.state.mapOptions.map);
+const isShowResult = computed(() => store.state.mapOptions.isShowResult); //是否显示影像搜索结果面板
+const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel); //是否激活选择区域面板
+const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel); //是否激活过滤条件面板
+const imageRecords = computed(() => store.state.mapOptions.imageRecords);
+const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
+const page = computed(() => store.state.mapOptions.currentPage);
+const pageSize = computed(() => store.state.mapOptions.pageSize);
+const itemCount = computed(() => store.state.mapOptions.imageTotal);
+const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //影像几何查询参数
+const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
+const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象{}
+const columns = ref<any>([
+  {
+    type: "selection",
+    fixed: "left",
   },
-  setup() {
-    const store = useStore();
-    const { isLargeDisplay } = useIsLargeDisplay();
-    const map = computed(() => store.state.mapOptions.map);
-    const isShowResult = computed(() => store.state.mapOptions.isShowResult);//是否显示影像搜索结果面板
-    const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel);//是否激活选择区域面板
-    const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel);//是否激活过滤条件面板
-    const imageRecords = computed(() => store.state.mapOptions.imageRecords);
-    const imageRecordsByFilter = computed(() => store.state.mapOptions.imageRecordsByFilter);
-    const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
-    const page = computed(() => store.state.mapOptions.currentPage);
-    const pageSize = computed(() => store.state.mapOptions.pageSize)
-    const itemCount = computed(() => store.state.mapOptions.imageTotal);
-    const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
-    const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
-    const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象{}
-    const columns = [
-      {
-        type: "selection",
-        fixed: "left",
-      },
-      {
-        type: 'expand',
-        fixed: "left",
-        renderExpand: (row) => {
-          return h(
-            NDataTable,
-            {
-              columns: [{
-                title: 'Name',
-                key: 'name',
-                className: 'name'
-              },
-              {
-                title: 'Value',
-                key: 'value',
-                className: 'value'
-              }],
-              data: row.metadata,
-              size: 'small',
-              singleLine: false,
-              class: 'metadataTabel'
-            }
-          )
+  {
+    type: "expand",
+    fixed: "left",
+    renderExpand: (row: ImageRecordItem) => {
+      return h(NDataTable, {
+        columns: [
+          {
+            title: "Name",
+            key: "name",
+            className: "name",
+          },
+          {
+            title: "Value",
+            key: "value",
+            className: "value",
+          },
+        ],
+        data: row.metadata,
+        size: "small",
+        singleLine: false,
+        class: "metadataTabel",
+      });
+    },
+  },
+  {
+    title: "点击预览",
+    key: "preview",
+    width: 60,
+    fixed: "left",
+    render(row: ImageRecordItem) {
+      return h(NImage, {
+        // height: "100",
+        alt: " ",
+        title: row.satelliteCnName || "",
+        src: row.imagePath || errorImg,
+        fallbackSrc: errorImg,
+      });
+    },
+  },
+  {
+    title: "成像日期",
+    key: "imageDate",
+    width: 70,
+    fixed: "left",
+    // sorter: 'default',
+    render(row: ImageRecordItem) {
+      return h(
+        "div",
+        {
+          width: "30",
+        },
+        {
+          default: () => (row.imageDate ? row.imageDate.split(" ")[0] : "-"),
         }
-      },
-      {
-        title: "点击预览",
-        key: "preview",
-        width: 60,
-        fixed: "left",
-        render(row) {
-          return h(
-            NImage,
-            {
-              width: '40',
-              alt: " ",
-              title: row.satelliteCnName || '',
-              src: row.imagePath || errorImg,
-              fallbackSrc: errorImg
-            }
-          )
+      );
+    },
+  },
+  {
+    title: "云覆盖",
+    key: "cloudPercent",
+    width: 60,
+    render(row: ImageRecordItem) {
+      return h(
+        "div",
+        {
+          width: "30",
+        },
+        {
+          default: () => (row.cloudPercent ? row.cloudPercent + "%" : "-"),
         }
-      },
-      {
-        title: "成像日期",
-        key: "imageDate",
-        width: 70,
-        fixed: "left",
-        // sorter: 'default',
-        render(row) {
-          return h(
-            'div',
-            {
-              width: '30',
-            },
-            {
-              default: () => row.imageDate ? row.imageDate.split(' ')[0] : '-'
-            }
-          )
-        }
-      },
-      {
-        title: "云覆盖",
-        key: "cloudPercent",
-        width: 60,
-        render(row) {
-          return h(
-            'div',
-            {
-              width: '30',
-            },
-            {
-              default: () => row.cloudPercent ? row.cloudPercent + '%' : '-'
-            }
-          )
-        }
-      },
-      {
-        title: "下载 ",
-        key: "download",
-        width: 60,
-        fixed: "right",
-        render(row) {
-          return [
-            h(
-              'div',
-              {
-                // href: row.downloadUrl,
-                className: 'download-icon',
-              },
-              [
-                h(
-                  Download,
-                  {
-                    onClick: () => methods.downloadCurrent(row),
-                    width: '16px',
-                    height: '18px',
-                    color: '#555',
-                  }
-                )
-              ]
-            )
+      );
+    },
+  },
+  {
+    title: "下载 ",
+    key: "download",
+    width: 60,
+    fixed: "right",
+    render(row: ImageRecordItem) {
+      return [
+        h(
+          "div",
+          {
+            className: "download-icon",
+            onClick: () => downloadCurrent(row),
+          },
+          [
+            h(Download, {
+              width: "16px",
+              height: "18px",
+              color: "#555",
+            }),
           ]
-        }
-      },
-    ]
-    const state = reactive({
-      map,//leaflet地图实例
-      imageRecords,////查询影像结果数据
-      imageRecordsByFilter,//过滤后的影像查询结果[]
-      isFoldResult: true,//是否折叠搜索结果
-      checkedImageKeys,//手动选中的key值,初始值为全不选[]
-      layerObjs,//添加到leaflet中的wms图层对象
-      imageKeysChanged: [],//选出改变状态的wms图层的key值,用于图层控制
-      tableRef: null,
-      currentLayer: null,//当前鼠标经过的图层
-      tableLoading: false,//表格加载动画
-      rowProps: (row) => {
-        return {
-          style: 'cursor: pointer;',
-          onMouseover: () => {
-            methods.isActiveCurrentJson(row.geometry, true)
-          },
-          onMouseout: () => {
-            methods.isActiveCurrentJson(row.geometry, false)
-          },
-        }
-      },
-      columns,//数据列
-    });
-    //分页信息
-    const paginationReactive = reactive({
-      page,//当前页
-      pageSize,//分页大小
-      itemCount,//数据项总数
-      pageSizes: [{//自定义PageSizes选项
-        label: '10',
-        value: 10
-      },
-      {
-        label: '20',
-        value: 20
-      },
-      {
-        label: '30',
-        value: 30
-      }],
-    })
-    const methods = {
-      //当前页码改变事件
-      changeCurrentPage(page) {
-        if (!state.tableLoading) {
-          state.tableLoading = true
-          store.commit('mapOptions/updatePage', page);
-          methods.query();
-        }
-      },
-      //分页大小改变事件
-      changePageSize(pageSize) {
-        if (!state.tableLoading) {
-          state.tableLoading = true
-          store.commit('mapOptions/updatePagesize', pageSize);
-          let isChangePage = paginationReactive.itemCount < (paginationReactive.page - 1) * pageSize
-          if (isChangePage) {
-            //页码改变,调到最后一页
-            let lastPage = Math.ceil(paginationReactive.itemCount / pageSize);
-            store.commit('mapOptions/updatePage', lastPage);
-          }
-          methods.query();
-        }
-      },
-      //折叠搜索结果
-      toggleFoldResults() {
-        state.isFoldResult = !state.isFoldResult;
-      },
-      //下单当前数据
-      async downloadCurrent(row) {
-        const tokenStr = getToken();
-        if (!tokenStr) {
-          window.$message.warning('请登录后下载')
-          router.push({ path: "/login" });
-          return
-        }
-        if (row?.canDownload) {
-          let res = await getloadImgUrl({ id: row.id })
-          if (res?.success) {
-            const objectUrl = `${globalVariable.baseUrl.dataPlatform}/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
-            downloadFileByBlob(objectUrl)
-          } else {
-            window.$message.warning(res?.msg)
-          }
-        } else {
-          window.$message.warning('数据暂不支持下载')
-        }
-      },
-      //下载选中的数据
-      download() {
-        try {
-          console.log(state.checkedImageKeys);
-          let selectedKeys = '';
-          for (let i = 0; i < state.checkedImageKeys.length; i++) {
-            if (i < state.checkedImageKeys.length - 1) {
-              selectedKeys += state.checkedImageKeys[i] + ','
-            } else {
-              selectedKeys += state.checkedImageKeys[i];
-            }
-          }
-          const downloadUrlsPromise = getloadImgurls({ ids: selectedKeys })
-          downloadUrlsPromise.then(res => {
-            console.log(res);
-            res.info.forEach(imgUrl => {
-              // downloadImg(imgUrl)
-              // window.location.href = imgUrl
-            })
-          }).catch(e => console.log(e))
-        } catch (error) {
-          window.$message.error('请求失败！')
-          console.log(error);
-        }
-      },
-      //选中数据触发事件
-      handleCheck(rowKeys) {
-        store.commit('mapOptions/updateCheckedImageKeys', rowKeys);
-      },
-      //图层控制
-      layerControl(imageKeysChanged, newValue) {
-        for (let i = 0; i < state.imageRecords.length; i++) {
-          if (imageKeysChanged.includes(state.imageRecords[i].key)) {
-            //如果是已选中状态，则删除图层，否则添加图层
-            if (state.imageRecords[i].check) {
-              let layerObj = state.layerObjs[state.imageRecords[i].key];
-              state.imageRecords[i].check = false;//标记未添加
-              layerObj ? state.map.removeLayer(layerObj) : '';
-            } else if (newValue.length > 0) {
-              let layer = mapUtils.addWmsLayer(state.imageRecords[i], state.map)//添加图层
-              if (!layer) return;
-              state.imageRecords[i].check = true;//并标记已添加
-              store.commit('mapOptions/addLayerObjs', { key: state.imageRecords[i].key, val: layer });
-            }
-          };
-        }
-      },
-      //激活当前数据行的轮廓
-      isActiveCurrentJson(json, flag) {
-        if (flag) {
-          state.currentLayer = mapUtils.addCurrentGeoJSON(json, toRaw(state.map))
-        } else {
-          state.map.removeLayer(state.currentLayer);
-          state.currentLayer = null;
-        }
-      },
-      //执行查询
-      async query() {
-        console.log(geometryQueryParms.value);
-        const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search';
-        try {
-          mapUtils.removeDrawLayer(state.map, jsonLayerObjs.value)//删除轮廓信息
-          mapUtils.removeDrawLayer(state.map, state.layerObjs)//删除加载的瓦片图层
-          store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
-          const images = await http.post(url, geometryQueryParms.value)
-          // console.log(images);
-          let formatImages = formatImageRecords(images.info.records);//格式化数据
-          // console.log(formatImageRecords);
-          let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(state.map))//加载影像外边框
-          store.commit('mapOptions/addImageRecords', formatImages);//更新影像存储结果，刷新表格
-          store.commit('mapOptions/addJsonLayerObjs', jsonLayerObjsNew);//存储影像外边框数据，并显示外边框
-          state.tableLoading = false
-        } catch (error) {
-          window.$message.error('数据获取失败，请重试！')
-          state.tableLoading = false
-        }
-      }
-    };
-    //监听数据列表勾选
-    watch(() => state.checkedImageKeys, (newValue, oldValue) => {
-      //计算两个数组的差集，对差集进行图层显示和隐藏操作
-      let imageKeysChanged = (newValue).concat(oldValue || []).filter(v => !(newValue).includes(v) || !(oldValue || []).includes(v))
-      //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
-      methods.layerControl(imageKeysChanged, newValue)
-    }, { deep: true });
-    onMounted(() => {
-      bus.$on("closeTableLoading", () => state.tableLoading = false);
-      bus.$on("openTableLoading", () => state.tableLoading = true);
-    });
-    onBeforeUnmount(() => {
-      bus.$off("closeTableLoading");
-      bus.$off("openTableLoading");
-    });
-    return {
-      isLargeDisplay,
-      isDrawPanel,
-      isFilterPanel,
-      isShowResult,
-      pagination: paginationReactive,
-      ...toRefs(state),
-      ...methods,
-    };
+        ),
+      ];
+    },
   },
+]);
+const isFoldResult = ref<boolean>(true); //是否折叠搜索结果
+const imageKeysChanged = ref<[]>([]); //选出改变状态的wms图层的key值,用于图层控制
+const tableRef = ref(null); //选出改变状态的wms图层的key值,用于图层控制
+const currentLayer = ref<any>(null); //当前鼠标经过的图层
+const tableLoading = ref<boolean>(false); //当前鼠标经过的图层
+//分页信息
+const pagination = reactive({
+  page, //当前页
+  pageSize, //分页大小
+  itemCount, //数据项总数
+  pageSizes: [
+    {
+      //自定义PageSizes选项
+      label: "10",
+      value: 10,
+    },
+    {
+      label: "20",
+      value: 20,
+    },
+    {
+      label: "30",
+      value: 30,
+    },
+  ],
+});
+const rowProps = (row: ImageRecordItem) => {
+  return {
+    style: "cursor: pointer;",
+    onMouseover: () => {
+      isActiveCurrentJson(row.geometry, true);
+    },
+    onMouseout: () => {
+      isActiveCurrentJson(row.geometry, false);
+    },
+  };
 };
+
+//当前页码改变事件
+const changeCurrentPage = (page: number) => {
+  if (!tableLoading.value) {
+    tableLoading.value = true;
+    store.commit("mapOptions/updatePage", page);
+    query();
+  }
+}
+//分页大小改变事件
+const changePageSize = (pageSize: number) => {
+  if (!tableLoading.value) {
+    tableLoading.value = true;
+    store.commit("mapOptions/updatePagesize", pageSize);
+    let isChangePage =
+      pagination.itemCount < (pagination.page - 1) * pageSize;
+    if (isChangePage) {
+      //页码改变,调到最后一页
+      let lastPage = Math.ceil(pagination.itemCount / pageSize);
+      store.commit("mapOptions/updatePage", lastPage);
+    }
+    query();
+  }
+}
+//折叠搜索结果
+const toggleFoldResults = () => {
+  isFoldResult.value = !isFoldResult.value;
+}
+//下单当前数据
+const downloadCurrent = async (row: ImageRecordItem) => {
+  console.log(row);
+  const tokenStr = getToken();
+  if (!tokenStr) {
+    window.$message.warning("请登录后下载");
+    router.push({ path: "/login" });
+    return;
+  }
+  if (row?.canDownload) {
+    let res = await getloadImgUrl({ id: row.id });
+    if (res?.success) {
+      const objectUrl = `${globalVariable.baseUrl.dataPlatform
+        }/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
+      downloadFileByBlob(objectUrl);
+    } else {
+      window.$message.warning(res?.msg);
+    }
+  } else {
+    window.$message.warning("数据暂不支持下载");
+  }
+}
+//下载选中的数据
+// const download = () => {
+//   try {
+//     console.log(checkedImageKeys.value);
+//     let selectedKeys = "";
+//     for (let i = 0; i < checkedImageKeys.value.length; i++) {
+//       if (i < checkedImageKeys.value.length - 1) {
+//         selectedKeys += checkedImageKeys.value[i] + ",";
+//       } else {
+//         selectedKeys += checkedImageKeys.value[i];
+//       }
+//     }
+//     const downloadUrlsPromise = getloadImgurls({ ids: selectedKeys });
+//     downloadUrlsPromise
+//       .then((res) => {
+//         console.log(res);
+//         res.info.forEach((imgUrl) => {
+//           // downloadImg(imgUrl)
+//           // window.location.href = imgUrl
+//         });
+//       })
+//       .catch((e) => console.log(e));
+//   } catch (error) {
+//     window.$message.error("请求失败！");
+//     console.log(error);
+//   }
+// }
+
+//选中数据触发事件
+const handleCheck = (rowKeys: []) => {
+  console.log(rowKeys);
+  store.commit("mapOptions/updateCheckedImageKeys", rowKeys);
+}
+//图层控制
+const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
+  for (let i = 0; i < imageRecords.value.length; i++) {
+    if (imageKeysChanged.includes(imageRecords.value[i].key)) {
+      //如果是已选中状态，则删除图层，否则添加图层
+      if (imageRecords.value[i].check) {
+        let layerObj = layerObjs.value[imageRecords.value[i].key];
+        imageRecords.value[i].check = false; //标记未添加
+        layerObj ? map.value.removeLayer(layerObj) : "";
+      } else if (newValue.length > 0) {
+        let layer = mapUtils.addWmsLayer(imageRecords.value[i], toRaw(map.value)); //添加图层
+        if (!layer) return;
+        imageRecords.value[i].check = true; //并标记已添加
+        store.commit("mapOptions/addLayerObjs", {
+          key: imageRecords.value[i].key,
+          val: layer,
+        });
+      }
+    }
+  }
+}
+//激活当前数据行的轮廓
+function isActiveCurrentJson(json: JSON | string, flag: boolean) {
+  if (flag) {
+    currentLayer.value = mapUtils.addCurrentGeoJSON(json, toRaw(map.value));
+  } else {
+    map.value.removeLayer(currentLayer.value);
+    currentLayer.value = null;
+  }
+}
+//执行查询
+const query = async () => {
+  console.log(geometryQueryParms.value);
+  const url = globalVariable.baseUrl.dataPlatform + "/search/datasets/search";
+  try {
+    mapUtils.removeDrawLayer(map.value, jsonLayerObjs.value); //删除轮廓信息
+    mapUtils.removeDrawLayer(map.value, layerObjs.value); //删除加载的瓦片图层
+    store.commit("mapOptions/initPageQuery"); //初始化查询，清空vuex中保存的相关数据
+    const images = await http.post(url, geometryQueryParms.value);
+    console.log(images);
+    let formatImages = formatImageRecords(images.info.records); //格式化数据
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(
+      formatImages,
+      toRaw(map.value)
+    ); //加载影像外边框
+    store.commit("mapOptions/addImageRecords", formatImages); //更新影像存储结果，刷新表格
+    store.commit("mapOptions/addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据，并显示外边框
+    tableLoading.value = false;
+  } catch (error) {
+    window.$message.error("数据获取失败，请重试！");
+    tableLoading.value = false;
+  }
+}
+//监听数据列表勾选
+watch(
+  () => checkedImageKeys.value,
+  (newValue, oldValue) => {
+    //计算两个数组的差集，对差集进行图层显示和隐藏操作
+    let imageKeysChanged = newValue
+      .concat(oldValue || [])
+      .filter((v: any) => !newValue.includes(v) || !(oldValue || []).includes(v));
+    //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
+    layerControl(imageKeysChanged, newValue);
+  },
+  { deep: true }
+);
+onMounted(() => {
+  bus.$on("closeTableLoading", () => (tableLoading.value = false));
+  bus.$on("openTableLoading", () => (tableLoading.value = true));
+});
+onBeforeUnmount(() => {
+  bus.$off("closeTableLoading");
+  bus.$off("openTableLoading");
+});
 </script>
 
 <style lang="scss" scoped>
@@ -461,9 +451,14 @@ export default {
       }
       td {
         text-align: center;
-        padding: 4px 0 0 0;
+        padding: 2px 0;
         color: #444;
         font-size: 12px;
+        .n-image {
+          display: flex;
+          justify-content: center;
+          height: 45px;
+        }
       }
       .n-data-table-td--expand {
         width: 20px !important;
@@ -509,7 +504,6 @@ export default {
       text-align: center;
       padding: 1px 5px !important;
       min-width: 80px;
-      min-height: 79px;
       background-color: rgb(228, 228, 228) !important;
     }
   }
@@ -555,15 +549,20 @@ export default {
     }
     :deep(.n-data-table-base-table) {
       th:nth-of-type(n + 2) {
-        text-align: right;
+        text-align: center;
         padding: 7px 0;
         color: #444;
       }
       td {
         text-align: center;
-        padding: 5px 0;
+        padding: 2px 0;
         color: #444;
         font-size: 12px;
+        .n-image {
+          display: flex;
+          justify-content: center;
+          height: 45px;
+        }
       }
       .n-data-table-td--expand {
         width: 20px !important;
@@ -608,6 +607,7 @@ export default {
     td {
       text-align: center;
       padding: 1px 5px !important;
+      min-width: 80px;
       background-color: rgb(228, 228, 288) !important;
     }
   }

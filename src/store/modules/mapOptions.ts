@@ -1,6 +1,6 @@
 import { LayerObjs, JsonLayerObjs } from "@/views/search/components/typing";
 import { Map, Polygon, Polyline, Rectangle } from "leaflet";
-import { imageRecordItem } from "@/utils/formatData";
+import { ImageRecordItem } from "@/utils/formatData";
 import { Commit } from "vuex";
 
 interface MapState {
@@ -12,7 +12,7 @@ interface MapState {
   isDrawPanel: false;
   isFilterPanel: false;
   polygon: [number, number][];
-  imageRecords: imageRecordItem[];
+  imageRecords: ImageRecordItem[];
   checkedImageKeys: string[];
   layerObjs: LayerObjs;
   drawLayerObjs: Array<Polygon | Polyline | Rectangle | any>;

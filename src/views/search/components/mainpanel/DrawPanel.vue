@@ -133,11 +133,9 @@ import { Earth, Search, TrashOutline, WarningOutline } from '@vicons/ionicons5'
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils";
 import { pointBufferRules } from '@/utils/validate'
-import http from '@/utils/http'
-import { formatImageRecords } from '@/utils/formatData'
-import globalVariable from "@/utils/globalVariable";
+import { formatImageRecords, ImageRecordItem } from '@/utils/formatData'
 import bus from "@/utils/bus";
-
+import { getImageRecords } from "@/api/search";
 interface BufferType {
   lng: string;
   lat: string;
@@ -254,25 +252,20 @@ const query = async () => {
   }
   store.commit('mapOptions/hiddenShowDrawPanel', false);//隐藏绘制面板
   isLoading.value = true;
-  const url = globalVariable.baseUrl.dataPlatform + '/search/datasets/search';
   try {
     store.commit('mapOptions/initQuery');//初始化查询，清空vuex中保存的相关数据
     console.log(geometryQueryParms.value);
-    const images = await http.post(url, geometryQueryParms.value)
-    console.log(images);
+    const res: ResType = await getImageRecords(geometryQueryParms.value)
+    console.log(res)
+    const flag = checkRes(res)
+    if (!flag) return;
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)
     mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)
-    const formatImages = formatImageRecords(images.info.records);//格式化数据
-    console.log(formatImages);
-    if (!formatImages.length) {
-      window.$message.info('该区域无数据，请选中其它区域。')
-      isLoading.value = false;
-      return
-    }
+    const formatImages = formatImageRecords(res.info.records);//格式化数据
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value))//加载影像外边框
     store.dispatch('mapOptions/addImageResult', {
       formatImages,
-      imageTotal: images.info.total,
+      imageTotal: res.info.total,
       jsonLayerObjsNew,
       isShowResult: true
     })
@@ -281,6 +274,30 @@ const query = async () => {
   } catch (error) {
     window.$message.error('数据获取失败，请重试！')
     isLoading.value = false;
+  }
+}
+//判断请求返回值
+interface ResType {
+  info: {
+    current: number;
+    records: ImageRecordItem[];
+    total: number;
+    [key: string]: any;
+  };
+  success: boolean;
+
+}
+function checkRes(res: ResType) {
+  if (!res.success) {
+    window.$message.error('数据获取失败，请重试！')
+    isLoading.value = false;
+    return false
+  } else if (res.info.total === 0) {
+    window.$message.info('该区域无数据，请选中其它区域。')
+    isLoading.value = false;
+    return false
+  } else if (!!res.info.total) {
+    return true
   }
 }
 //处理kml文件

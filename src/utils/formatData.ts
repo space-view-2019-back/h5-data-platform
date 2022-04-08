@@ -3,14 +3,14 @@ export interface ImageRecordMetadata {
   value: string;
 }
 
-export interface imageRecordItem {
+export interface ImageRecordItem {
   canDownload: boolean;
   centerLatitude: number;
   centerLongitude: number;
   cloudPercent: number;
   check?: boolean;
   filePath: string;
-  geometry: string;
+  geometry: JSON | string;
   id: string;
   imageDate: string;
   imageGsd: string;
@@ -29,8 +29,8 @@ export interface imageRecordItem {
 }
 
 export function formatImageRecords(
-  imageRecords: imageRecordItem[]
-): imageRecordItem[] {
+  imageRecords: ImageRecordItem[]
+): ImageRecordItem[] {
   imageRecords.forEach((image) => {
     image.key = image.id;
     image.check = false; //判断是否选定
