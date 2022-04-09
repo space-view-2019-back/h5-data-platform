@@ -3,7 +3,11 @@
     <div class="all-ship">
       <AisShip />
     </div>
-    <div class="filter-ship" @click="isFilter" :class="[isFilterPanel ? 'active' : 'notactive']">
+    <div
+      class="filter-ship"
+      @click="isFilter"
+      :class="[isFilterPanel ? 'active' : 'notactive']"
+    >
       <n-icon size="16">
         <Filter />
       </n-icon>
@@ -19,9 +23,17 @@
       </n-icon>
       <span>单船检索</span>
     </div>
-    <div class="single-track" @click="isTrack" :class="[isTrackPanel ? 'active' : 'notactive']">
+    <div
+      class="single-track"
+      @click="isTrack"
+      :class="[isTrackPanel ? 'active' : 'notactive']"
+    >
       <n-icon size="16">
-        <svg t="1646300462131" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          t="1646300462131"
+          viewBox="0 0 1024 1024"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M843.776 761.856H180.224c-16.384 0-30.72-12.288-30.72-30.72v-12.288c0-16.384 12.288-30.72 30.72-30.72h129.024c20.48 0 38.912-16.384 38.912-38.912s-16.384-34.816-36.864-34.816H180.224c-59.392 0-106.496 47.104-106.496 106.496v12.288c0 59.392 47.104 106.496 106.496 106.496h661.504c16.384 0 30.72 12.288 30.72 30.72v10.24c0 16.384-12.288 30.72-30.72 30.72H294.912c-20.48 0-38.912 16.384-38.912 38.912 0 20.48 16.384 38.912 38.912 38.912h546.816c59.392 0 106.496-47.104 106.496-106.496v-12.288c2.048-61.44-47.104-108.544-104.448-108.544z"
           />
@@ -33,9 +45,12 @@
       <span>轨迹查询</span>
     </div>
   </div>
-  <div class="total-ship" v-if="!!totalShip">
+  <div
+    :class="isLargeDisplay ? 'total-ship-pc' : 'total-ship-mobile'"
+    v-if="!!totalShip"
+  >
     <span>当前船舶总数</span>
-    <h3>{{ totalShip }}</h3>
+    <span class="total-num">{{ totalShip }}</span>
   </div>
   <!-- 船舶过滤面板 -->
   <n-collapse-transition class="filterpanel" v-show="isFilterPanel">
@@ -52,17 +67,20 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from "vue";
+import { ref, computed, onBeforeMount, onBeforeUnmount } from 'vue'
 import { useStore } from 'vuex'
-import { NIcon, NCollapseTransition } from "naive-ui";
-import { Search } from "@vicons/ionicons5";
+import { NIcon, NCollapseTransition } from 'naive-ui'
+import { Search } from '@vicons/ionicons5'
 import { Filter } from '@vicons/tabler'
-import FilterShip from "./FilterShip.vue";
-import AisShip from "./AisShip.vue";
-import SingleShipSearch from "./SingleShipSearch.vue";
-import TrackSearch from "./TrackSearch.vue";
+import FilterShip from './FilterShip.vue'
+import AisShip from './AisShip.vue'
+import SingleShipSearch from './SingleShipSearch.vue'
+import TrackSearch from './TrackSearch.vue'
+import useIsLargeDisplay from '@/hooks/useIsLargeDisplay'
+import bus from '@/utils/bus'
 
 const store = useStore()
+const { isLargeDisplay } = useIsLargeDisplay()
 const isFilterPanel = ref<boolean>(false)
 const isSingleShipSearchPanel = ref<boolean>(false)
 const isTrackPanel = ref<boolean>(false)
@@ -82,8 +100,18 @@ const isTrack = () => {
   isTrackPanel.value = !isTrackPanel.value
 }
 const totalShip = computed(() => store.state.aisOptions.totalShip)
+const closePanel = (index: 'filterShip' | 'singleShip' | 'track') => {
+  if (index === 'filterShip') isFilter()
+  if (index === 'singleShip') isSingleShipSearch()
+  if (index === 'track') isTrack()
+}
+onBeforeMount(() => {
+  bus.$on('closePanel', closePanel)
+})
+onBeforeUnmount(() => {
+  bus.$off('closePanel')
+})
 </script>
-
 <style lang="scss" scoped>
 .toolbar {
   background-color: #fff;
@@ -125,13 +153,31 @@ const totalShip = computed(() => store.state.aisOptions.totalShip)
     border-bottom: 2px solid #2770d4;
   }
   .notactive {
+    color: #465a3e !important;
     border-bottom: 2px solid transparent;
   }
 }
-.total-ship {
+.total-ship-pc {
   position: absolute;
   left: 420px;
   top: 4px;
+  background-color: #00bfbf;
+  color: #fff;
+  padding: 5px 2px;
+  width: 100px;
+  border-radius: 2px;
+  text-align: center;
+  height: 38px;
+  line-height: 20px;
+  .total-num {
+    font-size: 16px;
+    font-weight: bold;
+  }
+}
+.total-ship-mobile {
+  position: absolute;
+  left: 4px;
+  top: 105px;
   background-color: #00bfbf;
   color: #fff;
   padding: 3px;
@@ -140,5 +186,6 @@ const totalShip = computed(() => store.state.aisOptions.totalShip)
   text-align: center;
   height: 38px;
   line-height: 20px;
+  z-index: -1;
 }
 </style>

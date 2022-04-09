@@ -31,12 +31,6 @@ onBeforeUnmount(() => {
     top: 7px;
     z-index: 9;
   }
-  .ais-demo {
-    position: absolute;
-    right: 20px;
-    top: 200px;
-    z-index: 9;
-  }
   .logo {
     position: absolute;
     right: 20px;
@@ -57,12 +51,6 @@ onBeforeUnmount(() => {
     min-width: 270px;
     left: 0;
     top: 0;
-    z-index: 9;
-  }
-  .ais-demo {
-    position: absolute;
-    right: 10px;
-    top: 180px;
     z-index: 9;
   }
 }

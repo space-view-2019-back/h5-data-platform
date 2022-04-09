@@ -21,12 +21,22 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 //PC
-.search-pc,
-.search-mobile {
+.search-pc {
   .main-panel {
     position: absolute;
     left: 7px;
     top: 7px;
+    z-index: 9;
+  }
+}
+.search-mobile {
+  .main-panel {
+    position: absolute;
+    width: 100%;
+    max-width: 420px;
+    min-width: 270px;
+    left: 0;
+    top: 0;
     z-index: 9;
   }
 }
