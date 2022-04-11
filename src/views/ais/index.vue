@@ -1,6 +1,6 @@
 <template>
   <div :class="isLargeDisplay ? 'search-pc' : 'search-mobile'">
-    <Map />
+    <MapCanvas />
     <main-panel class="main-panel" />
   </div>
 </template>
@@ -8,7 +8,7 @@
 <script lang="ts" setup>
 import { onBeforeUnmount } from "vue";
 import { useStore } from 'vuex'
-import Map from "@/components/Map.vue";
+import MapCanvas from "@/components/MapCanvas.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import MainPanel from "./components/MainPanel.vue";
 

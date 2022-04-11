@@ -20,7 +20,7 @@ import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 
 export default {
   name: "Map",
-  setup(props) {
+  setup() {
     const { isLargeDisplay } = useIsLargeDisplay();
     const store = useStore();
     const area = computed(() => {
@@ -74,12 +74,6 @@ export default {
         L.control.scale().addTo(state.map);
         store.state.mapOptions.map = state.map; //存储map实例到vuex中
         methods.getLonlat();
-        methods.initMarkersCanvas();
-      },
-      initMarkersCanvas() {
-        aisShipLayer = new L.MarkersCanvas();
-        aisShipLayer.addTo(toRaw(state.map));
-        store.commit('aisOptions/setAisShipLayer', aisShipLayer);
       },
       getLonlat() {
         let timer = null;
