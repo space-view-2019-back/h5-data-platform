@@ -3,11 +3,7 @@
     <div class="all-ship">
       <AisShip />
     </div>
-    <div
-      class="filter-ship"
-      @click="isFilter"
-      :class="[isFilterPanel ? 'active' : 'notactive']"
-    >
+    <div class="filter-ship" @click="isFilter" :class="[isFilterPanel ? 'active' : 'notactive']">
       <n-icon size="16">
         <Filter />
       </n-icon>
@@ -23,17 +19,9 @@
       </n-icon>
       <span>单船检索</span>
     </div>
-    <div
-      class="single-track"
-      @click="isTrack"
-      :class="[isTrackPanel ? 'active' : 'notactive']"
-    >
+    <div class="single-track" @click="isTrack" :class="[isTrackPanel ? 'active' : 'notactive']">
       <n-icon size="16">
-        <svg
-          t="1646300462131"
-          viewBox="0 0 1024 1024"
-          xmlns="http://www.w3.org/2000/svg"
-        >
+        <svg t="1646300462131" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
           <path
             d="M843.776 761.856H180.224c-16.384 0-30.72-12.288-30.72-30.72v-12.288c0-16.384 12.288-30.72 30.72-30.72h129.024c20.48 0 38.912-16.384 38.912-38.912s-16.384-34.816-36.864-34.816H180.224c-59.392 0-106.496 47.104-106.496 106.496v12.288c0 59.392 47.104 106.496 106.496 106.496h661.504c16.384 0 30.72 12.288 30.72 30.72v10.24c0 16.384-12.288 30.72-30.72 30.72H294.912c-20.48 0-38.912 16.384-38.912 38.912 0 20.48 16.384 38.912 38.912 38.912h546.816c59.392 0 106.496-47.104 106.496-106.496v-12.288c2.048-61.44-47.104-108.544-104.448-108.544z"
           />
@@ -45,10 +33,7 @@
       <span>轨迹查询</span>
     </div>
   </div>
-  <div
-    :class="isLargeDisplay ? 'total-ship-pc' : 'total-ship-mobile'"
-    v-if="!!totalShip"
-  >
+  <div :class="isLargeDisplay ? 'total-ship-pc' : 'total-ship-mobile'" v-if="!!totalShip">
     <span>当前船舶总数</span>
     <span class="total-num">{{ totalShip }}</span>
   </div>
@@ -101,6 +86,7 @@ const isTrack = () => {
 }
 const totalShip = computed(() => store.state.aisOptions.totalShip)
 const closePanel = (index: 'filterShip' | 'singleShip' | 'track') => {
+  if (isLargeDisplay.value) return
   if (index === 'filterShip') isFilter()
   if (index === 'singleShip') isSingleShipSearch()
   if (index === 'track') isTrack()
