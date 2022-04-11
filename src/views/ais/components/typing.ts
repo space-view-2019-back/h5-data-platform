@@ -22,7 +22,7 @@ export interface ShipListType {
 
 /* 船舶符号 */
 export interface MarkOptionsType {
-  iconUrl?: string;
+  iconUrls?: { [key: string]: string }; //可能存入多个图片
   iconSize?: [number, number];
   iconAnchor?: [number, number];
 }

@@ -32,8 +32,10 @@ import { Ship } from '@vicons/tabler'
 import { getShipList } from '@/api/ais'
 import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from "@/utils/asyncUtils";
-import shipImgPath from '@/assets/img/ship3.png'
+import movingShipImgPath from '@/assets/img/movingShip.png'
+import staticShipImgPath from '@/assets/img/staticShip.png'
 import { ShipListType, MarkOptionsType } from './typing'
+import bus from "@/utils/bus";
 
 const store = useStore()
 const loading = ref<boolean>(false)//加载状态条
@@ -41,6 +43,7 @@ const isDisabled = ref<boolean>(true)//数据请求到之前，设置不可点�
 const map = computed(() => store.state.mapOptions.map);
 const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
 const hasShip = computed(() => store.state.aisOptions.hasShip);//是否已经加载了船舶数据
+const markers = computed(() => store.state.aisOptions.markers);//船舶图标
 let shipList: ShipListType[] = []//请求的船舶数据
 let totalShip: number//当前船舶总数
 //切换显示和隐藏船舶
@@ -60,14 +63,14 @@ const toggleShowShip = async () => {
 const deleteAllShip = () => {
   //删除船只
   if (!hasShip.value) return
-  aisShipLayer.value?.clear()
+  aisShipLayer.value?.removeMarkers(markers.value);
   store.commit('aisOptions/setHasShip', false)
   store.commit('aisOptions/setTotalShip', null)
 }
 //加载所有船舶
 function addShip() {
   const Options: MarkOptionsType = {
-    iconUrl: shipImgPath,
+    iconUrls: { movingShipImgPath, staticShipImgPath },
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   }
@@ -75,8 +78,9 @@ function addShip() {
     window.$message.warning('没有船舶数据')
     return
   }
-  const markers = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
-  totalShip = markers?.length
+  const markersNew = addAisShip(toRaw(map.value), shipList, toRaw(aisShipLayer.value), Options)
+  totalShip = markersNew?.length
+  store.commit('aisOptions/setMarkers', markersNew)
   store.commit('aisOptions/setTotalShip', totalShip)
 }
 //请求船舶数据
@@ -97,6 +101,7 @@ function getAllShipList() {
   }).catch(e => console.log(e))
 }
 onBeforeMount(() => {
+  bus.$on('clearShip', deleteAllShip)
   getAllShipList()
 })
 </script>

@@ -10,7 +10,6 @@ declare interface Window {
   $message: any;
 }
 // declare module 'vue'
-declare module "webuploader" {
-  const content: any;
-  export = content;
+declare class L {
+  static MarkersCanvas: any;
 }

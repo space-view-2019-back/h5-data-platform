@@ -96,7 +96,6 @@ const phoneRules = {
     trigger: ["blur"],
     validator: (rule: any, value: any) => {
       value = value.trim();
-      console.log(value);
       if (!value) {
         return new Error("手机号码不能为空");
       } else if (!/^1[3456789]\d{9}$/.test(value)) {

@@ -5,7 +5,7 @@ import { ShipListType } from "@/views/ais/components/typing";
  * 加载船只
  */
 interface Options {
-  iconUrl?: string;
+  iconUrls?: { [key: string]: string };
   iconSize?: [number, number];
   iconAnchor?: [number, number];
 }
@@ -89,9 +89,12 @@ export const addAisShip = function (
     </table>
     `;
     if (item.latitude && item.longitude) {
+      const itemImgUrl = item.shipSpeed
+        ? (options.iconUrls?.movingShipImgPath as string)
+        : (options.iconUrls?.staticShipImgPath as string);
       let marker = L.marker([item.latitude, item.longitude], {
         icon: L.icon({
-          iconUrl: options.iconUrl || "src/assets/img/ship-direction.png",
+          iconUrl: itemImgUrl,
           iconSize: options.iconSize || [14, 14],
           iconAnchor: options.iconAnchor || [7, 7],
         }),

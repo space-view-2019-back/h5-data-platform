@@ -48,7 +48,7 @@ export default {
   },
   mutations: {
     //更新map
-    updateMap(state: any, value: {}) {
+    updateMap(state: any, value: Map | null) {
       state.map = value;
     },
     //更新感兴趣区域的面积

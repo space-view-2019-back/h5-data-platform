@@ -4,12 +4,7 @@
       <div class="ship-mmsi">
         <span class="ship-mmsi-title">MMSI</span>
         <div>
-          <n-input
-            type="text"
-            v-model:value="mmsi"
-            placeholder="输入船舶MMSI编号"
-            clearable
-          >
+          <n-input type="text" v-model:value="mmsi" placeholder="输入船舶MMSI编号" clearable>
             <template #prefix>
               <n-icon>
                 <Search />
@@ -22,25 +17,14 @@
         <span class="ship-mmsi-date">日期范围</span>
         <div>
           <n-config-provider :locale="zhCN" :date-locale="dateZhCN">
-            <n-date-picker
-              v-model:value="dateRange"
-              type="daterange"
-              clearable
-            />
+            <n-date-picker v-model:value="dateRange" type="daterange" clearable />
           </n-config-provider>
         </div>
       </div>
     </div>
     <div class="filter-footer">
       <n-button @click="removeTrack" :disabled="!hasTrack">删除</n-button>
-      <n-button
-        type="info"
-        color="#00bfbf"
-        @click="updateQuery"
-        :disabled="loading"
-      >
-        查询
-      </n-button>
+      <n-button type="info" color="#00bfbf" @click="updateQuery" :disabled="loading">查询</n-button>
     </div>
   </div>
 </template>
@@ -99,8 +83,6 @@ const updateQuery = async () => {
     window.$message.warning('请输入MMSI编号之后开始！')
     return
   }
-  console.log(mmsi.value)
-  console.log(dateRange)
   if (hasTrack.value) {
     removeTrack()
   }

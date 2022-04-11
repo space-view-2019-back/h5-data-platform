@@ -1,6 +1,6 @@
 <template>
-  <div :class="isLargeDisplay ? 'search-pc' : 'search-mobile'">
-    <MapCanvas />
+  <div :class="isLargeDisplay ? 'ais-pc' : 'ais-mobile'">
+    <Map />
     <main-panel class="main-panel" />
   </div>
 </template>
@@ -8,7 +8,7 @@
 <script lang="ts" setup>
 import { onBeforeUnmount } from "vue";
 import { useStore } from 'vuex'
-import MapCanvas from "@/components/MapCanvas.vue";
+import Map from "@/components/Map.vue";
 import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
 import MainPanel from "./components/MainPanel.vue";
 
@@ -21,7 +21,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 //PC
-.search-pc {
+.ais-pc {
   .main-panel {
     position: absolute;
     left: 7px;
@@ -29,7 +29,7 @@ onBeforeUnmount(() => {
     z-index: 9;
   }
 }
-.search-mobile {
+.ais-mobile {
   .main-panel {
     position: absolute;
     width: 100%;

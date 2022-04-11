@@ -9,9 +9,7 @@
               v-for="item in searchTypeOptions"
               :key="item.value"
               :value="item.value"
-            >
-              {{ item.label }}
-            </n-radio>
+            >{{ item.label }}</n-radio>
           </n-space>
         </n-radio-group>
         <n-input
@@ -30,14 +28,7 @@
     </div>
     <div class="single-ship-footer">
       <n-button @click="deleteShip" :disabled="!hasShip">删除</n-button>
-      <n-button
-        type="info"
-        color="#00bfbf"
-        @click="updateQuery"
-        :disabled="loading"
-      >
-        查询
-      </n-button>
+      <n-button type="info" color="#00bfbf" @click="updateQuery" :disabled="loading">查询</n-button>
     </div>
   </div>
 </template>
@@ -50,7 +41,8 @@ import { Search } from '@vicons/ionicons5'
 import { getSingleShip } from '@/api/ais'
 import { addAisShip } from '@/utils/aisUtils'
 import { sleep } from '@/utils/asyncUtils'
-import shipImgPath from '@/assets/img/ship3.png'
+import movingShipImgPath from '@/assets/img/movingShip.png'
+import staticShipImgPath from '@/assets/img/staticShip.png'
 import { ShipListType, MarkOptionsType } from './typing'
 import bus from '@/utils/bus'
 
@@ -94,6 +86,7 @@ const searchValue = ref<string>('') //输入框值
 let shipList: ShipListType[] //请求的船舶数据
 const loading = ref<boolean>(false) //加载状态
 const hasShip = computed(() => store.state.aisOptions.hasShip) //是否已经加载了船舶数据
+const markers = computed(() => store.state.aisOptions.markers);//船舶图标
 //更新过滤查询结果
 const updateQuery = async () => {
   if (searchValue.value.trim() === '') {
@@ -128,7 +121,7 @@ const updateQuery = async () => {
 //删除船舶
 const deleteShip = () => {
   if (!hasShip.value) return
-  aisShipLayer.value?.clear()
+  aisShipLayer.value?.removeMarkers(markers.value);
   store.commit('aisOptions/setTotalShip', null)
   store.commit('aisOptions/setHasShip', false)
 }
@@ -136,17 +129,18 @@ const deleteShip = () => {
 //加载船只
 function addShip() {
   const Options: MarkOptionsType = {
-    iconUrl: shipImgPath,
+    iconUrls: { movingShipImgPath, staticShipImgPath },
     iconSize: [32, 32],
     iconAnchor: [16, 16],
   }
-  const markers = addAisShip(
+  const markersNew = addAisShip(
     toRaw(map.value),
     shipList,
     toRaw(aisShipLayer.value),
     Options,
   )
-  let totalShip = markers?.length
+  let totalShip = markersNew?.length
+  store.commit('aisOptions/setMarkers', markersNew)
   store.commit('aisOptions/setTotalShip', totalShip)
   window.$message.success(`查询成功`)
 }
