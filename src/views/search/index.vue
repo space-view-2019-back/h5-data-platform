@@ -45,12 +45,13 @@ onBeforeUnmount(() => {
 //mobile
 .search-mobile {
   .main-panel {
+    width: 98%;
+    margin-left: 1%;
     position: absolute;
-    width: 100%;
     max-width: 420px;
     min-width: 270px;
     left: 0;
-    top: 0;
+    top: 4px;
     z-index: 9;
   }
 }

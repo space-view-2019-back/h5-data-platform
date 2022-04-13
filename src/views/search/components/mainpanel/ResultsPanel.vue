@@ -1,59 +1,64 @@
 <template>
-  <div :class="isLargeDisplay ? 'container-pc' : 'container-mobile'">
-    <!-- 影像搜索结果表格 -->
-    <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
-      <div class="table">
-        <n-data-table
-          ref="tableRef"
-          @update:checked-row-keys="handleCheck"
-          :checked-row-keys="checkedImageKeys"
-          :columns="columns"
-          :row-props="rowProps"
-          :row-key="(row) => row.key"
-          :loading="tableLoading"
-          :data="imageRecords"
-          striped
-          flex-height
-        ></n-data-table>
-      </div>
-      <div class="table-pagination">
-        <n-pagination
-          v-model:page="pagination.page"
-          :item-count="pagination.itemCount"
-          show-size-picker
-          :page-size="pagination.pageSize"
-          :page-sizes="pagination.pageSizes"
-          :page-slot="5"
-          :on-update:page="changeCurrentPage"
-          :on-update:page-size="changePageSize"
-        />
-      </div>
-      <div class="selected-info">
-        <span>共 {{ pagination.itemCount }} 条记录，</span>
-        <span>已选择 {{ checkedImageKeys.length }} 条</span>
-      </div>
-      <!-- <div class="download">
-        <n-button round color="#00BFBF" @click="download">下载</n-button>
-      </div>-->
-    </n-collapse-transition>
-    <!-- 折叠结果开关 -->
-    <div class="fold-results" v-if="isShowResult" @click="toggleFoldResults">
-      <div v-if="isFoldResult" class="common-flex">
-        <n-icon size="22">
-          <FoldUp />
-        </n-icon>
-        <span class="m-l-10px">折 叠</span>
-      </div>
-      <div v-else class="common-flex">
-        <n-icon size="22">
-          <FoldDown />
-        </n-icon>
-        <span class="m-l-10px">展 开</span>
-      </div>
+  <!-- 影像搜索结果表格 -->
+  <n-collapse-transition
+    class="results-panel"
+    v-if="isShowResult"
+    :show="isFoldResult"
+  >
+    <div class="table">
+      <n-data-table
+        ref="tableRef"
+        :on-update:checked-row-keys="handleCheck"
+        :checked-row-keys="checkedImageKeys"
+        :columns="columns"
+        :row-props="rowProps"
+        :row-key="(row) => row.key"
+        :loading="tableLoading"
+        :data="imageRecords"
+        striped
+        flex-height
+      ></n-data-table>
     </div>
-    <!-- 蒙板 -->
-    <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
+    <div class="table-pagination">
+      <n-pagination
+        v-model:page="pagination.page"
+        :item-count="pagination.itemCount"
+        show-size-picker
+        :page-size="pagination.pageSize"
+        :page-sizes="pagination.pageSizes"
+        :page-slot="5"
+        :on-update:page="changeCurrentPage"
+        :on-update:page-size="changePageSize"
+      />
+    </div>
+    <div class="selected-info">
+      <span>共 {{ pagination.itemCount }} 条记录，</span>
+      <span>已选择 {{ checkedImageKeys.length }} 条</span>
+    </div>
+    <!-- <div class="download">
+        <n-button round color="#00BFBF" @click="download">下载</n-button>
+    </div>-->
+  </n-collapse-transition>
+  <!-- 折叠结果开关 -->
+  <div class="fold-results" v-if="isShowResult" @click="toggleFoldResults">
+    <div v-if="isFoldResult" class="common-flex">
+      <n-icon size="22">
+        <FoldUp />
+      </n-icon>
+      <span class="m-l-10px">折 叠</span>
+    </div>
+    <div v-else class="common-flex">
+      <n-icon size="22">
+        <FoldDown />
+      </n-icon>
+      <span class="m-l-10px">展 开</span>
+    </div>
   </div>
+  <!-- 蒙板 -->
+  <div
+    class="results-panel-overlay"
+    v-show="isDrawPanel || isFilterPanel"
+  ></div>
 </template>
 
 <script lang="ts" setup>
@@ -75,9 +80,9 @@ import {
   NCollapseTransition,
   NImage,
   NPagination,
+  NButton,
 } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
-import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import { getloadImgUrl } from "@/api/search";
 import globalVariable from "@/utils/globalVariable";
 import { Download, FoldUp, FoldDown } from "@vicons/tabler";
@@ -86,21 +91,24 @@ import http from "@/utils/http";
 import bus from "@/utils/bus";
 import { getToken } from "@/utils/auth";
 import { downloadFileByBlob } from "@/utils/fileDownload";
-import errorImg from "@/assets/img/fallbackImg.png";
+import errorImg from "@/assets/img/fallback.png";
 import qs from "qs";
 
 const store = useStore();
-const { isLargeDisplay } = useIsLargeDisplay();
 const map = computed(() => store.state.mapOptions.map);
 const isShowResult = computed(() => store.state.mapOptions.isShowResult); //是否显示影像搜索结果面板
 const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel); //是否激活选择区域面板
 const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel); //是否激活过滤条件面板
 const imageRecords = computed(() => store.state.mapOptions.imageRecords);
-const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
+const checkedImageKeys = computed(
+  () => store.state.mapOptions.checkedImageKeys
+);
 const page = computed(() => store.state.mapOptions.currentPage);
 const pageSize = computed(() => store.state.mapOptions.pageSize);
 const itemCount = computed(() => store.state.mapOptions.imageTotal);
-const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //影像几何查询参数
+const geometryQueryParms = computed(
+  () => store.getters["mapOptions/geometryQueryParms"]
+); //影像几何查询参数
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
 const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象{}
 const columns = ref<any>([
@@ -139,10 +147,13 @@ const columns = ref<any>([
     fixed: "left",
     render(row: ImageRecordItem) {
       return h(NImage, {
-        // height: "100",
+        height: "40",
+        width: "40",
         alt: " ",
+        objectFit: "cover",
         title: row.satelliteCnName || "",
-        src: row.imagePath || errorImg,
+        previewSrc: row.imagePath,
+        src: row.imageThumbPath,
         fallbackSrc: errorImg,
       });
     },
@@ -251,14 +262,13 @@ const changeCurrentPage = (page: number) => {
     store.commit("mapOptions/updatePage", page);
     query();
   }
-}
+};
 //分页大小改变事件
 const changePageSize = (pageSize: number) => {
   if (!tableLoading.value) {
     tableLoading.value = true;
     store.commit("mapOptions/updatePagesize", pageSize);
-    let isChangePage =
-      pagination.itemCount < (pagination.page - 1) * pageSize;
+    let isChangePage = pagination.itemCount < (pagination.page - 1) * pageSize;
     if (isChangePage) {
       //页码改变,调到最后一页
       let lastPage = Math.ceil(pagination.itemCount / pageSize);
@@ -266,33 +276,36 @@ const changePageSize = (pageSize: number) => {
     }
     query();
   }
-}
+};
 //折叠搜索结果
 const toggleFoldResults = () => {
   isFoldResult.value = !isFoldResult.value;
-}
+};
 //下单当前数据
 const downloadCurrent = async (row: ImageRecordItem) => {
   console.log(row);
-  const tokenStr = getToken();
-  if (!tokenStr) {
-    window.$message.warning("请登录后下载");
-    router.push({ path: "/login" });
-    return;
-  }
-  if (row?.canDownload) {
-    let res = await getloadImgUrl({ id: row.id });
-    if (res?.success) {
-      const objectUrl = `${globalVariable.baseUrl.dataPlatform
-        }/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
-      downloadFileByBlob(objectUrl);
-    } else {
-      window.$message.warning(res?.msg);
-    }
-  } else {
-    window.$message.warning("数据暂不支持下载");
-  }
-}
+  //数据暂不支持下载
+  window.$message.warning("数据暂不支持下载");
+  return;
+  // const tokenStr = getToken();
+  // if (!tokenStr) {
+  //   window.$message.warning("请登录后下载");
+  //   router.push({ path: "/login" });
+  //   return;
+  // }
+  // if (row?.canDownload) {
+  //   let res = await getloadImgUrl({ id: row.id });
+  //   if (res?.success) {
+  //     const objectUrl = `${globalVariable.baseUrl.dataPlatform
+  //       }/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
+  //     downloadFileByBlob(objectUrl);
+  //   } else {
+  //     window.$message.warning(res?.msg);
+  //   }
+  // } else {
+  //   window.$message.warning("数据暂不支持下载");
+  // }
+};
 //下载选中的数据
 // const download = () => {
 //   try {
@@ -325,7 +338,7 @@ const downloadCurrent = async (row: ImageRecordItem) => {
 const handleCheck = (rowKeys: []) => {
   console.log(rowKeys);
   store.commit("mapOptions/updateCheckedImageKeys", rowKeys);
-}
+};
 //图层控制
 const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
   for (let i = 0; i < imageRecords.value.length; i++) {
@@ -336,7 +349,10 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
         imageRecords.value[i].check = false; //标记未添加
         layerObj ? map.value.removeLayer(layerObj) : "";
       } else if (newValue.length > 0) {
-        let layer = mapUtils.addWmsLayer(imageRecords.value[i], toRaw(map.value)); //添加图层
+        let layer = mapUtils.addWmsLayer(
+          imageRecords.value[i],
+          toRaw(map.value)
+        ); //添加图层
         if (!layer) return;
         imageRecords.value[i].check = true; //并标记已添加
         store.commit("mapOptions/addLayerObjs", {
@@ -346,7 +362,7 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
       }
     }
   }
-}
+};
 //激活当前数据行的轮廓
 function isActiveCurrentJson(json: JSON | string, flag: boolean) {
   if (flag) {
@@ -367,10 +383,7 @@ const query = async () => {
     const images = await http.post(url, geometryQueryParms.value);
     console.log(images);
     let formatImages = formatImageRecords(images.info.records); //格式化数据
-    let jsonLayerObjsNew = mapUtils.addGeoJSON(
-      formatImages,
-      toRaw(map.value)
-    ); //加载影像外边框
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
     store.commit("mapOptions/addImageRecords", formatImages); //更新影像存储结果，刷新表格
     store.commit("mapOptions/addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据，并显示外边框
     tableLoading.value = false;
@@ -378,7 +391,7 @@ const query = async () => {
     window.$message.error("数据获取失败，请重试！");
     tableLoading.value = false;
   }
-}
+};
 //监听数据列表勾选
 watch(
   () => checkedImageKeys.value,
@@ -386,7 +399,9 @@ watch(
     //计算两个数组的差集，对差集进行图层显示和隐藏操作
     let imageKeysChanged = newValue
       .concat(oldValue || [])
-      .filter((v: any) => !newValue.includes(v) || !(oldValue || []).includes(v));
+      .filter(
+        (v: any) => !newValue.includes(v) || !(oldValue || []).includes(v)
+      );
     //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
     layerControl(imageKeysChanged, newValue);
   },
@@ -403,219 +418,151 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-//pc
-.container-pc {
-  .results-panel {
-    max-height: calc(80vh - 100px);
-    background-color: #fff;
-    .n-data-table {
-      height: calc(80vh - 200px);
-      font-size: 13px;
+.results-panel {
+  width: 100%;
+  max-height: calc(80vh - 100px);
+  background-color: #fff;
+
+  .n-data-table {
+    height: calc(80vh - 200px);
+    font-size: 13px;
+  }
+
+  .table-pagination {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 5px 0;
+
+    :deep(.n-pagination-item) {
+      height: 26px;
     }
-    .table-pagination {
-      display: flex;
-      align-items: center;
-      flex-direction: column;
-      padding: 5px 0;
-      :deep(.n-pagination-item) {
-        height: 26px;
-      }
-      :deep(.n-base-selection-input) {
-        padding-left: 14px;
-      }
-      :deep(.n-base-selection) {
-        height: 26px;
-        min-height: 26px;
-      }
-      :deep(.n-base-selection-input__content) {
-        line-height: 26px;
-      }
+
+    :deep(.n-base-selection-input) {
+      padding-left: 14px;
     }
-    .selected-info {
-      text-align: center;
-      padding: 4px 0;
-      font-size: 13px;
-      color: #333;
+
+    :deep(.n-base-selection) {
+      height: 26px;
+      min-height: 26px;
     }
-    :deep(.n-pagination) {
-      margin: 0 auto;
-    }
-    :deep(.n-data-table-wrapper) {
-      // border: none;
-    }
-    :deep(.n-data-table-base-table) {
-      th:nth-of-type(n + 2) {
-        text-align: center;
-        padding: 7px 0;
-        color: #444;
-      }
-      td {
-        text-align: center;
-        padding: 2px 0;
-        color: #444;
-        font-size: 12px;
-        .n-image {
-          display: flex;
-          justify-content: center;
-          height: 45px;
-        }
-      }
-      .n-data-table-td--expand {
-        width: 20px !important;
-      }
-      .n-data-table-th--selection {
-        width: 20px !important;
-      }
-    }
-    .download {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      .n-button {
-        width: 120px;
-        margin-bottom: 10px;
-      }
+
+    :deep(.n-base-selection-input__content) {
+      line-height: 26px;
     }
   }
-  .fold-results {
-    color: #fff;
-    background-color: #00bfbf9f;
+
+  .selected-info {
     text-align: center;
-    cursor: pointer;
-    border-top: 1px solid #fff;
+    padding: 4px 0;
+    font-size: 13px;
+    color: #333;
   }
-  .results-panel-overlay {
-    position: absolute;
-    z-index: 998;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
+
+  :deep(.n-pagination) {
+    margin: 0 auto;
   }
-  :deep(.metadataTabel) {
-    margin: -5px auto;
-    width: 300px;
-    font-size: 12px;
-    border: 1px solid #eee;
-    .n-data-table-thead {
-      display: none; //隐藏表头
+
+  :deep(.n-data-table-wrapper) {
+    // border: none;
+  }
+
+  :deep(.n-data-table-base-table) {
+    th:nth-of-type(n + 2) {
+      text-align: center;
+      padding: 7px 0;
+      color: #444;
     }
+
     td {
       text-align: center;
-      padding: 1px 5px !important;
-      min-width: 80px;
-      background-color: rgb(228, 228, 228) !important;
+      padding: 2px 0;
+      color: #444;
+      font-size: 12px;
+
+      .n-image {
+        display: flex;
+        justify-content: center;
+        // height: 45px;
+      }
+    }
+
+    .n-data-table-td--expand {
+      width: 20px !important;
+    }
+
+    .n-data-table-th--selection {
+      width: 20px !important;
     }
   }
-  //h函数的下载按钮
-  :deep(.download-icon) {
-    display: inline-block;
-    background-color: #eee;
-    width: 24px;
-    height: 20px;
-    border-radius: 3px;
-    &:hover {
-      background-color: #d2d2d2;
+
+  .download {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .n-button {
+      width: 120px;
+      margin-bottom: 10px;
     }
   }
 }
+
+.fold-results {
+  width: 100%;
+  color: #fff;
+  background-color: #00bfbf9f;
+  text-align: center;
+  cursor: pointer;
+  border-top: 1px solid #fff;
+}
+
+.results-panel-overlay {
+  position: absolute;
+  z-index: 998;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+:deep(.metadataTabel) {
+  margin: -5px auto;
+  width: 300px;
+  font-size: 12px;
+  border: 1px solid #eee;
+
+  .n-data-table-thead {
+    display: none; //隐藏表头
+  }
+
+  td {
+    text-align: center;
+    padding: 1px 5px !important;
+    min-width: 80px;
+    background-color: rgb(228, 228, 228) !important;
+  }
+}
+
+//h函数的下载按钮
+:deep(.download-icon) {
+  display: inline-block;
+  background-color: #eee;
+  width: 24px;
+  height: 20px;
+  border-radius: 3px;
+
+  &:hover {
+    background-color: #d2d2d2;
+  }
+}
+
 //加载动画
 .n-modal {
   --box-shadow: none;
+
   :deep(.n-spin) {
     font-size: 56px;
-  }
-}
-//mobile
-.container-mobile {
-  .results-panel {
-    max-height: calc(100vh - 400px);
-    background-color: #fff;
-    .n-data-table {
-      height: calc(100vh - 510px);
-      font-size: 13px;
-    }
-    .selected-info {
-      text-align: center;
-      margin-bottom: 5px;
-      font-size: 13px;
-      color: #333;
-    }
-    :deep(.n-pagination) {
-      margin: 0 auto 10px;
-    }
-    :deep(.n-data-table-wrapper) {
-      border: none;
-    }
-    :deep(.n-data-table-base-table) {
-      th:nth-of-type(n + 2) {
-        text-align: center;
-        padding: 7px 0;
-        color: #444;
-      }
-      td {
-        text-align: center;
-        padding: 2px 0;
-        color: #444;
-        font-size: 12px;
-        .n-image {
-          display: flex;
-          justify-content: center;
-          height: 45px;
-        }
-      }
-      .n-data-table-td--expand {
-        width: 20px !important;
-      }
-      .n-data-table-th--selection {
-        width: 20px !important;
-      }
-    }
-    .download {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      .n-button {
-        width: 120px;
-        margin-bottom: 10px;
-      }
-    }
-  }
-  .fold-results {
-    color: #fff;
-    background-color: #00bfbf9f;
-    text-align: center;
-    cursor: pointer;
-    border-top: 1px solid #fff;
-  }
-  .results-panel-overlay {
-    position: absolute;
-    z-index: 998;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-  }
-  :deep(.metadataTabel) {
-    margin: -5px auto;
-    width: 80%;
-    font-size: 12px;
-    border: 1px solid #eee;
-    .n-data-table-thead {
-      display: none; //隐藏表头
-    }
-    td {
-      text-align: center;
-      padding: 1px 5px !important;
-      min-width: 80px;
-      background-color: rgb(228, 228, 288) !important;
-    }
-  }
-  .n-modal {
-    box-shadow: none;
-    :deep(.n-spin) {
-      --size: 48px !important;
-    }
   }
 }
 </style>

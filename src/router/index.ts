@@ -9,6 +9,7 @@ const DataPage = () => import("@/views/dataPage/index.vue");
 const Project = () => import("@/views/project/index.vue");
 const Search = () => import("@/views/search/index.vue");
 const Ais = () => import("@/views/ais/index.vue");
+const Wind = () => import("@/views/wind/index.vue");
 const Login = () => import("@/views/login/Login.vue");
 const Register = () => import("@/views/login/Register.vue");
 
@@ -29,6 +30,11 @@ const routes: RouteRecordRaw[] = [
     name: "Ais",
     path: "/ais",
     component: Ais,
+  },
+  {
+    name: "Wind",
+    path: "/wind",
+    component: Wind,
   },
   {
     name: "Login",

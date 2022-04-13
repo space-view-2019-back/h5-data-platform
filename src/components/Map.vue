@@ -4,7 +4,7 @@
       <span>{{ lat }}</span>
       <span>{{ lng }}</span>
     </div>
-    <div :class="isLargeDisplay ? 'area-pc' : 'area-mobile'" v-show="area">
+    <div :class="isLargeDisplay ? 'area-pc' : 'area-mobile'" v-show="isLargeDisplay && area">
       <span>面积 : {{ area }}</span>
       <sup>2</sup>
     </div>
@@ -100,14 +100,14 @@ onUnmounted(() => {
     position: absolute;
     display: flex;
     flex-direction: column;
-    // align-content: left;
-    bottom: 10px;
-    right: 20px;
+    align-items: flex-end;
+    bottom: 5px;
+    right: 4px;
     z-index: 999;
     color: #fff;
     padding: 2px 6px;
     background-color: #00bfbf;
-    border-radius: 5px;
+    border-radius: 0px;
   }
   //pc
   .area-pc {
@@ -121,22 +121,6 @@ onUnmounted(() => {
     padding: 2px 6px;
     background-color: #00bfbf;
     border-radius: 5px;
-  }
-  //mobile
-  .area-mobile {
-    position: absolute;
-    bottom: 38px;
-    left: 6px;
-    width: 120px;
-    text-align: center;
-    z-index: 999;
-    color: #fff;
-    padding: 0 4px;
-    background-color: #00bfbf;
-    border-radius: 2px;
-    span {
-      font-size: 12px;
-    }
   }
 }
 </style>

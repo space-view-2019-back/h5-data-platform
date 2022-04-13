@@ -5,6 +5,7 @@ import bus from "@/utils/bus.js";
 import "proj4leaflet";
 import { cloneDeep } from "lodash";
 import markImgPath from "@/assets/img/mark.png";
+import errorImg from "@/assets/img/fallback.png";
 
 /**
  * 初始化绘制
@@ -653,13 +654,11 @@ const addGeoJSON = function (imageRecords, map) {
       <table border="1" cellspacing="0" width="500px" height="240px">
         <tr>
             <td class="title"  style="height:52px; width:65px">预览数据</td>
-            <td style="height:52px;">
-              <div style="height:48px;">
-                <img src="${
-                  imageRecord.imagePath || "-"
-                }" alt="预览数据" height="98%"/>
+            <td style="height:52px;line-height: 48px">
+              <div style="height:48px;backgroundColor:#f00">
+                <img src="${imageRecord.imageThumbPath || "-"}" height="98%"/>
                 <a href="${
-                  imageRecord.imagePath || ""
+                  imageRecord.imagePath || errorImg
                 }"  target="_blank">预览</a>
               </div>
             </td>

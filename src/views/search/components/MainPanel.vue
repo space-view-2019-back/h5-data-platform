@@ -14,7 +14,7 @@ import NavBar from "./mainpanel/NavBar.vue";
 import FootBar from "./mainpanel/FootBar.vue";
 import SearchBar from "./mainpanel/SearchBar.vue";
 import ResultsPanel from "./mainpanel/ResultsPanel.vue";
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 
 const { isLargeDisplay } = useIsLargeDisplay();
 </script>
@@ -34,14 +34,13 @@ const { isLargeDisplay } = useIsLargeDisplay();
 }
 //mobile
 .main-panel-mobile {
-  // width: 98%;
+  width: 100%;
   background-color: #00bfbf;
   .results-panel {
+    width: 100%;
     position: absolute;
     left: 0;
     top: 143px;
-    width: 98%;
-    margin-left: 1%;
     z-index: -1;
   }
 }

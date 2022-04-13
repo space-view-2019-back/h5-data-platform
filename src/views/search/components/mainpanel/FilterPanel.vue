@@ -53,8 +53,18 @@
         <span>云覆盖率： &lt;{{ cloudPercent }}%</span>
         <div>
           <n-space justify="space-between" align="center">
-            <n-slider v-model:value="cloudPercent" :step="1" :on-update:value="updateCloudPercent" />
-            <n-input-number v-model:value="cloudPercent" :min="0" :max="100" size="small" />
+            <n-slider
+              :value="cloudPercent"
+              :step="1"
+              :on-update:value="updateCloudPercent"
+            />
+            <n-input-number
+              :value="cloudPercent"
+              :min="0"
+              :max="100"
+              size="small"
+              :on-update:value="updateCloudPercent"
+            />
           </n-space>
         </div>
       </div>
@@ -138,13 +148,22 @@
         round
         type="primary"
         @click="updateQuery"
-      >更新查询结果</n-button>
+        >更新查询结果
+      </n-button>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onBeforeMount, onBeforeUnmount, ref, computed, toRaw, watch, reactive } from "vue";
+import {
+  onBeforeMount,
+  onBeforeUnmount,
+  ref,
+  computed,
+  toRaw,
+  watch,
+  reactive,
+} from "vue";
 import { useStore } from "vuex";
 import {
   NConfigProvider,
@@ -157,17 +176,17 @@ import {
   zhCN,
   dateZhCN,
   NForm,
-  NFormItem
+  NFormItem,
 } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 import { getDataList } from "@/api/search";
-import { formatImageRecords, ImageRecordItem } from '@/utils/formatData'
+import { formatImageRecords, ImageRecordItem } from "@/utils/formatData";
 import bus from "@/utils/bus";
-import { cloneDeep } from 'lodash'
-import { formatProductOptions } from '@/utils/formatData'
+import { cloneDeep } from "lodash";
+import { formatProductOptions } from "@/utils/formatData";
 import { getImageRecords } from "@/api/search";
 interface ProductOptionsType {
-  children?: ProductOptionsType[],
+  children?: ProductOptionsType[];
   key: string | number;
   label: string;
   multiple?: boolean;
@@ -175,137 +194,141 @@ interface ProductOptionsType {
 }
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
-const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs);//添加到leaflet中的image图层轮廓对象
-const layerObjs = computed(() => store.state.mapOptions.layerObjs);//添加到leaflet中的影像瓦片图层对象{}
-const satelliteId = computed(() => store.state.mapOptions.satelliteId);//卫星id
-const cloudPercent = computed(() => store.state.mapOptions.cloudPercent);//云量
-const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]);//影像几何查询参数
-const dateRange = ref<null | number[] | any>(null)
+const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象
+const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
+const satelliteId = computed(() => store.state.mapOptions.satelliteId); //卫星id
+const cloudPercent = computed(() => store.state.mapOptions.cloudPercent); //云量
+const geometryQueryParms = computed(
+  () => store.getters["mapOptions/geometryQueryParms"]
+); //影像几何查询参数
+const dateRange = ref<null | number[] | any>(null);
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
-const hasImageRecords = computed(() => store.state.mapOptions.imageRecords.length > 0);
-const isMultiple = ref<boolean>(true)
-const productOptions = ref<ProductOptionsType[]>([])
-const productOptionsCopy = ref<ProductOptionsType[]>([])
+const hasImageRecords = computed(
+  () => store.state.mapOptions.imageRecords.length > 0
+);
+const isMultiple = ref<boolean>(true);
+const productOptions = ref<ProductOptionsType[]>([]);
+const productOptionsCopy = ref<ProductOptionsType[]>([]);
 const rules = {
   imageType: {
     required: true,
-    message: '请选择卫星数据集',
-    trigger: ['input', 'blur']
-  }
-}
+    message: "请选择卫星数据集",
+    trigger: ["input", "blur"],
+  },
+};
 const formValue = reactive({
-  imageType: ''
-})
+  imageType: "",
+});
 //更新卫星ID
 const handleProductType = (id: string[] | string | null) => {
   console.log(id);
   if (isMultiple.value) {
     //多选时,satelliteId的值为string[]或[]
     //判断是否存在单选数据
-    const isOtherData = (id as string[]).some(item => {
-      return item?.split('-')[1] === 'false';
+    const isOtherData = (id as string[]).some((item) => {
+      return item?.split("-")[1] === "false";
     });
     if (isOtherData) {
       //存在单选数据
-      id = (id as string[])[0]
+      id = (id as string[])[0];
       // store.commit('mapOptions/updateIsMultiple', false)
-      isMultiple.value = false
-      let currentFatherKey = id.split("-")[0]
+      isMultiple.value = false;
+      let currentFatherKey = id.split("-")[0];
       //设置其他的不可选
-      productOptions.value.forEach(item => {
+      productOptions.value.forEach((item) => {
         if (item.key !== currentFatherKey) {
-          item.disabled = true
-          item.children = []
+          item.disabled = true;
+          item.children = [];
         }
-      })
+      });
     } else if ((id as string[]).length > 0) {
       //多选数据,设置其他不可选
-      let satelliteIdStr = (id as string[])[0]
-      let currentFatherKey = satelliteIdStr.split("-")[0]
+      let satelliteIdStr = (id as string[])[0];
+      let currentFatherKey = satelliteIdStr.split("-")[0];
       // store.commit('mapOptions/updateIsMultiple', true)
-      isMultiple.value = true
+      isMultiple.value = true;
       //设置其他的不可选
-      productOptions.value.forEach(item => {
+      productOptions.value.forEach((item) => {
         if (item.key !== currentFatherKey) {
-          item.disabled = true
-          item.children = []
+          item.disabled = true;
+          item.children = [];
         }
-      })
+      });
     } else {
       //清空时
-      resetProductOptions()
+      resetProductOptions();
     }
   } else {
     //单选时,satelliteId的值为string或null
     if (id === null) {
       //清空时
-      resetProductOptions()
+      resetProductOptions();
     } else if (!!id) {
       //选择单选数据时候，别的数据都不可选
       // store.commit('mapOptions/updateIsMultiple', false)
-      isMultiple.value = false
-      let currentFatherKey = (id as string).split("-")[0]
+      isMultiple.value = false;
+      let currentFatherKey = (id as string).split("-")[0];
       //设置其他的不可选
-      productOptions.value.forEach(item => {
+      productOptions.value.forEach((item) => {
         if (item.key !== currentFatherKey) {
-          item.disabled = true
-          item.children = []
+          item.disabled = true;
+          item.children = [];
         }
-      })
+      });
     }
   }
-  formValue.imageType = id ? (id.length > 0 ? 'flag' : '') : ''
-  store.commit('mapOptions/updateSatelliteId', id)
-}
+  formValue.imageType = id ? (id.length > 0 ? "flag" : "") : "";
+  store.commit("mapOptions/updateSatelliteId", id);
+};
 const resetProductOptions = () => {
-  isMultiple.value = true
-  productOptions.value = cloneDeep(productOptionsCopy.value)
-}
+  isMultiple.value = true;
+  productOptions.value = cloneDeep(productOptionsCopy.value);
+};
 //日期只能选过去的日期
 const disablePreviousDate = (ts: number) => {
   return ts > Date.now();
-}
+};
 //更新日期,格式化之后的日期
 const dateUpdate = (formatValue: string[]) => {
-  console.log(formatValue)
-  store.commit('mapOptions/updateRangeOfDate', formatValue)
-}
+  console.log(formatValue);
+  store.commit("mapOptions/updateRangeOfDate", formatValue);
+};
 //更新云量
 const updateCloudPercent = (value: number) => {
-  store.commit('mapOptions/updateCloudPercent', value)
-}
+  store.commit("mapOptions/updateCloudPercent", value);
+};
 //更新过滤查询结果
 const updateQuery = async () => {
   if (!hasPolygon.value) {
-    window.$message.warning('请绘制感兴趣区域之后开始')
-    return
+    window.$message.warning("请绘制感兴趣区域之后开始");
+    return;
   }
   console.log(geometryQueryParms.value);
-  store.commit('mapOptions/toggleShowFilterPanel', false);//关闭过滤面板
-  bus.$emit('openTableLoading')//显示表格加载状态
+  store.commit("mapOptions/toggleShowFilterPanel", false); //关闭过滤面板
+  bus.$emit("openTableLoading"); //显示表格加载状态
   try {
-    store.commit('mapOptions/initPageQuery');//初始化查询，清空vuex中保存的相关数据
-    const res: ResType = await getImageRecords(geometryQueryParms.value)
-    console.log(res)
-    const flag = checkRes(res)
+    store.commit("mapOptions/initPageQuery"); //初始化查询，清空vuex中保存的相关数据
+    const res: ResType = await getImageRecords(geometryQueryParms.value);
+    console.log(res);
+    const flag = checkRes(res);
     if (!flag) return;
-    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value)//删除已绘制轮廓信息
-    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value)//删除已加载的瓦片图层
-    let formatImages = formatImageRecords(res.info.records);//格式化数据
-    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value))//加载影像外边框
-    store.dispatch('mapOptions/addImageResult', {
+    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除已绘制轮廓信息
+    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除已加载的瓦片图层
+    let formatImages = formatImageRecords(res.info.records); //格式化数据
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
+    store.dispatch("mapOptions/addImageResult", {
       formatImages,
       imageTotal: res.info.total,
       jsonLayerObjsNew,
-    })
-    bus.$emit('closeTableLoading')
-    window.$message.success('数据更新成功')
+    });
+    bus.$emit("closeTableLoading");
+    window.$message.success("数据更新成功");
   } catch (error) {
-    window.$message.error('数据过滤失败，请重试！')
-    bus.$emit('closeTableLoading')
-    store.commit('mapOptions/setShowResult', false);//关闭查询结果面板
+    window.$message.error("数据过滤失败，请重试！");
+    bus.$emit("closeTableLoading");
+    store.commit("mapOptions/setShowResult", false); //关闭查询结果面板
   }
-}
+};
 //判断请求返回值
 interface ResType {
   info: {
@@ -315,27 +338,26 @@ interface ResType {
     [key: string]: any;
   };
   success: boolean;
-
 }
 function checkRes(res: ResType) {
   if (!res.success) {
-    window.$message.error('数据获取失败，请重试！')
-    bus.$emit('closeTableLoading')
-    return false
+    window.$message.error("数据获取失败，请重试！");
+    bus.$emit("closeTableLoading");
+    return false;
   } else if (res.info.total === 0) {
-    window.$message.info('该区域无数据，请选中其它区域。')
-    bus.$emit('closeTableLoading')
-    return false
+    window.$message.info("该区域无数据，请选中其它区域。");
+    bus.$emit("closeTableLoading");
+    return false;
   } else if (!!res.info.total) {
-    store.commit('mapOptions/setShowResult', true);//显示查询结果面板
-    return true
+    store.commit("mapOptions/setShowResult", true); //显示查询结果面板
+    return true;
   }
 }
 //用于重置时，清空卫星数据种类表单验证值
 watch(
   () => satelliteId.value,
   (newValue, oldValue) => {
-    formValue.imageType = newValue ? (newValue.length > 0 ? 'flag' : '') : ''
+    formValue.imageType = newValue ? (newValue.length > 0 ? "flag" : "") : "";
   },
   {
     deep: true,
@@ -343,17 +365,17 @@ watch(
 );
 onBeforeMount(() => {
   const productOptionsPromise = getDataList();
-  productOptionsPromise.then(res => {
+  productOptionsPromise.then((res) => {
     productOptions.value = res?.info || [];
-    formatProductOptions(productOptions.value)
-    productOptionsCopy.value = cloneDeep(productOptions.value)
-  })
-  bus.$on("updateDateRange", () => dateRange.value = null)
-  bus.$on('resetProductOptions', resetProductOptions)//更新卫星多选状态
+    formatProductOptions(productOptions.value);
+    productOptionsCopy.value = cloneDeep(productOptions.value);
+  });
+  bus.$on("updateDateRange", () => (dateRange.value = null));
+  bus.$on("resetProductOptions", resetProductOptions); //更新卫星多选状态
 });
 onBeforeUnmount(() => {
   bus.$off("updateDateRange");
-  bus.$off('resetProductOptions')//更新卫星多选状态
+  bus.$off("resetProductOptions"); //更新卫星多选状态
 });
 </script>
 
@@ -362,32 +384,39 @@ onBeforeUnmount(() => {
   background-color: #fff;
   padding: 20px 20px;
   color: #333;
+
   .date-range {
     cursor: pointer;
     height: 60px;
   }
+
   .cloud-cover {
     margin: 20px 0;
     cursor: pointer;
     height: 44px;
+
     .n-slider {
       width: 220px;
     }
+
     .n-input-number {
       width: 86px;
     }
   }
+
   .area-off-nadir,
   .sun-elevation {
     cursor: pointer;
     height: 44px;
   }
+
   .auto-selection {
     div {
       position: relative;
       cursor: pointer;
       padding: 5px 0 0 0;
     }
+
     .tooltip {
       display: inline-block;
       position: absolute;
@@ -395,27 +424,32 @@ onBeforeUnmount(() => {
       bottom: 0;
     }
   }
+
   .n-cascader,
   .n-date-picker {
     margin: 5px;
   }
+
   .n-slider {
     --fill-color: #00bfbf !important;
     --dot-border-active: #00bfbf !important;
     --fill-color-hover: #00bfbf !important;
   }
 }
+
 .filter-footer {
   display: flex;
   justify-content: center;
   align-items: center;
   background-color: #fff;
   padding-bottom: 8px;
+
   .n-button {
     color: #fff;
     font-size: 16px;
     width: 200px;
     background-color: #00aaaa;
+
     &:hover {
       color: #ddd;
       background-color: #009c9c;

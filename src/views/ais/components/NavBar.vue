@@ -35,21 +35,14 @@ const menuOptions = ref<DropdownItemType[]>([
   {
     label: '遥感数据检索',
     key: 'search',
-    // icon: () => {
-    //   return h(NIcon, null, {
-    //     default: () => h(Search)
-    //   })
-    // }
   },
   {
     label: "AIS船舶检索",
     key: "ais",
     disabled: true,
-    // icon: () => {
-    //   return h(NIcon, null, {
-    //     default: () => h(Ship)
-    //   })
-    // }
+  }, {
+    label: "风场",
+    key: "wind",
   }
 ])
 const userOptions = ref<DropdownItemType[]>([
@@ -81,6 +74,9 @@ const toggleMenu = async (e: string) => {
       break;
     case 'ais':
       await router.push({ path: '/ais' })
+      break;
+    case 'wind':
+      await router.push({ path: '/wind' })
       break;
     default:
       break;

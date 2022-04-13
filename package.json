@@ -7,17 +7,18 @@
     "dev": "vite"
   },
   "dependencies": {
+    "@types/d3-dsv": "^3.0.0",
     "@vicons/fa": "^0.11.0",
     "@vicons/ionicons5": "^0.11.0",
     "@vicons/tabler": "^0.11.0",
     "@vueuse/core": "^7.3.0",
     "axios": "^0.24.0",
     "babel-plugin-transform-remove-console": "^6.9.4",
+    "d3-dsv": "^3.0.1",
     "leaflet": "^1.7.1",
     "leaflet-draw": "^1.0.4",
     "leaflet-markers-canvas": "^0.2.2",
     "leaflet-polylinedecorator": "^1.6.0",
-    "leaflet-velocity": "^2.1.2",
     "less": "^4.1.2",
     "lodash": "^4.17.21",
     "mitt": "^3.0.0",
@@ -25,12 +26,12 @@
     "pinia": "^2.0.6",
     "proj4leaflet": "^1.0.2",
     "qs": "^6.10.3",
+    "rainbowvis.js": "^1.0.1",
     "rbush": "^3.0.1",
     "shp": "^0.0.1",
     "vue": "^3.2.16",
     "vue-router": "^4.0.12",
     "vuex": "^4.0.2",
-    "xlsx": "^0.18.5",
     "xss": "^1.0.11"
   },
   "devDependencies": {
