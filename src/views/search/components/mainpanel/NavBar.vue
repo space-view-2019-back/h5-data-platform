@@ -60,10 +60,6 @@ const menuOptions = reactive<DropdownItemType[]>([
     label: "AIS船舶检索",
     key: "ais",
   },
-  {
-    label: "风场",
-    key: "wind",
-  },
 ]);
 const userOptions = reactive<DropdownItemType[]>([
   {

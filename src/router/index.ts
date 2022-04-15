@@ -32,11 +32,6 @@ const routes: RouteRecordRaw[] = [
     component: Ais,
   },
   {
-    name: "Wind",
-    path: "/wind",
-    component: Wind,
-  },
-  {
     name: "Login",
     path: "/login",
     component: Login,

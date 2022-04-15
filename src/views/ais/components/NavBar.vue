@@ -12,7 +12,12 @@
     </div>
     <div class="header-help">
       <span v-if="!isLogin" @click="login">登录/注册</span>
-      <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
+      <n-dropdown
+        :options="userOptions"
+        v-else
+        :on-select="logout"
+        size="small"
+      >
         <n-button text class="dropdown-item">
           <n-icon size="20">
             <PersonSharp />
@@ -25,74 +30,71 @@
 
 <script lang="ts" setup>
 import { onMounted, ref, h } from "vue";
-import { Menu, PersonSharp, Pencil, } from '@vicons/ionicons5'
+import { Menu, PersonSharp, Pencil } from "@vicons/ionicons5";
 import { NIcon, NButton, NDropdown } from "naive-ui";
-import router from '@/router';
-import { getToken, removeToken } from '@/utils/auth'
-import { DropdownItemType } from './typing'
+import router from "@/router";
+import { getToken, removeToken } from "@/utils/auth";
+import { DropdownItemType } from "./typing";
 
 const menuOptions = ref<DropdownItemType[]>([
   {
-    label: '遥感数据检索',
-    key: 'search',
+    label: "遥感数据检索",
+    key: "search",
   },
   {
     label: "AIS船舶检索",
     key: "ais",
     disabled: true,
-  }, {
-    label: "风场",
-    key: "wind",
-  }
-])
+  },
+]);
 const userOptions = ref<DropdownItemType[]>([
   {
-    label: '用户编辑',
-    key: 'search',
+    label: "用户编辑",
+    key: "search",
     disabled: true,
     icon: () => {
       return h(NIcon, null, {
-        default: () => h(Pencil)
-      })
-    }
+        default: () => h(Pencil),
+      });
+    },
   },
   {
     label: "退出登录",
     key: "logout",
     icon: () => {
       return h(NIcon, null, {
-        default: () => h(PersonSharp)
-      })
-    }
-  }
-])
+        default: () => h(PersonSharp),
+      });
+    },
+  },
+]);
 //菜单切换
 const toggleMenu = async (e: string) => {
   switch (e) {
-    case 'search':
-      await router.push({ path: '/search' })
+    case "search":
+      await router.push({ path: "/search" });
       break;
-    case 'ais':
-      await router.push({ path: '/ais' })
+    case "ais":
+      await router.push({ path: "/ais" });
       break;
-    case 'wind':
-      await router.push({ path: '/wind' })
+    case "wind":
+      await router.push({ path: "/wind" });
       break;
     default:
       break;
   }
-}
+};
 const isLogin = ref<boolean>(false);
 //登录切换菜单
 const logout = async () => {
   //清除登录token
-  removeToken()
+  removeToken();
   isLogin.value = false;
-  await router.push({ path: '/login' })
+  await router.push({ path: "/login" });
 };
 const login = async () => {
-  await router.push({ path: '/login' })
-}
+  await router.push({ path: "/login" });
+};
 onMounted(() => {
   const tokenStr = getToken();
   if (tokenStr) {
@@ -100,7 +102,7 @@ onMounted(() => {
   } else {
     isLogin.value = false;
   }
-})
+});
 </script>
 
 <style lang="scss" scoped>
