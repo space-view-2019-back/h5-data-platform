@@ -2,8 +2,6 @@ import http from "@/utils/http";
 import qs from "qs";
 import globalVariable from "@/utils/globalVariable";
 
-export const baseUrl = "http://192.168.10.106:7896/search/datasets";
-
 //请求影像数据集
 export function getImageRecords(params: string) {
   return http.post(
