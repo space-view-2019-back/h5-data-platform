@@ -304,22 +304,23 @@ const updateQuery = async () => {
     return;
   }
   console.log(geometryQueryParms.value);
-  store.commit("mapOptions/toggleShowFilterPanel", false); //关闭过滤面板
+  store.commit("mapOptions/showFilterPanelOrNot", false); //关闭过滤面板
   bus.$emit("openTableLoading"); //显示表格加载状态
   try {
-    store.commit("mapOptions/initPageQuery"); //初始化查询，清空vuex中保存的相关数据
+    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除已绘制轮廓信息
+    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除已加载的瓦片图层
+    store.commit("mapOptions/initFilterQuery"); //初始化查询，清空vuex中保存的相关数据
     const res: ResType = await getImageRecords(geometryQueryParms.value);
     console.log(res);
     const flag = checkRes(res);
     if (!flag) return;
-    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除已绘制轮廓信息
-    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除已加载的瓦片图层
     let formatImages = formatImageRecords(res.info.records); //格式化数据
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
     store.dispatch("mapOptions/addImageResult", {
       formatImages,
       imageTotal: res.info.total,
       jsonLayerObjsNew,
+      isShowResult: true,
     });
     bus.$emit("closeTableLoading");
     window.$message.success("数据更新成功");

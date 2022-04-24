@@ -13,5 +13,3 @@ declare interface Window {
 declare class L {
   static MarkersCanvas: any;
 }
-
-declare module "rainbowvis.js";

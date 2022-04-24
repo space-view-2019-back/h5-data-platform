@@ -1,16 +1,17 @@
 import { LayerObjs, JsonLayerObjs } from "@/views/search/components/typing";
-import { Map, Polygon, Polyline, Rectangle } from "leaflet";
+import type { Map, Polygon, Polyline, Rectangle, TileLayer } from "leaflet";
 import { ImageRecordItem } from "@/utils/formatData";
 import { Commit } from "vuex";
 
 interface MapState {
+  [key: string]: any;
   map: Map | null;
   lng: string;
   lat: string;
   area: string;
-  isShowResult: false;
-  isDrawPanel: false;
-  isFilterPanel: false;
+  isShowResult: boolean;
+  isDrawPanel: boolean;
+  isFilterPanel: boolean;
   polygon: [number, number][];
   imageRecords: ImageRecordItem[];
   checkedImageKeys: string[];
@@ -18,27 +19,47 @@ interface MapState {
   drawLayerObjs: Array<Polygon | Polyline | Rectangle | any>;
   jsonLayerObjs: JsonLayerObjs;
   satelliteId: string[] | string | null;
-  dateRange: string[];
+  dateRange: string[] | null;
   cloudPercent: number;
   imageTotal: number;
   currentPage: number;
   pageSize: number;
 }
 
+interface RoiResultType {
+  points: [number, number][];
+  drawLayerObjsNew: Array<Polygon | Polyline | Rectangle | any>;
+  area: string;
+}
+
+interface ImageResultType {
+  formatImages: ImageRecordItem[];
+  imageTotal: number;
+  jsonLayerObjsNew: JsonLayerObjs;
+  isShowResult: boolean;
+}
+
 export default {
   namespaced: true,
   actions: {
+    //存储绘制结果
     addRoiResult(
       { commit }: { commit: Commit },
-      { points, drawLayerObjsNew, area }: any
+      { points, drawLayerObjsNew, area }: RoiResultType
     ) {
       commit("setArea", area); //存储感兴趣区域面积
       commit("addPointsArr", points); //存储感兴趣区域点集合，用于空间查询
       commit("addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
     },
+    //存储搜索结果
     addImageResult(
       { commit }: any,
-      { formatImages, imageTotal, jsonLayerObjsNew, isShowResult }: any
+      {
+        formatImages,
+        imageTotal,
+        jsonLayerObjsNew,
+        isShowResult,
+      }: ImageResultType
     ) {
       commit("addImageRecords", formatImages); //更新影像存储结果
       commit("updateImageTotal", imageTotal); //更新影像总数
@@ -56,153 +77,99 @@ export default {
       state.area = value;
     },
     //影像搜索结果面板显示与隐藏
-    setShowResult(state: any, value: boolean | undefined) {
-      if (value === undefined) {
-        return;
-      } else {
-        state.isShowResult = value;
-      }
+    setShowResult(state: any, value: boolean) {
+      state.isShowResult = value;
     },
     //感兴趣区域绘制面板显示与隐藏
-    toggleShowDrawPanel(state: any) {
-      state.isFilterPanel = false;
-      state.isDrawPanel = !state.isDrawPanel;
-    },
-    //感兴趣区域绘制面板显示隐藏
-    hiddenShowDrawPanel(state: any, value: boolean) {
+    showDrawPanelOrNot(state: MapState, value: boolean) {
       state.isDrawPanel = value;
     },
     //过滤查询影像面板显示与隐藏
-    toggleShowFilterPanel(state: any) {
-      state.isDrawPanel = false;
-      state.isFilterPanel = !state.isFilterPanel;
+    showFilterPanelOrNot(state: MapState, value: boolean) {
+      state.isFilterPanel = value;
     },
     //添加多边形查询坐标集合
-    addPointsArr(state: any, value: []) {
+    addPointsArr(state: MapState, value: []) {
       state.polygon = value;
     },
-    //添加搜索后的影像数据,并设置不过滤,设置全部不选,清空删掉的image图层轮廓对象
-    addImageRecords(state: any, imageRecords: []) {
+    //添加搜索后的影像数据
+    addImageRecords(state: MapState, imageRecords: []) {
       state.imageRecords = imageRecords;
-      state.isFilterImageRecords = false;
     },
     //添加leaflet的图层对象到layerObjs中
-    addLayerObjs(state: any, value: { key: string; val: {} }) {
+    addLayerObjs(
+      state: MapState,
+      value: { key: string; val: TileLayer | TileLayer.WMS }
+    ) {
       state.layerObjs[value.key] = value.val;
     },
-    removeLayerObjs(state: any, value: {}) {
+    removeLayerObjs(state: MapState, value: {}) {
       state.layerObjs = value;
     },
     //添加leaflet的绘制图层对象到drawLayerObj中,每次仅存一个手工绘制的多边形图层对象
-    addDrawLayerObj(state: any, value: []) {
+    addDrawLayerObj(state: MapState, value: []) {
       state.drawLayerObjs = value;
     },
     //添加leaflet的轮廓图层对象到layerObjs中
-    addJsonLayerObjs(state: any, value: {}) {
+    addJsonLayerObjs(state: MapState, value: {}) {
       state.jsonLayerObjs = value;
     },
-    //过滤影像搜索结果
-    filterImageRecords(
-      state: any,
-      value: {
-        productType: string[];
-        dateRange: number[];
-        cloudCover: number;
-        satelliteAzimuth: number;
-        satelliteElevation: number;
-      }
-    ) {
-      interface Image {
-        satelliteEnName: string;
-        date: string;
-        cloudPercent: number;
-        satelliteAzimuth: number;
-        satelliteElevation: number;
-      }
-      let updateImageRecords = state.imageRecords.filter((image: Image) => {
-        let filterProductType = value.productType.includes(
-          image.satelliteEnName
-        );
-        let date = new Date(image.date).getTime();
-        let filterDateRange =
-          date >= value.dateRange[0] && date <= value.dateRange[1];
-        let filterCloudCover = image.cloudPercent <= value.cloudCover;
-        let filtersatelliteAzimuth =
-          image.satelliteAzimuth <= value.satelliteAzimuth;
-        let filtersatelliteElevation =
-          image.satelliteElevation <= value.satelliteElevation;
-        return (
-          filterProductType &&
-          filterDateRange &&
-          filterCloudCover &&
-          filtersatelliteAzimuth &&
-          filtersatelliteElevation
-        );
-      });
-      state.imageRecordsByFilter = updateImageRecords;
-      state.isFilterImageRecords = true;
-      //循环过滤后的数据，去掉checkedImageKeys中被过滤掉的数据
-      let newCheckedImageKeys = [];
-      for (let i = 0; i < state.imageRecordsByFilter.length; i++) {
-        if (
-          state.checkedImageKeys.includes(state.imageRecordsByFilter[i].key)
-        ) {
-          newCheckedImageKeys.push(state.imageRecordsByFilter[i].key);
-        }
-      }
-      state.checkedImageKeys = newCheckedImageKeys;
-    },
     //更新影像列表选中状态
-    updateCheckedImageKeys(state: any, value: []) {
+    updateCheckedImageKeys(state: MapState, value: []) {
       state.checkedImageKeys = value;
     },
-    //更新删掉之后的image图层轮廓对象
-    updateJsonLayerObjsByFilter(state: any, value: []) {
-      state.jsonLayerObjsByFilter = value;
-    },
     //更新卫星产品id
-    updateSatelliteId(state: any, value: string[]) {
+    updateSatelliteId(state: MapState, value: string[]) {
       state.satelliteId = value;
     },
     //更新日期范围
-    updateRangeOfDate(state: any, value: string[] | null) {
+    updateRangeOfDate(state: MapState, value: string[] | null) {
       state.dateRange = value;
     },
     //更新云量
-    updateCloudPercent(state: any, value: number) {
+    updateCloudPercent(state: MapState, value: number) {
       state.cloudPercent = value;
     },
     //初始化查询
-    initQuery(state: any) {
-      state.currentPage = 1;
-      state.pageSize = 10;
-      state.checkedImageKeys = [];
-      state.layerObjs = {};
-      state.jsonLayerObjsByFilter = {};
+    initQuery(state: MapState) {
+      state.currentPage = 1; //当前页
+      state.pageSize = 10; //页面大小
+      state.checkedImageKeys = []; //选中的key
+      state.layerObjs = {}; //wms图层信息
       state.imageRecords = []; //清除影像搜索结果
       state.jsonLayerObjs = {}; //清空leaflet中的影像轮廓图层对象
       state.isShowResult = false; //关闭影像结果展示面板
       state.imageTotal = 0; //重置影像总数
     },
+    //过滤查询初始化
+    initFilterQuery(state: MapState) {
+      state.checkedImageKeys = [];
+      state.layerObjs = {};
+      state.imageRecords = [];
+      state.jsonLayerObjs = {};
+      state.isShowResult = false;
+      state.imageTotal = 0;
+    },
     //页面更新初始化
-    initPageQuery(state: any) {
+    initPageQuery(state: MapState) {
+      state.imageRecords = [];
       state.checkedImageKeys = [];
       state.layerObjs = {};
     },
     //更新影像总数
-    updateImageTotal(state: any, value: string) {
+    updateImageTotal(state: MapState, value: number) {
       state.imageTotal = value;
     },
     //更新页码
-    updatePage(state: any, value: string) {
+    updatePage(state: MapState, value: number) {
       state.currentPage = value;
     },
     //更新分页大小
-    updatePagesize(state: any, value: string) {
+    updatePagesize(state: MapState, value: number) {
       state.pageSize = value;
     },
     //删除所有，重置
-    deleteAll(state: any) {
+    deleteAll(state: MapState) {
       state.area = ""; //清空感兴趣区域面积
       state.drawLayerObjs = []; //清空存储绘制图形的图层信息
       state.polygon = []; //清除查询参数

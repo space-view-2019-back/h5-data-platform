@@ -98,9 +98,10 @@ import {
   NCard,
   NDivider,
 } from "naive-ui";
-import { getShipList } from "@/api/ais";
+import { getShipListApi } from "@/api/ais";
 import { addAisShip, shipReclass } from "@/utils/aisUtils";
 import { sleep } from "@/utils/asyncUtils";
+import pakoUtil from "@/utils/pakoUtil";
 import movingShipImgPath from "@/assets/img/movingShip.png";
 import staticShipImgPath from "@/assets/img/staticShip.png";
 import { ShipListType, MarkOptionsType } from "./typing";
@@ -168,7 +169,6 @@ let shipList: ShipListType[];
 const loading = ref<boolean>(false);
 //当前场景中是否存在船只
 const hasShip = computed(() => store.state.aisOptions.hasShip); //是否已经加载了船舶数据
-const markers = computed(() => store.state.aisOptions.markers); //船舶图标
 //更新过滤查询结果
 const updateQuery = async () => {
   loading.value = true;
@@ -202,7 +202,7 @@ const updateQuery = async () => {
 //删除船舶
 const deleteAllFilterShip = () => {
   if (!hasShip.value) return;
-  aisShipLayer.value?.removeMarkers(markers.value);
+  aisShipLayer.value?.clear();
   store.commit("aisOptions/setTotalShip", null);
   store.commit("aisOptions/setHasShip", false);
 };
@@ -225,18 +225,22 @@ function addShip() {
 //过滤船舶数据
 function getFilterShipList(params: ParamsType) {
   return new Promise((resolve) => {
-    const getShipListPromise = getShipList(params);
+    const getShipListPromise = getShipListApi(params);
     getShipListPromise
       .then((res) => {
+        console.log(res);
+        const { info, status } = res;
+        if (!status) return;
         if (!res || res.success !== true) {
           loading.value = false;
           window.$message.error("API接口请求失败");
           return;
         }
-        const { info } = res;
-        resolve(info);
+        const ret = JSON.parse(pakoUtil.unzip(info));
+        resolve(ret);
       })
       .catch((e) => {
+        loading.value = false;
         window.$message.error("API接口请求失败");
         console.log(e);
       });

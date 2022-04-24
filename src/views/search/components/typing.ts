@@ -9,7 +9,7 @@ export interface DropdownItemType {
 }
 
 export interface LayerObjs {
-  [key: string]: TileLayer;
+  [key: string]: TileLayer.WMS | TileLayer;
 }
 
 export interface JsonLayerObjs {

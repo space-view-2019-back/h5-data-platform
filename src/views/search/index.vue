@@ -12,14 +12,14 @@
 import Map from "@/components/Map.vue";
 import MainPanel from "./components/MainPanel.vue";
 import { onBeforeUnmount } from "vue";
-import { useStore } from 'vuex'
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+import { useStore } from "vuex";
+import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 
 const { isLargeDisplay } = useIsLargeDisplay();
-const store = useStore()
+const store = useStore();
 onBeforeUnmount(() => {
-  store.commit('mapOptions/deleteAll')
-})
+  store.commit("mapOptions/deleteAll");
+});
 </script>
 
 <style lang="scss" scoped>

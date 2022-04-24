@@ -6,17 +6,18 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount } from "vue";
-import { useStore } from 'vuex'
+import { computed, onBeforeMount, onBeforeUnmount } from "vue";
+import { useStore } from "vuex";
+// import Map from "@/components/Map.vue";
 import Map from "@/components/Map.vue";
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import MainPanel from "./components/MainPanel.vue";
 
 const { isLargeDisplay } = useIsLargeDisplay();
-const store = useStore()
+const store = useStore();
 onBeforeUnmount(() => {
-  store.dispatch('aisOptions/clearAisLayer')
-})
+  store.dispatch("aisOptions/clearAisLayer");
+});
 </script>
 
 <style lang="scss" scoped>

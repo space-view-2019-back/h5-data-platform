@@ -4,7 +4,10 @@
       <span>{{ lat }}</span>
       <span>{{ lng }}</span>
     </div>
-    <div :class="isLargeDisplay ? 'area-pc' : 'area-mobile'" v-show="isLargeDisplay && area">
+    <div
+      :class="isLargeDisplay ? 'area-pc' : 'area-mobile'"
+      v-show="isLargeDisplay && area"
+    >
       <span>面积 : {{ area }}</span>
       <sup>2</sup>
     </div>
@@ -16,37 +19,37 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import * as L from "leaflet";
 import { Map, TileLayer, LatLng } from "leaflet";
 import { useStore } from "vuex";
-import useIsLargeDisplay from '@/hooks/useIsLargeDisplay';
+import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import bus from "@/utils/bus.js";
+import "leaflet-markers-canvas"; //海量点
 
 const { isLargeDisplay } = useIsLargeDisplay();
 const store = useStore();
 const area = computed(() => {
   let tempArea = store.state.mapOptions.area;
-  if (tempArea === '') {
-    return false
+  if (tempArea === "") {
+    return false;
   } else {
-    let area
+    let area;
     if (tempArea > 10000000) {
-      area = (tempArea / 1000000).toFixed(2)
-      area = Number(area).toLocaleString() + ' Km'
+      area = (tempArea / 1000000).toFixed(2);
+      area = Number(area).toLocaleString() + " Km";
     } else {
-      area = tempArea.toFixed(2)
-      area = Number(area).toLocaleString() + ' m'
+      area = tempArea.toFixed(2);
+      area = Number(area).toLocaleString() + " m";
     }
-    return area
+    return area;
   }
-})
-let map: Map | null = null
-const lng = ref<string>("")
-const lat = ref<string>("")
-let aisShipLayer = ref<any>(null)
+});
+let map: Map | null = null;
+const lng = ref<string>("");
+const lat = ref<string>("");
 const TDTLayer: TileLayer = L.tileLayer(
   // "https://t4.tianditu.gov.cn/DataServer?T=img_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c",//T=img_w影像服务
-  "https://t0.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=vec_w矢量
+  "https://t0.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c" //T=vec_w矢量
 );
 const TDTLabel: TileLayer = L.tileLayer(
-  "https://t0.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c", //T=cva_w注记
+  "https://t0.tianditu.gov.cn/DataServer?T=cva_w&x={x}&y={y}&l={z}&tk=d5bfee021b7bd548a4c24cd3fe22031c" //T=cva_w注记
 );
 //初始化地图
 const initMap = () => {
@@ -60,26 +63,32 @@ const initMap = () => {
     doubleClickZoom: false, // 禁用双击放大
     attributionControl: false, // 移除右下角leaflet标识
     // zoomAnimation: false,
-    // fadeAnimation: true, 
+    // fadeAnimation: true,
     // markerZoomAnimation: true
   });
   L.control.scale().addTo(map);
-  getLonlat();
   initMarkersCanvas();
-  store.commit('mapOptions/updateMap', map);
-}
-
+  getLonlat();
+  store.commit("mapOptions/updateMap", map);
+};
 //初始化画布图层
 function initMarkersCanvas() {
-  aisShipLayer.value = new L.MarkersCanvas();
-  aisShipLayer.value.addTo(map);
-  store.commit('aisOptions/setAisShipLayer', aisShipLayer.value);
+  const aisShipLayer = new L.MarkersCanvas();
+  aisShipLayer.addTo(map);
+  aisShipLayer.clear();
+  store.commit("aisOptions/setAisShipLayer", aisShipLayer);
 }
 //获取经纬度
 function getLonlat() {
   map?.on("mousemove", (e: { latlng: LatLng }) => {
-    lng.value = (e.latlng.lng > 0 ? e.latlng.lng.toFixed(4) + '° E' : -e.latlng.lng.toFixed(4) + '° W');
-    lat.value = (e.latlng.lat > 0 ? e.latlng.lat.toFixed(4) + '° N' : -e.latlng.lat.toFixed(4) + '° S');
+    lng.value =
+      e.latlng.lng > 0
+        ? e.latlng.lng.toFixed(4) + "° E"
+        : -e.latlng.lng.toFixed(4) + "° W";
+    lat.value =
+      e.latlng.lat > 0
+        ? e.latlng.lat.toFixed(4) + "° N"
+        : -e.latlng.lat.toFixed(4) + "° S";
   });
 }
 onMounted(() => {

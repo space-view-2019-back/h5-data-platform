@@ -12,7 +12,6 @@ import "@/styles/index.scss";
 import "@/utils/shp";
 import "@/utils/L.KML.js";
 import "@/utils/leaflet.shpfile.js";
-import "leaflet-markers-canvas"; //海量点
 import "leaflet-polylinedecorator"; //轨迹线
 
 const app = createApp(App);

@@ -1,6 +1,4 @@
 import * as L from "leaflet";
-import "leaflet-draw";
-import "leaflet-draw/dist/leaflet.draw.css";
 import bus from "@/utils/bus.js";
 import "proj4leaflet";
 import { cloneDeep } from "lodash";
@@ -257,16 +255,6 @@ const drawPolylineDecorator = function (map, polyline) {
       ],
     }).addTo(map);
     resolve(polylineDecoratorLayer);
-  });
-};
-
-/**
- * pm自带画多边形
- * @param {Object} map
- */
-const drawPmPolygon = function (map) {
-  map.pm.enableDraw("Polygon", {
-    snappable: true,
   });
 };
 
@@ -907,7 +895,6 @@ export default {
   pointRectBuffer,
   drawPolyline,
   drawPolylineDecorator,
-  drawPmPolygon,
   drawPolygon,
   drawRectangle,
   removeAll,

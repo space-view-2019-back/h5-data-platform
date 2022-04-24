@@ -1,5 +1,7 @@
 import * as L from "leaflet";
 import { ShipListType } from "@/views/ais/components/typing";
+import { getSingleShip } from "@/api/ais";
+import movingShipImgPath from "@/assets/img/movingShip.png";
 
 /**
  * 加载船只
@@ -17,94 +19,90 @@ export const addAisShip = function (
 ) {
   const markers: L.Marker<any>[] = [];
   shipList.forEach((item) => {
-    let html = `
+    const htmlTemplate = `
     <h3>船只详情:</h3>
     <table border="1" cellspacing="0" width="500px" height="240px">
       <tr>
         <td class="title">船名</td>
-        <td>${item.shipName || "-"}</td>
+        <td>-</td>
         <td class="title">中文船名</td>
         <td>-</td>
       </tr>
       <tr>
         <td class="title">呼号</td>
-        <td>${item.callSign || "-"}</td>
+        <td>-</td>
         <td class="title">MMSI</td>
-        <td>${item.mmsi || "-"}</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">IMO</td>
-        <td>${item.imo || "-"}</td>
+        <td>-</td>
         <td class="title">类型</td>
-        <td>${item.shipTypeDesc || "-"}</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">状态</td>
-        <td>${item.shipStatusDesc || "-"}</td>
+        <td>-</td>
         <td class="title">长宽吃水</td>
-        <td>${item.length || "-"}m x ${item.width || "-"}m x ${
-      item.draught || "-"
-    }m</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">经度</td>
-        <td>${
-          item.longitude === undefined
-            ? "-"
-            : item.longitude > 0
-            ? item.longitude + "°E"
-            : Math.abs(item.longitude) + "°W"
-        }</td>
+        <td>-</td>
         <td class="title">纬度</td>
-        <td>${
-          item.latitude === undefined
-            ? "-"
-            : item.latitude > 0
-            ? item.latitude + "°N"
-            : Math.abs(item.latitude) + "°S"
-        }</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">船首向</td>
-        <td>${
-          item.bowDirection === 0
-            ? "0°"
-            : item.bowDirection || item.bowDirection + "°"
-        }</td>
+        <td>-</td>
         <td class="title">航迹向</td>
-        <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">航速</td>
-        <td>${item.shipSpeed}节</td>
+        <td>-</td>
         <td class="title">目的地</td>
-        <td>${item.destination || "-"}</td>
+        <td>-</td>
       </tr>
       <tr>
         <td class="title">预到时间</td>
-        <td>${item.eta || "-"}</td>
+        <td>-</td>
         <td class="title">更新时间</td>
-        <td>${item.timestamp || "-"}</td>
+        <td>-</td>
       </tr>
     </table>
     `;
     if (item.latitude && item.longitude) {
-      const itemImgUrl = item.shipSpeed
-        ? (options.iconUrls?.movingShipImgPath as string)
-        : (options.iconUrls?.staticShipImgPath as string);
+      const itemImgUrl = options.iconUrls?.movingShipImgPath;
       let marker = L.marker([item.latitude, item.longitude], {
+        title: item.mmsi,
         icon: L.icon({
-          iconUrl: itemImgUrl,
+          iconUrl: itemImgUrl || movingShipImgPath,
           iconSize: options.iconSize || [14, 14],
           iconAnchor: options.iconAnchor || [7, 7],
         }),
         // draggable: true,
-      }).bindPopup(html);
+      }).bindPopup(htmlTemplate);
+      marker.on("click", (e) => {
+        const mmsi = e.target.options.title;
+        if (!mmsi) return;
+        getSingleShip({ mmsi }).then((res) => {
+          if (res && res.status) {
+            console.log(res?.info[0]);
+            const currentItem = res?.info[0];
+            const htmlUpdate = creatHtml(currentItem);
+            marker.setPopupContent(htmlUpdate);
+          } else {
+            return;
+          }
+        });
+      });
       markers.push(marker);
     }
   });
   if (markers.length > 0) {
     aisShipLayer.addMarkers(markers);
+    // aisShipLayer.addLayers(markers);
     let bounds = aisShipLayer.getBounds();
     map.fitBounds(bounds, {
       maxZoom: 10,
@@ -113,7 +111,78 @@ export const addAisShip = function (
   }
   return markers;
 };
-
+//创建表格HTML
+function creatHtml(item: ShipListType) {
+  const html = `
+  <h3>船只详情:</h3>
+  <table border="1" cellspacing="0" width="500px" height="240px">
+    <tr>
+      <td class="title">船名</td>
+      <td>${item.shipName || "-"}</td>
+      <td class="title">中文船名</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td class="title">呼号</td>
+      <td>${item.callSign || "-"}</td>
+      <td class="title">MMSI</td>
+      <td>${item.mmsi || "-"}</td>
+    </tr>
+    <tr>
+      <td class="title">IMO</td>
+      <td>${item.imo || "-"}</td>
+      <td class="title">类型</td>
+      <td>${item.shipTypeDesc || "-"}</td>
+    </tr>
+    <tr>
+      <td class="title">状态</td>
+      <td>${item.shipStatusDesc || "-"}</td>
+      <td class="title">长宽吃水</td>
+      <td>长:${item.length ? item.length + "m； " : "-； "}
+      宽:${item.width ? item.width + "m； " : "-； "}
+      吃水:${item.draught ? item.draught + "m； " : "-； "}
+      </td>
+    </tr>
+    <tr>
+      <td class="title">经度</td>
+      <td>${
+        item.longitude === undefined
+          ? "-"
+          : item.longitude > 0
+          ? item.longitude + "°E"
+          : Math.abs(item.longitude) + "°W"
+      }</td>
+      <td class="title">纬度</td>
+      <td>${
+        item.latitude === undefined
+          ? "-"
+          : item.latitude > 0
+          ? item.latitude + "°N"
+          : Math.abs(item.latitude) + "°S"
+      }</td>
+    </tr>
+    <tr>
+      <td class="title">船首向</td>
+      <td>${item.bowDirection ? item.trackDirection + "°" : "-"}</td>
+      <td class="title">航迹向</td>
+      <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
+    </tr>
+    <tr>
+      <td class="title">航速</td>
+      <td>${item.shipSpeed || "-"}节</td>
+      <td class="title">目的地</td>
+      <td>${item.destination || "-"}</td>
+    </tr>
+    <tr>
+      <td class="title">预到时间</td>
+      <td>${item.eta || "-"}</td>
+      <td class="title">更新时间</td>
+      <td>${item.timestamp || "-"}</td>
+    </tr>
+  </table>
+  `;
+  return html;
+}
 /**
  * 船舶归类
  * 输入[10,30,40] => 输出[10,11,...19,...30...49,]

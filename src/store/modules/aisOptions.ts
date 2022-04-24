@@ -3,7 +3,7 @@ import * as L from "leaflet";
 interface StateType {
   markers: L.Marker<any>[];
   aisShipLayer: any;
-  totalShip: number;
+  totalShip: number | null;
   hasShip: boolean;
 }
 
@@ -11,7 +11,7 @@ export default {
   namespaced: true,
   actions: {
     clearAisLayer({ commit }: any) {
-      commit("clearMarkers");
+      // commit("clearMarkers");
       commit("setMarkers", []);
       commit("setAisShipLayer", null);
       commit("setTotalShip", null);
@@ -20,23 +20,24 @@ export default {
   },
   mutations: {
     //清除markers
-    clearMarkers(state: any) {
-      state.aisShipLayer?.removeMarkers(state.markers);
+    clearMarkers(state: StateType) {
+      // state.aisShipLayer?.clear();
+      // state.aisShipLayer?.removeMarkers(state.markers);
     },
     //设置markers
-    setMarkers(state: any, value: L.Marker<any>[]) {
+    setMarkers(state: StateType, value: L.Marker<any>[]) {
       state.markers = value;
     },
     //更新船舶数据图层
-    setAisShipLayer(state: any, value: any) {
+    setAisShipLayer(state: StateType, value: any) {
       state.aisShipLayer = value;
     },
     //设置船舶总数
-    setTotalShip(state: any, value: number | null) {
+    setTotalShip(state: StateType, value: number | null) {
       state.totalShip = value;
     },
     //设置是否存在船舶
-    setHasShip(state: any, value: boolean) {
+    setHasShip(state: StateType, value: boolean) {
       state.hasShip = value;
     },
   },

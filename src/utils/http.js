@@ -175,4 +175,26 @@ export default {
       return checkCode(err.message);
     }
   },
+  /**
+   * post方法,content-type为application/json
+   * @param {String} url [请求的url地址]
+   * @param {Object} params [请求时携带的参数]
+   * @param {Object} config [请求时携带的config]
+   */
+  postJson(
+    url,
+    params,
+    config = { headers: { "content-type": "application/json;charset=UTF-8" } }
+  ) {
+    return new Promise((resolve, reject) => {
+      instance
+        .post(url, params, config)
+        .then((res) => {
+          resolve(res);
+        })
+        .catch((err) => {
+          reject(err);
+        });
+    });
+  },
 };

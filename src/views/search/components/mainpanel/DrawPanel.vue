@@ -321,7 +321,7 @@ const query = async () => {
     window.$message.warning("请在查询条件中选择卫星数据集");
     return;
   }
-  store.commit("mapOptions/hiddenShowDrawPanel", false); //隐藏绘制面板
+  store.commit("mapOptions/showDrawPanelOrNot", false); //隐藏绘制面板
   isLoading.value = true;
   try {
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //移除边框数据
