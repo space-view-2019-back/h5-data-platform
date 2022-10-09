@@ -16,25 +16,23 @@ interface ImgDownload {
 }
 export function getloadImgUrl(params: ImgDownload) {
   return http.post(
-    `${
-      globalVariable.baseUrl.dataPlatform
-    }/search/datasets/downloadUrl?${qs.stringify(params)}`
+    `${globalVariable.baseUrl.dataPlatform}/search/datasets/downloadUrl?${qs.stringify(
+      params
+    )}`
   );
 }
 
 //请求数据集列表
 export function getDataList() {
-  return http.get(
-    `${globalVariable.baseUrl.dataPlatform}/search/datasets/list`
-  );
+  return http.get(`${globalVariable.baseUrl.dataPlatform}/search/datasets/list`);
 }
 
 //下载影像
 export function downloadImageByUrl(params: any) {
   return http.get(
-    `${
-      globalVariable.baseUrl.dataPlatform
-    }/search/datasets/downloadZip?${qs.stringify(params)}`
+    `${globalVariable.baseUrl.dataPlatform}/search/datasets/downloadZip?${qs.stringify(
+      params
+    )}`
   );
 }
 
@@ -48,7 +46,7 @@ export function getAddressList(keyWord: string) {
       start: 0,
       mapBound: "-180,-90,180,90",
       level: 18,
-      count: 5,
+      count: 15,
       specify: 156330100,
     },
     tk: globalVariable.key.tdkKey,

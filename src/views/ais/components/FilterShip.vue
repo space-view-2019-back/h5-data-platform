@@ -36,13 +36,7 @@
               size="small"
             />
           </n-space>
-          <n-slider
-            v-model:value="shipLengthRange"
-            :step="1"
-            range
-            :min="0"
-            :max="500"
-          />
+          <n-slider v-model:value="shipLengthRange" :step="1" range :min="0" :max="500" />
         </div>
       </div>
       <n-divider />
@@ -59,35 +53,29 @@
       </div>
     </div>
     <div class="filter-footer">
-      <n-button @click="deleteAllFilterShip" :disabled="!hasShip"
-        >删除数据</n-button
-      >
-      <n-button
-        type="info"
-        color="#00bfbf"
-        @click="updateQuery"
-        :disabled="loading"
-        >开始过滤</n-button
-      >
+      <n-button @click="deleteAllFilterShip" :disabled="!hasShip">删除数据</n-button>
+      <n-button type="info" color="#00bfbf" @click="updateQuery" :disabled="loading">
+        开始过滤
+      </n-button>
     </div>
   </div>
-  <n-modal v-model:show="loading" :mask-closable="false">
+  <n-modal v-model:show="loading" :mask-closable="false" :close-on-esc="false">
     <n-card
       style="width: 200px"
       size="small"
       :bordered="false"
       role="dialog"
       aria-modal="true"
-      >数据{{ hasShip ? "删除" : "加载" }}中,请稍后...</n-card
     >
+      数据{{ mode === "add" ? "删除" : "加载" }}中,请稍后...
+    </n-card>
   </n-modal>
 </template>
 
 <script lang="ts" setup>
-import { reactive, computed, toRaw, ref } from "vue";
+import { computed, toRaw, ref } from "vue";
 import { useStore } from "vuex";
 import {
-  NIcon,
   NSlider,
   NInputNumber,
   NButton,
@@ -102,77 +90,34 @@ import { getShipListApi } from "@/api/ais";
 import { addAisShip, shipReclass } from "@/utils/aisUtils";
 import { sleep } from "@/utils/asyncUtils";
 import pakoUtil from "@/utils/pakoUtil";
-import movingShipImgPath from "@/assets/img/movingShip.png";
-import staticShipImgPath from "@/assets/img/staticShip.png";
+import movingShipImgPath from "@/assets/img/ship-direction70.png";
+import shipImgPath from "@/assets/img/ship-no-direction.png";
 import { ShipListType, MarkOptionsType } from "./typing";
 import bus from "@/utils/bus";
+import { useMarkerCanvas } from "@/hooks/useMapUtils";
 
-//船舶类型
-interface ShipCheckType {
-  label: string;
-  value: number;
-}
 //请求参数类型
 interface ParamsType {
   shipType: number[];
   shipLength: number[];
   shipStatus: string[];
 }
+
 const store = useStore();
+const { hasShip, mode, loading, shipTypeOptions, initMarkersCanvas, deleteAllShip } =
+  useMarkerCanvas();
 const map = computed(() => store.state.mapOptions.map);
-const aisShipLayer = computed(() => store.state.aisOptions.aisShipLayer);
-const shipTypeOptions = reactive<ShipCheckType[]>([
-  {
-    label: "地翼",
-    value: 20,
-  },
-  {
-    label: "渔船",
-    value: 30,
-  },
-  {
-    label: "快艇",
-    value: 40,
-  },
-  {
-    label: "引航船",
-    value: 50,
-  },
-  {
-    label: "客船",
-    value: 60,
-  },
-  {
-    label: "货船",
-    value: 70,
-  },
-  {
-    label: "油轮",
-    value: 80,
-  },
-  {
-    label: "其他",
-    value: 90,
-  },
-]);
 //已选船舶类型，默认全选
-const shipTypeSelected = ref<number[]>(
-  shipTypeOptions.map((item) => item.value)
-);
+const shipTypeSelected = ref<number[]>(shipTypeOptions.map((item) => item.value));
 //已选船舶状态，默认全选
 const shipStatusSelected = ref<string[]>(["staticShip", "movingShip"]);
 //已选船舶尺寸范围，默认全选
 const shipLengthRange = ref<number[]>([0, 500]);
-//请求的船舶数据
-let shipList: ShipListType[];
-//加载状态
-const loading = ref<boolean>(false);
-//当前场景中是否存在船只
-const hasShip = computed(() => store.state.aisOptions.hasShip); //是否已经加载了船舶数据
+
 //更新过滤查询结果
 const updateQuery = async () => {
   loading.value = true;
-  deleteAllFilterShip();
+  await deleteAllFilterShip();
   const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value));
   const params: ParamsType = {
     shipType: shipTypeReclass,
@@ -184,68 +129,60 @@ const updateQuery = async () => {
     loading.value = false;
     return;
   }
-  const records: any = await getFilterShipList(params); //请求数据
+  const records = await getFilterShipList(params); //请求数据
   let total = records?.length || 0;
   if (total < 1) {
     window.$message.info("暂没有符合条件的船只");
     loading.value = false;
     return;
   }
-  bus.$emit("closePanel", "filterShip");
-  shipList = records || [];
-  console.log(shipList);
+  // 移动端时，查询出结果后关闭面板
+  bus.$emit("closePanel");
   await sleep(100);
-  addShip();
-  store.commit("aisOptions/setHasShip", true);
+  const options: MarkOptionsType = {
+    iconUrls: { movingShipImgPath, shipImgPath },
+  };
+  addShip(records as ShipListType[], options);
   loading.value = false;
 };
+
 //删除船舶
-const deleteAllFilterShip = () => {
-  if (!hasShip.value) return;
-  aisShipLayer.value?.clear();
-  store.commit("aisOptions/setTotalShip", null);
-  store.commit("aisOptions/setHasShip", false);
+const deleteAllFilterShip = async () => {
+  deleteAllShip();
 };
+
 //加载船只
-function addShip() {
-  const Options: MarkOptionsType = {
-    iconUrls: { movingShipImgPath, staticShipImgPath },
-  };
-  const markersNew = addAisShip(
-    toRaw(map.value),
-    shipList,
-    toRaw(aisShipLayer.value),
-    Options
-  );
+function addShip(shipList: ShipListType[], options: MarkOptionsType) {
+  let newAisShipLayer = initMarkersCanvas();
+  const markersNew = addAisShip(toRaw(map.value), shipList, newAisShipLayer, options);
+  let bounds = newAisShipLayer.getBounds();
+  map.value.fitBounds(bounds, {
+    maxZoom: 10,
+    animate: true,
+  });
   let totalShip = markersNew?.length;
+  store.commit("aisOptions/setAisShipLayer", newAisShipLayer);
+  store.commit("aisOptions/setHasShip", true);
   store.commit("aisOptions/setMarkers", markersNew);
   store.commit("aisOptions/setTotalShip", totalShip);
   window.$message.success(`船舶过滤成功`);
 }
+
 //过滤船舶数据
-function getFilterShipList(params: ParamsType) {
-  return new Promise((resolve) => {
-    const getShipListPromise = getShipListApi(params);
-    getShipListPromise
-      .then((res) => {
-        console.log(res);
-        const { info, status } = res;
-        if (!status) return;
-        if (!res || res.success !== true) {
-          loading.value = false;
-          window.$message.error("API接口请求失败");
-          return;
-        }
-        const ret = JSON.parse(pakoUtil.unzip(info));
-        resolve(ret);
-      })
-      .catch((e) => {
-        loading.value = false;
-        window.$message.error("API接口请求失败");
-        console.log(e);
-      });
-  });
+async function getFilterShipList(
+  params: ParamsType
+): Promise<ShipListType[] | undefined> {
+  try {
+    const promise = await getShipListApi(params);
+    let { info, status } = promise;
+    if (status) {
+      return JSON.parse(pakoUtil.unzip(info));
+    }
+  } finally {
+    loading.value = false;
+  }
 }
+
 //请求中断函数
 function requestInterrupt(params: ParamsType) {
   if (params.shipLength[1] - params.shipLength[0] < 0) {

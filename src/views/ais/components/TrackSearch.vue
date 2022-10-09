@@ -22,11 +22,7 @@
         <span class="ship-mmsi-date">日期范围</span>
         <div>
           <n-config-provider :locale="zhCN" :date-locale="dateZhCN">
-            <n-date-picker
-              v-model:value="dateRange"
-              type="daterange"
-              clearable
-            />
+            <n-date-picker v-model:value="dateRange" type="daterange" clearable />
           </n-config-provider>
         </div>
       </div>
@@ -37,11 +33,15 @@
         type="info"
         color="#00bfbf"
         @click="updateQuery"
+        :loading="loading"
         :disabled="loading"
-        >查询</n-button
       >
+        查询
+      </n-button>
     </div>
   </div>
+  <!-- ais船舶速度图 -->
+  <speed-curve class="speed-curve" :speedData="speedData" v-if="isShowSpeedCurve" />
 </template>
 
 <script lang="ts" setup>
@@ -50,13 +50,13 @@ import { getSingleShipTrack } from "@/api/ais";
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
 import { Search } from "@vicons/ionicons5";
-import { sleep } from "@/utils/asyncUtils";
 import startImgPath from "@/assets/img/start.png";
 import endImgPath from "@/assets/img/end.png";
 import circleImgPath from "@/assets/img/circle.png";
 import { Polyline, Marker } from "leaflet";
 import bus from "@/utils/bus";
-
+import moment from "moment";
+import SpeedCurve from "@/views/ais/components/SpeedCurve.vue";
 import {
   NInput,
   NConfigProvider,
@@ -69,8 +69,13 @@ import {
 
 interface TrackNodesItem {
   timestamp: string;
-  latitude: number | undefined;
-  longitude: number | undefined;
+  latitude: number;
+  longitude: number;
+  distanceFromStartingPoint: string;
+  mmsi: string;
+  shipName: string;
+  shipSpeed: number;
+  trackDirection: number;
 }
 interface MarkOptionsType {
   imgPath?: string;
@@ -79,8 +84,8 @@ interface MarkOptionsType {
 }
 interface ParamsType {
   mmsi: string;
-  startDate: number;
-  endDate: number;
+  startDate: string;
+  endDate: string;
 }
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
@@ -89,7 +94,8 @@ const dateRange = ref<[number, number]>([1183135260000, Date.now()]); //默认�
 const mmsi = ref<string>(""); //mmsi
 const loading = ref<boolean>(false); //加载状态
 const hasTrack = ref<boolean>(false); //轨迹显示状态
-let trackNodes: TrackNodesItem[] = []; //轨迹数据
+const isShowSpeedCurve = ref<boolean>(false); //轨迹显示状态
+const speedData = ref<Array<[number, number]>>([]); //轨迹显示状态
 let trackLayer: Array<Polyline | Marker | any> = []; //轨迹图层
 
 //更新过滤查询结果
@@ -104,27 +110,26 @@ const updateQuery = async () => {
   }
   const params: ParamsType = {
     mmsi: mmsi.value.trim(),
-    startDate: dateRange.value[0],
-    endDate: dateRange.value[1],
+    startDate: moment(dateRange.value[0]).format("YYYY-MM-DD HH:mm:ss"),
+    endDate: moment(dateRange.value[1]).format("YYYY-MM-DD HH:mm:ss"),
   };
-  console.log(params);
   const data: any = await getShipTrackList(params);
-  console.log(data);
   if (data.length === 0) {
     window.$message.info("无轨迹数据，请核对SSMI编号和时间区间！");
     loading.value = false;
     return;
   }
-  bus.$emit("closePanel", "track");
-  trackNodes = data;
-  await sleep(100);
-  addTrack();
+  bus.$emit("closePanel");
+  let trackNodes = handleTrackNodes(data);
+  await addTrack(trackNodes);
+  isShowSpeedCurve.value = true;
   hasTrack.value = true;
   loading.value = false;
 };
 
 //删除轨迹线
 const removeTrack = () => {
+  isShowSpeedCurve.value = false;
   if (!hasTrack.value) return;
   trackLayer.forEach((layer) => {
     layer.remove();
@@ -134,40 +139,32 @@ const removeTrack = () => {
 };
 
 //绘制轨迹线
-async function addTrack() {
+async function addTrack(trackNodes: TrackNodesItem[]) {
   const _map = toRaw(map.value);
-  console.log(trackNodes);
-  let pointsArr: Array<[number | undefined, number | undefined]> = [];
+  let pointsArr: Array<[number, number]> = [];
   trackNodes.forEach((item) => {
     pointsArr.push([item.latitude, item.longitude]);
   });
   //step1,绘制基础路线
   let polylineLayer = await mapUtils.drawPolyline(_map, pointsArr, {
     color: "#5298ff",
-    weight: 5,
+    weight: 3,
   });
   trackLayer.push(polylineLayer);
   //step2,基础路线加箭头
-  let polylineDecoratorLayer = await mapUtils.drawPolylineDecorator(
-    _map,
-    polylineLayer
-  );
+  let polylineDecoratorLayer = await mapUtils.drawPolylineDecorator(_map, polylineLayer);
   trackLayer.push(polylineDecoratorLayer);
   //step3,画节点和其标注
   const sumNodes = trackNodes.length;
   for (let i = 0; i < sumNodes; i++) {
-    if (!trackNodes[i].longitude || !trackNodes[i].latitude) continue;
-    let markerLayer = await mapUtils.drawCustomMark(
-      trackNodes[i].longitude,
-      trackNodes[i].latitude,
-      _map,
-      { imgPath: circleImgPath }
-    );
+    let markerLayer = await mapUtils.drawCustomMark(trackNodes[i], _map, {
+      imgPath: circleImgPath,
+    });
     let textLayer = await mapUtils.drawTextMarker(
       _map,
       trackNodes[i].timestamp,
-      trackNodes[i].latitude as number,
-      trackNodes[i].longitude as number
+      trackNodes[i].latitude,
+      trackNodes[i].longitude
     );
     trackLayer.push(markerLayer, textLayer);
     if (i === 0) {
@@ -178,8 +175,7 @@ async function addTrack() {
         iconAnchor: [15, 30],
       };
       let startMarkLayer = await mapUtils.drawCustomMark(
-        trackNodes[i].longitude,
-        trackNodes[i].latitude,
+        trackNodes[i],
         _map,
         startLayerOptions
       );
@@ -192,8 +188,7 @@ async function addTrack() {
         iconAnchor: [15, 30],
       };
       let endMarkLayer = await mapUtils.drawCustomMark(
-        trackNodes[i].longitude,
-        trackNodes[i].latitude,
+        trackNodes[i],
         _map,
         endLayerOptions
       );
@@ -201,26 +196,54 @@ async function addTrack() {
     }
   }
 }
+
 //请求轨迹数据
-function getShipTrackList(params: ParamsType) {
+async function getShipTrackList(params: ParamsType) {
   return new Promise((resolve) => {
     const getShipListPromise = getSingleShipTrack(params);
     getShipListPromise
       .then((res) => {
-        console.log(res);
-        if (!res || res.success !== true) {
+        if (!res || res.data.status !== true) {
           loading.value = false;
-          window.$message.error("API接口请求失败");
+          let errorMsg = res.data.msg || "API接口请求失败";
+          window.$message.error(errorMsg);
           return;
         }
-        const { info } = res;
-        resolve(info);
+        resolve(res.data.info);
       })
       .catch((e) => {
         loading.value = false;
         console.log(e);
       });
   });
+}
+
+// 处理轨迹节点数据，获取船舶的时间、航速数据，增加距离起点距离(海里)
+function handleTrackNodes(data: any[]): TrackNodesItem[] {
+  let trackNodesArr: TrackNodesItem[] = [];
+  speedData.value = [];
+  for (let i = 0; i < data.length; i++) {
+    let e = data[i];
+    if (e.timestamp && e.shipSpeed) {
+      let timestamp = moment(e.timestamp, "YYYY-MM-DD HH-mm-ss").valueOf();
+      speedData.value.push([timestamp, e.shipSpeed]);
+    }
+    if (!e.latitude || !e.longitude) continue;
+    if (i === 0) {
+      e.distanceFromStartingPoint = "0.0海里";
+    } else {
+      let distanceMeter = mapUtils.getFlatternDistance(
+        data[0].latitude,
+        data[0].longitude,
+        e.latitude,
+        e.longitude
+      );
+      let nauticalMile = (distanceMeter / 1000) * 0.53996 || 0;
+      e.distanceFromStartingPoint = nauticalMile.toFixed(2) + "海里";
+    }
+    trackNodesArr.push(e);
+  }
+  return trackNodesArr;
 }
 </script>
 
@@ -233,7 +256,6 @@ function getShipTrackList(params: ParamsType) {
   .track-date {
     height: 70px;
     padding: 15px 10px 0 0;
-    cursor: pointer;
     .ship-mmsi-title,
     .ship-mmsi-date {
       display: block;
@@ -252,5 +274,10 @@ function getShipTrackList(params: ParamsType) {
   .n-button {
     width: 84px;
   }
+}
+.speed-curve {
+  position: fixed;
+  top: 10px;
+  right: 10px;
 }
 </style>

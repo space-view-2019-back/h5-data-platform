@@ -73,26 +73,25 @@ import {
   onBeforeUnmount,
 } from "vue";
 import { useStore } from "vuex";
-import router from "@/router";
+// import router from "@/router";
 import {
   NDataTable,
   NIcon,
   NCollapseTransition,
   NImage,
   NPagination,
-  NButton,
 } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
-import { getloadImgUrl } from "@/api/search";
+// import { getloadImgUrl } from "@/api/search";
 import globalVariable from "@/utils/globalVariable";
 import { Download, FoldUp, FoldDown } from "@vicons/tabler";
 import { formatImageRecords, ImageRecordItem } from "@/utils/formatData";
 import http from "@/utils/http";
 import bus from "@/utils/bus";
-import { getToken } from "@/utils/auth";
-import { downloadFileByBlob } from "@/utils/fileDownload";
+// import { getToken } from "@/utils/auth";
+// import { downloadFileByBlob } from "@/utils/fileDownload";
 import errorImg from "@/assets/img/fallback.png";
-import qs from "qs";
+// import qs from "qs";
 
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
@@ -221,7 +220,7 @@ const isFoldResult = ref<boolean>(true); //是否折叠搜索结果
 const imageKeysChanged = ref<[]>([]); //选出改变状态的wms图层的key值,用于图层控制
 const tableRef = ref(null); //选出改变状态的wms图层的key值,用于图层控制
 const currentLayer = ref<any>(null); //当前鼠标经过的图层
-const tableLoading = ref<boolean>(false); //当前鼠标经过的图层
+const tableLoading = ref<boolean>(false); //表格加载动画
 //分页信息
 const pagination = reactive({
   page, //当前页
@@ -243,6 +242,7 @@ const pagination = reactive({
     },
   ],
 });
+//表格事件
 const rowProps = (row: ImageRecordItem) => {
   return {
     style: "cursor: pointer;",
@@ -254,7 +254,6 @@ const rowProps = (row: ImageRecordItem) => {
     },
   };
 };
-
 //当前页码改变事件
 const changeCurrentPage = (page: number) => {
   if (!tableLoading.value) {
@@ -283,7 +282,6 @@ const toggleFoldResults = () => {
 };
 //下单当前数据
 const downloadCurrent = async (row: ImageRecordItem) => {
-  console.log(row);
   //数据暂不支持下载
   window.$message.warning("数据暂不支持下载");
   return;
@@ -296,8 +294,9 @@ const downloadCurrent = async (row: ImageRecordItem) => {
   // if (row?.canDownload) {
   //   let res = await getloadImgUrl({ id: row.id });
   //   if (res?.success) {
-  //     const objectUrl = `${globalVariable.baseUrl.dataPlatform
-  //       }/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
+  //     const objectUrl = `${
+  //       globalVariable.baseUrl.dataPlatform
+  //     }/search/datasets/downloadZip?${qs.stringify({ token: res.info })}`;
   //     downloadFileByBlob(objectUrl);
   //   } else {
   //     window.$message.warning(res?.msg);
@@ -336,7 +335,6 @@ const downloadCurrent = async (row: ImageRecordItem) => {
 
 //选中数据触发事件
 const handleCheck = (rowKeys: []) => {
-  console.log(rowKeys);
   store.commit("mapOptions/updateCheckedImageKeys", rowKeys);
 };
 //图层控制
@@ -366,6 +364,7 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
 //激活当前数据行的轮廓
 function isActiveCurrentJson(json: JSON | string, flag: boolean) {
   if (flag) {
+    if (currentLayer.value) map.value.removeLayer(currentLayer.value);
     currentLayer.value = mapUtils.addCurrentGeoJSON(json, toRaw(map.value));
   } else {
     map.value.removeLayer(currentLayer.value);
@@ -374,21 +373,19 @@ function isActiveCurrentJson(json: JSON | string, flag: boolean) {
 }
 //执行查询
 const query = async () => {
-  console.log(geometryQueryParms.value);
   const url = globalVariable.baseUrl.dataPlatform + "/search/datasets/search";
   try {
     mapUtils.removeDrawLayer(map.value, jsonLayerObjs.value); //删除轮廓信息
     mapUtils.removeDrawLayer(map.value, layerObjs.value); //删除加载的瓦片图层
     store.commit("mapOptions/initPageQuery"); //初始化查询，清空vuex中保存的相关数据
     const images = await http.post(url, geometryQueryParms.value);
-    console.log(images);
     let formatImages = formatImageRecords(images.info.records); //格式化数据
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
     store.commit("mapOptions/addImageRecords", formatImages); //更新影像存储结果，刷新表格
     store.commit("mapOptions/addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据，并显示外边框
-    tableLoading.value = false;
   } catch (error) {
     window.$message.error("数据获取失败，请重试！");
+  } finally {
     tableLoading.value = false;
   }
 };

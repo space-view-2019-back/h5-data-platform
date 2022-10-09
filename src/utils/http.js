@@ -4,7 +4,7 @@
 import axios from "axios";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { getToken } from "@/utils/auth";
+import { getToken, removeToken } from "@/utils/auth";
 
 // 请求失败错误信息提示
 function checkCode(message) {
@@ -12,7 +12,7 @@ function checkCode(message) {
 }
 
 // 响应时间
-axios.defaults.timeout = 10000;
+axios.defaults.timeout = 1000 * 60;
 // `withCredentails`选项表明了是否是跨域请求
 axios.defaults.withCredentials = false;
 // 设置默认请求头
@@ -61,70 +61,65 @@ axios.interceptors.response.use(
   (response) => {
     NProgress.done();
     removePending(response.config); // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
-    const {
-      data,
-      data: { code },
-    } = response || {};
-    const listCode = [0, 1001, 1000, 1100];
-    if (typeof response !== "undefined") {
-      if (listCode.includes(code)) return data;
-      if (response.status === 200) return response; //本地json数据
-      if (response.data.msg) return response.data;
-      if (response.data.status.infocode) return response; //天地图
-      if (response.data.status) return response; //请求影像数据
-      checkCode(response.data.message);
+    if (response.status === 200) {
+      return handleSuccessResponse(response);
+    } else {
+      Promise.reject(res);
     }
-    return "";
   },
   (error) => {
     NProgress.done();
     if (error && error.response) {
-      switch (error.response.status) {
-        case 400:
-          error.message = "请求错误";
-          break;
-        case 401:
-          error.message = "登录过期，请重新登录";
-          // 跳到登录界面
-          localStorage.clear();
-          sessionStorage.clear();
-          break;
-        case 403:
-          error.message = "拒绝访问";
-          break;
-        case 404:
-          error.message = "请求失败";
-          break;
-        case 408:
-          error.message = "请求超时";
-          break;
-        case 500:
-          error.message = "服务器内部错误";
-          break;
-        case 501:
-          error.message = "服务未实现";
-          break;
-        case 502:
-          error.message = "无法连接服务器";
-          break;
-        case 503:
-          error.message = "服务不可用";
-          break;
-        case 504:
-          error.message = "连接服务器超时";
-          break;
-        case 505:
-          error.message = "HTTP版本不受支持";
-          break;
-        default:
-      }
+      // 请求已发出，但是不在2xx的范围
+      handleResponseError(error.response.status, error.response.data.message);
+      return Promise.reject(error.response);
     } else {
-      // error.message = '无法连接服务器'
+      window.$message.error("网络连接超时，请检查网络环境");
+      return Promise.reject(error);
     }
-    // 对返回的错误处理
-    return Promise.reject(error);
   }
 );
+
+/**
+ * 处理请求响应
+ */
+const handleSuccessResponse = (res) => {
+  let data = res.data;
+  if (data instanceof String) {
+    data = JSON.parse(data);
+  }
+  let { code, msg, status } = data;
+  /* 状态不存在或为true直接返回 */
+  if (status || status === undefined) {
+    return res;
+  }
+  /* 状态错误，进行对应处理 */
+  window.$message.error(msg);
+  switch (code) {
+    case "20011": // 登陆已过期,请重新登陆
+      removeToken();
+      location.reload(); // 为了重新实例化vue-router对象 避免bug
+      break;
+    default:
+  }
+  return res;
+};
+
+/**
+ * 请求失败后的错误统一处理
+ * @param {Number} status 请求失败的状态码
+ * @param {String} other 错误说明
+ */
+const handleResponseError = (status, other = "") => {
+  // 状态码判断
+  switch (status) {
+    case 404:
+      window.$message.error("错误, 请求的资源不存在");
+      break;
+    default:
+      window.$message.error(`错误, ${other}`);
+  }
+};
 
 export default {
   async get(url, params) {
@@ -144,6 +139,7 @@ export default {
       });
       return typeof res.data !== "undefined" && res.data;
     } catch (err) {
+      console.log(err);
       return checkCode(err.message);
     }
   },
@@ -187,7 +183,7 @@ export default {
     config = { headers: { "content-type": "application/json;charset=UTF-8" } }
   ) {
     return new Promise((resolve, reject) => {
-      instance
+      axios
         .post(url, params, config)
         .then((res) => {
           resolve(res);

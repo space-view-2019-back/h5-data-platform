@@ -1,9 +1,7 @@
-
 import { useStore } from "vuex";
-import { toRefs, computed, reactive } from 'vue';
+import { toRefs, computed, reactive } from "vue";
 
 export default function () {
-
   const store = useStore();
   const map = computed(() => store.state.mapOptions.map);
   const state = reactive({
@@ -12,6 +10,5 @@ export default function () {
 
   return {
     ...toRefs(state),
-  }
-
+  };
 }

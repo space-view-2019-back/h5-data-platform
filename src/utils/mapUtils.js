@@ -4,6 +4,8 @@ import "proj4leaflet";
 import { cloneDeep } from "lodash";
 import markImgPath from "@/assets/img/mark.png";
 import errorImg from "@/assets/img/fallback.png";
+import { SearchCircleSharp } from "@vicons/ionicons5";
+import { sleep } from "@/utils/asyncUtils";
 
 /**
  * 初始化绘制
@@ -44,13 +46,23 @@ const drawMark = function (_lng, _lat, map) {
 };
 /**
  * 添加标注
+ * @param {{
+ *  timestamp: string,
+ *  latitude: number,
+ *  longitude: number,
+ *  distanceFromStartingPoint: string
+ *  mmsi: string,
+ *  shipName: string,
+ *  shipSpeed: number
+ *  trackDirection: number
+ * }} trackNodes
  * @param {Object} map
  * @param {{imgPath?:string,iconSize?:[number,number],iconAnchor?:[number,number]}} options
  */
-const drawCustomMark = function (_lng, _lat, map, options) {
+const drawCustomMark = function (trackNodes, map, options) {
   return new Promise(function (resolve) {
-    let lng = Number(_lng);
-    let lat = Number(_lat);
+    let lng = Number(trackNodes.longitude);
+    let lat = Number(trackNodes.latitude);
     const myIcon = L.icon({
       iconUrl: options.imgPath || markImgPath,
       iconSize: options.iconSize || [14, 14],
@@ -59,6 +71,19 @@ const drawCustomMark = function (_lng, _lat, map, options) {
     const markLayer = new L.Marker([lat, lng], {
       icon: myIcon,
     }); // 添加标注
+    const html = `
+    <div class="custom-mark-table">
+      <div>船名：${trackNodes.shipName || "-"}</div>
+      <div>MMSI：${trackNodes.mmsi || "-"}</div>
+      <div>速度：${trackNodes.shipSpeed || "-"} 节</div>
+      <div>航迹向：${trackNodes.trackDirection || "-"} 度</div>
+      <div>时间：${trackNodes.timestamp || "-"}</div>
+      <div>距离起点距离：${trackNodes.distanceFromStartingPoint}</div>
+    </div>
+    `;
+    markLayer.bindTooltip(html, {
+      className: "custom-mark",
+    });
     markLayer.addTo(map);
     resolve(markLayer);
   });
@@ -246,7 +271,7 @@ const drawPolylineDecorator = function (map, polyline) {
           offset: 30, // 箭头起始位置距离线条两端的距离
           repeat: 60, // 箭头重复的间隔
           symbol: L.Symbol.arrowHead({
-            pixelSize: 5, // 箭头大小
+            pixelSize: 3, // 箭头大小
             headAngle: 75, // 角度
             polygon: false,
             pathOptions: { stroke: true, weight: 2, color: "#fff" },
@@ -482,11 +507,7 @@ const drawRectangle = function (mapv) {
  */
 const removeAll = function (map) {
   map.eachLayer(function (layer) {
-    if (
-      !layer._container ||
-      layer._container.tagName !== "DIV" ||
-      layer.wmsParams
-    ) {
+    if (!layer._container || layer._container.tagName !== "DIV" || layer.wmsParams) {
       layer.remove();
     }
   });
@@ -563,12 +584,9 @@ const addKml = function (file, map) {
           let pointsReverse = cloneDeep(points);
           reverseLatlng(pointsReverse);
           let multiPolygonReverse = splitPolygon(pointsReverse);
-          console.log(multiPolygon);
-          console.log(multiPolygonReverse);
           let area = calMultiPolygonArea(multiPolygonReverse);
           resolve({ points: multiPolygon, drawLayerObjsNew, area });
           map.addLayer(track);
-          // Adjust map to show the kml
           const bounds = track.getBounds();
           map.fitBounds(bounds);
         });
@@ -645,9 +663,7 @@ const addGeoJSON = function (imageRecords, map) {
             <td style="height:52px;line-height: 48px">
               <div style="height:48px;backgroundColor:#f00">
                 <img src="${imageRecord.imageThumbPath || "-"}" height="98%"/>
-                <a href="${
-                  imageRecord.imagePath || errorImg
-                }"  target="_blank">预览</a>
+                <a href="${imageRecord.imagePath || errorImg}"  target="_blank">预览</a>
               </div>
             </td>
             <td class="title"  style="height:52px; width:65px">数据名</td>
@@ -788,10 +804,7 @@ function calArea(points) {
     for (var i = 0; i < pointsCount; i++) {
       p1 = points[i];
       p2 = points[(i + 1) % pointsCount];
-      area +=
-        (p2[1] - p1[1]) *
-        d2r *
-        (2 + Math.sin(p1[0] * d2r) + Math.sin(p2[0] * d2r));
+      area += (p2[1] - p1[1]) * d2r * (2 + Math.sin(p1[0] * d2r) + Math.sin(p2[0] * d2r));
     }
     area = (area * 6378137.0 * 6378137.0) / 2.0;
   }
@@ -860,9 +873,7 @@ function lonLat2WebMercator2(lng, lat) {
 function webMercator2lonLat(x, y) {
   let lng = (x / 20037508.34) * 180;
   let lat = (y / 20037508.34) * 180;
-  lat =
-    (180 / Math.PI) *
-    (2 * Math.atan(Math.exp((lat * Math.PI) / 180)) - Math.PI / 2);
+  lat = (180 / Math.PI) * (2 * Math.atan(Math.exp((lat * Math.PI) / 180)) - Math.PI / 2);
   return [lat, lng];
 }
 
@@ -887,6 +898,57 @@ function splitPolygon(coordinates) {
   return multiPolygon;
 }
 
+/**
+ * 计算两坐标之间距离
+ */
+function getFlatternDistance(lat1, lng1, lat2, lng2) {
+  let EARTH_RADIUS = 6378137.0; //单位M
+  let f = (((lat1 + lat2) / 2) * Math.PI) / 180.0;
+  let g = (((lat1 - lat2) / 2) * Math.PI) / 180.0;
+  let l = (((lng1 - lng2) / 2) * Math.PI) / 180.0;
+  let sg = Math.sin(g);
+  let sl = Math.sin(l);
+  let sf = Math.sin(f);
+  let s, c, w, r, d, h1, h2;
+  let a = EARTH_RADIUS;
+  let fl = 1 / 298.257;
+  sg = sg * sg;
+  sl = sl * sl;
+  sf = sf * sf;
+  s = sg * (1 - sl) + (1 - sf) * sl;
+  c = (1 - sg) * (1 - sl) + sf * sl;
+  w = Math.atan(Math.sqrt(s / c));
+  r = Math.sqrt(s * c) / w;
+  d = 2 * w * a;
+  h1 = (3 * r - 1) / 2 / c;
+  h2 = (3 * r + 1) / 2 / s;
+  return d * (1 + fl * (h1 * sf * (1 - sg) - h2 * (1 - sf) * sg));
+}
+
+/**
+ * 根据二维数组计算包围盒，并缩放至包围盒
+ * @param {[Number, Number][]} pointsArr
+ */
+function fitToBounds(pointsArr = [], map) {
+  let lngArr = [];
+  let latArr = [];
+  if (pointsArr.length <= 2) return;
+  pointsArr.forEach((e) => {
+    lngArr.push(e[0]);
+    latArr.push(e[1]);
+  });
+  let bounds = [
+    [Math.max(...latArr), Math.max(...lngArr)],
+    [Math.min(...latArr), Math.min(...lngArr)],
+  ];
+  map.flyToBounds(bounds, {
+    maxZoom: 10,
+    duration: 0.5,
+    paddingTopLeft: [200, 200],
+    paddingBottomRight: [200, 200],
+  });
+}
+
 export default {
   drawMark,
   drawCustomMark,
@@ -906,4 +968,6 @@ export default {
   addGeoJSON,
   filterJsonLayer,
   addCurrentGeoJSON,
+  getFlatternDistance,
+  fitToBounds,
 };

@@ -1,9 +1,11 @@
 <template>
   <div id="map">
+    <!-- 显示经纬度 -->
     <div class="lnglat" v-show="lng">
       <span>{{ lat }}</span>
       <span>{{ lng }}</span>
     </div>
+    <!-- 显示多边形面积 -->
     <div
       :class="isLargeDisplay ? 'area-pc' : 'area-mobile'"
       v-show="isLargeDisplay && area"
@@ -62,22 +64,14 @@ const initMap = () => {
     zoomControl: true, //不禁用 + - 按钮
     doubleClickZoom: false, // 禁用双击放大
     attributionControl: false, // 移除右下角leaflet标识
-    // zoomAnimation: false,
-    // fadeAnimation: true,
-    // markerZoomAnimation: true
+    zoomAnimation: false,
+    fadeAnimation: true,
+    markerZoomAnimation: true,
   });
   L.control.scale().addTo(map);
-  initMarkersCanvas();
   getLonlat();
   store.commit("mapOptions/updateMap", map);
 };
-//初始化画布图层
-function initMarkersCanvas() {
-  const aisShipLayer = new L.MarkersCanvas();
-  aisShipLayer.addTo(map);
-  aisShipLayer.clear();
-  store.commit("aisOptions/setAisShipLayer", aisShipLayer);
-}
 //获取经纬度
 function getLonlat() {
   map?.on("mousemove", (e: { latlng: LatLng }) => {

@@ -18,6 +18,7 @@ export interface ShipListType {
   trackDirection: number | undefined;
   width: number | undefined;
   shipStatusDesc: string | undefined;
+  source: string | undefined;
 }
 
 /* 船舶符号 */

@@ -17,14 +17,21 @@ interface SingleShip {
 
 interface SingleShipTrack {
   mmsi: string;
-  startDate: number;
-  endDate: number;
+  startDate: string;
+  endDate: string;
+}
+
+interface RegionShip {
+  geom: string;
+  startDate: string;
+  endDate: string;
 }
 
 enum Api {
   GetAllShip = "/ais/ship/datasetsAll",
-  GetSingleShip = "/ais/ship/list",
-  GetShipTrack = "/ais/ship/track",
+  GetSingleShip = "/ais/ship/singleShip",
+  GetShipTrack = "/ais/ship/searchTrack",
+  GetRegionShip = "/ais/ship/regionSearch",
 }
 
 /* 获取所有船舶 */
@@ -44,16 +51,22 @@ export function getShipListApi(params: ShipList) {
 /* 单船检索 */
 export function getSingleShip(params: SingleShip) {
   return http.post(
-    `${globalVariable.baseUrl.dataPlatform}${Api.GetSingleShip}?` +
-      qs.stringify(params)
+    `${globalVariable.baseUrl.dataPlatform}${Api.GetSingleShip}?` + qs.stringify(params)
   );
 }
 
 /* 单船轨迹检索 */
 export function getSingleShipTrack(params: SingleShipTrack) {
-  return http.post(
-    `${globalVariable.baseUrl.dataPlatform}${Api.GetShipTrack}?${qs.stringify(
-      params
-    )}`
+  return http.postJson(
+    `${globalVariable.baseUrl.dataPlatform}${Api.GetShipTrack}`,
+    params
+  );
+}
+
+/* 区域检索 */
+export function getRegionShipApi(params: RegionShip) {
+  return http.postJson(
+    `${globalVariable.baseUrl.dataPlatform}${Api.GetRegionShip}`,
+    params
   );
 }

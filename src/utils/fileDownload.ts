@@ -19,6 +19,7 @@ export function downloadFileByBlob(path: string, fileName?: string) {
   a.href = path;
   // a.download = fileName;
   a.style.display = "none";
+  a.target = "_blank";
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -1,13 +1,18 @@
 import * as L from "leaflet";
 import { ShipListType } from "@/views/ais/components/typing";
 import { getSingleShip } from "@/api/ais";
-import movingShipImgPath from "@/assets/img/movingShip.png";
+import { BaseIconOptions, MarkerOptions } from "leaflet";
+
+export interface IconOptions extends BaseIconOptions {
+  iconUrl: string;
+  rotationAngle: number;
+}
 
 /**
  * 加载船只
  */
 interface Options {
-  iconUrls?: { [key: string]: string };
+  iconUrls?: any;
   iconSize?: [number, number];
   iconAnchor?: [number, number];
 }
@@ -73,13 +78,14 @@ export const addAisShip = function (
     </table>
     `;
     if (item.latitude && item.longitude) {
-      const itemImgUrl = options.iconUrls?.movingShipImgPath;
+      const { movingShipImgPath, shipImgPath } = options.iconUrls;
       let marker = L.marker([item.latitude, item.longitude], {
         title: item.mmsi,
         icon: L.icon({
-          iconUrl: itemImgUrl || movingShipImgPath,
+          iconUrl: item.trackDirection ? movingShipImgPath : shipImgPath,
           iconSize: options.iconSize || [14, 14],
           iconAnchor: options.iconAnchor || [7, 7],
+          rotationAngle: item.trackDirection || 0,
         }),
         // draggable: true,
       }).bindPopup(htmlTemplate);
@@ -88,7 +94,6 @@ export const addAisShip = function (
         if (!mmsi) return;
         getSingleShip({ mmsi }).then((res) => {
           if (res && res.status) {
-            console.log(res?.info[0]);
             const currentItem = res?.info[0];
             const htmlUpdate = creatHtml(currentItem);
             marker.setPopupContent(htmlUpdate);
@@ -103,11 +108,11 @@ export const addAisShip = function (
   if (markers.length > 0) {
     aisShipLayer.addMarkers(markers);
     // aisShipLayer.addLayers(markers);
-    let bounds = aisShipLayer.getBounds();
-    map.fitBounds(bounds, {
-      maxZoom: 10,
-      animate: true,
-    });
+    // let bounds = aisShipLayer.getBounds();
+    // map.fitBounds(bounds, {
+    //   maxZoom: 10,
+    //   animate: true,
+    // });
   }
   return markers;
 };
@@ -119,8 +124,8 @@ function creatHtml(item: ShipListType) {
     <tr>
       <td class="title">船名</td>
       <td>${item.shipName || "-"}</td>
-      <td class="title">中文船名</td>
-      <td>-</td>
+      <td class="title">星源</td>
+      <td>${item.source || "-"}</td>
     </tr>
     <tr>
       <td class="title">呼号</td>
