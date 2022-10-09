@@ -66,6 +66,7 @@ import {
   dateZhCN,
   NIcon,
 } from "naive-ui";
+import { sleep } from "@/utils/asyncUtils";
 
 interface TrackNodesItem {
   timestamp: string;
@@ -124,6 +125,7 @@ const updateQuery = async () => {
   await addTrack(trackNodes);
   isShowSpeedCurve.value = true;
   hasTrack.value = true;
+  await sleep(500);
   loading.value = false;
 };
 

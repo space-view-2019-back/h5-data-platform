@@ -45,12 +45,12 @@ axios.interceptors.request.use(
       // let userInfo = JSON.parse(userInfoStr);
       config.headers.Authorization = tokenStr;
     }
-    removePending(config); // 在一个ajax发送前执行一下取消操作
-    // eslint-disable-next-line new-cap
-    config.cancelToken = new cancelToken((cf) => {
-      // 这里的ajax标识我是用请求地址&请求方式拼接的字符串，当然你可以选择其他的一些方式
-      pending.push({ url: `${config.url}&${config.method}`, fn: cf });
-    });
+    // removePending(config); // 在一个ajax发送前执行一下取消操作
+    // // eslint-disable-next-line new-cap
+    // config.cancelToken = new cancelToken((cf) => {
+    //   // 这里的ajax标识我是用请求地址&请求方式拼接的字符串，当然你可以选择其他的一些方式
+    //   pending.push({ url: `${config.url}&${config.method}`, fn: cf });
+    // });
     return config;
   },
   (error) => Promise.reject(error)
@@ -60,7 +60,7 @@ axios.interceptors.request.use(
 axios.interceptors.response.use(
   (response) => {
     NProgress.done();
-    removePending(response.config); // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
+    // removePending(response.config); // 在一个ajax响应后再执行一下取消操作，把已经完成的请求从pending中移除
     if (response.status === 200) {
       return handleSuccessResponse(response);
     } else {

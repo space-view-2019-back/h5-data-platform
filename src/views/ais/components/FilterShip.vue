@@ -67,7 +67,7 @@
       role="dialog"
       aria-modal="true"
     >
-      数据{{ mode === "add" ? "删除" : "加载" }}中,请稍后...
+      数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
     </n-card>
   </n-modal>
 </template>
@@ -118,6 +118,7 @@ const shipLengthRange = ref<number[]>([0, 500]);
 const updateQuery = async () => {
   loading.value = true;
   await deleteAllFilterShip();
+  mode.value = "add";
   const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value));
   const params: ParamsType = {
     shipType: shipTypeReclass,

@@ -30,7 +30,13 @@
     </div>
     <div class="single-ship-footer">
       <n-button @click="deleteAllShip" :disabled="!hasShip">删除</n-button>
-      <n-button type="info" color="#00bfbf" @click="updateQuery" :disabled="loading">
+      <n-button
+        type="info"
+        :loading="loading"
+        color="#00bfbf"
+        @click="updateQuery"
+        :disabled="loading"
+      >
         查询
       </n-button>
     </div>
@@ -67,7 +73,7 @@ interface ParamsType {
 
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
-const { hasShip, loading, initMarkersCanvas, deleteAllShip } = useMarkerCanvas();
+const { loading, aisShipLayer, markers, hasShip, initMarkersCanvas } = useMarkerCanvas();
 const searchTypeOptions = reactive<ShipRadioType[]>([
   {
     value: "mmsi",
@@ -97,7 +103,7 @@ const updateQuery = async () => {
     return;
   }
   loading.value = true;
-  deleteAllShip();
+  await deleteAllShip();
   const params: ParamsType = {
     mmsi: "",
     callSign: "",
@@ -115,8 +121,19 @@ const updateQuery = async () => {
   bus.$emit("closePanel");
   shipList = records || [];
   addShip(); //绘制船只
-  await sleep(100);
+  await sleep(500);
   loading.value = false;
+};
+
+const deleteAllShip = async () => {
+  if (!hasShip.value) return;
+  await sleep(60);
+  aisShipLayer.value?.removeMarkers(markers.value);
+  aisShipLayer.value?.clear();
+  aisShipLayer.value?.remove();
+  store.commit("aisOptions/setAisShipLayer", null);
+  store.commit("aisOptions/setHasShip", false);
+  store.commit("aisOptions/setTotalShip", null);
 };
 
 //加载船只
