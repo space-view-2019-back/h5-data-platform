@@ -64,7 +64,7 @@ function initChart() {
       },
     },
     title: {
-      show: false, //false
+      show: true, //false
       text: "船舶航速曲线图", //主标题文本
       textStyle: {
         color: "#ccc", //'red'，字体颜色

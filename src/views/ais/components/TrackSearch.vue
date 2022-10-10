@@ -22,7 +22,12 @@
         <span class="ship-mmsi-date">日期范围</span>
         <div>
           <n-config-provider :locale="zhCN" :date-locale="dateZhCN">
-            <n-date-picker v-model:value="dateRange" type="daterange" clearable />
+            <n-date-picker
+              v-model:value="dateRange"
+              type="daterange"
+              :shortcuts="rangeShortcuts"
+              clearable
+            />
           </n-config-provider>
         </div>
       </div>
@@ -45,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRaw, ref } from "vue";
+import { computed, toRaw, ref, reactive } from "vue";
 import { getSingleShipTrack } from "@/api/ais";
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
@@ -67,6 +72,7 @@ import {
   NIcon,
 } from "naive-ui";
 import { sleep } from "@/utils/asyncUtils";
+import { Shortcuts } from "naive-ui/lib/date-picker/src/interface";
 
 interface TrackNodesItem {
   timestamp: string;
@@ -91,7 +97,24 @@ interface ParamsType {
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
 //船舶类型可选列表
-const dateRange = ref<[number, number]>([1183135260000, Date.now()]); //默认日期范围，时间戳
+const dateRange = ref<[number, number]>([
+  Date.now() - 30 * 24 * 60 * 60 * 1000,
+  Date.now(),
+]); //默认日期范围，时间戳
+const rangeShortcuts = reactive({
+  一年: () => {
+    const cur = new Date().getTime();
+    return [cur - 365 * 24 * 60 * 60 * 1000, cur] as const;
+  },
+  一月: () => {
+    const cur = new Date().getTime();
+    return [cur - 30 * 24 * 60 * 60 * 1000, cur] as const;
+  },
+  一周: () => {
+    const cur = new Date().getTime();
+    return [cur - 7 * 24 * 60 * 60 * 1000, cur] as const;
+  },
+}) as unknown as Shortcuts;
 const mmsi = ref<string>(""); //mmsi
 const loading = ref<boolean>(false); //加载状态
 const hasTrack = ref<boolean>(false); //轨迹显示状态

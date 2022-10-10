@@ -4,7 +4,11 @@
     <div class="region-ship-date">
       <span>开始时间</span>
       <n-config-provider :locale="zhCN" :date-locale="dateZhCN">
-        <n-date-picker v-model:value="startDateTime" type="datetime" />
+        <n-date-picker
+          v-model:value="startDateTime"
+          type="datetime"
+          :shortcuts="shortcuts"
+        />
       </n-config-provider>
     </div>
     <div class="region-ship-date">
@@ -91,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRaw } from "vue";
+import { computed, reactive, ref, toRaw } from "vue";
 import { useStore } from "vuex";
 import {
   NIcon,
@@ -125,14 +129,18 @@ const map = computed(() => store.state.mapOptions.map);
 let totalShip: number = 0; //当前船舶总数
 let drawLayer = ref<Array<Polygon | Polyline | Circle>>([]); //手工绘制图层
 let pointsArr = ref<Array<[number, number]>>([]); // 绘制的点
-const startDateTime = ref(1514736000000);
+const startDateTime = ref(Date.now() - 30 * 24 * 60 * 60 * 1000);
 const endDateTime = ref(Date.now());
 const shipStyleOptions: MarkOptionsType = {
   iconUrls: { movingShipImgPath, shipImgPath },
   iconSize: [12, 12],
   iconAnchor: [6, 6],
 };
-
+const shortcuts = reactive({
+  一月: () => new Date().getTime() - 30 * 24 * 60 * 60 * 1000,
+  一周: () => new Date().getTime() - 7 * 24 * 60 * 60 * 1000,
+  昨天: () => new Date().getTime() - 24 * 60 * 60 * 1000,
+});
 // 绘制多边形
 const drawPolygon = async () => {
   window.$message.info("单击开始绘制，双击结束绘制");
