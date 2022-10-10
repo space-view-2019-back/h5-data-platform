@@ -64,9 +64,9 @@ const initMap = () => {
     zoomControl: true, //不禁用 + - 按钮
     doubleClickZoom: false, // 禁用双击放大
     attributionControl: false, // 移除右下角leaflet标识
-    zoomAnimation: false,
-    fadeAnimation: true,
-    markerZoomAnimation: true,
+    // zoomAnimation: false,
+    // fadeAnimation: true,
+    // markerZoomAnimation: true,
   });
   L.control.scale().addTo(map);
   getLonlat();
