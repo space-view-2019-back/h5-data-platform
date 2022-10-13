@@ -119,12 +119,11 @@ const mmsi = ref<string>(""); //mmsi
 const loading = ref<boolean>(false); //加载状态
 const hasTrack = ref<boolean>(false); //轨迹显示状态
 const isShowSpeedCurve = ref<boolean>(false); //轨迹显示状态
-const speedData = ref<Array<[number, number]>>([]); //轨迹显示状态
+const speedData = ref<Array<number[]>>([]); //轨迹显示状态
 let trackLayer: Array<Polyline | Marker | any> = []; //轨迹图层
 
 //更新过滤查询结果
 const updateQuery = async () => {
-  loading.value = true;
   if (mmsi.value.trim() === "") {
     window.$message.warning("请输入MMSI编号之后开始！");
     return;
@@ -132,6 +131,7 @@ const updateQuery = async () => {
   if (hasTrack.value) {
     removeTrack();
   }
+  loading.value = true;
   const params: ParamsType = {
     mmsi: mmsi.value.trim(),
     startDate: moment(dateRange.value[0]).format("YYYY-MM-DD HH:mm:ss"),
@@ -251,7 +251,7 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
     let e = data[i];
     if (e.timestamp && e.shipSpeed) {
       let timestamp = moment(e.timestamp, "YYYY-MM-DD HH-mm-ss").valueOf();
-      speedData.value.push([timestamp, e.shipSpeed]);
+      speedData.value.push([timestamp, e.shipSpeed, e.latitude, e.longitude]);
     }
     if (!e.latitude || !e.longitude) continue;
     if (i === 0) {

@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, toRaw } from "vue";
+import { computed, onMounted, reactive, ref, toRaw } from "vue";
 import { useStore } from "vuex";
 import {
   NIcon,

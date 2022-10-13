@@ -144,6 +144,9 @@ const updateQuery = async () => {
     iconUrls: { movingShipImgPath, shipImgPath },
   };
   addShip(records as ShipListType[], options);
+  map.value.eachLayer((layer: any) => {
+    console.log(layer);
+  });
   loading.value = false;
 };
 
