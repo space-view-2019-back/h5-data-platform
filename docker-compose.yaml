@@ -1,0 +1,10 @@
+version: '3'
+services:
+  dp-ui:
+    image: swr.cn-south-1.myhuaweicloud.com/data-platform/dp-ui
+    build:
+      context: ./
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
