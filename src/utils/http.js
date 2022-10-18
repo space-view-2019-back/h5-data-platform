@@ -11,6 +11,16 @@ function checkCode(message) {
   console.log({ message, type: "error", customClass: "deep-message" });
 }
 
+// 判断当前路由是否在白名单中
+function routerInWhiteList() {
+  const whiteList = ["/login", "/register", "/404"]; // 白名单
+  const hrefSplit = location.href.split("#");
+  const route = hrefSplit[1];
+  if (route && whiteList.includes(route)) {
+    return true;
+  }
+}
+
 // 响应时间
 axios.defaults.timeout = 1000 * 60;
 // `withCredentails`选项表明了是否是跨域请求
@@ -40,9 +50,11 @@ axios.interceptors.request.use(
   (config) => {
     NProgress.start();
     /* 判断是否是向服务后端发送请求，若是则header携带token */
-    let tokenStr = getToken();
-    if (tokenStr) {
-      // let userInfo = JSON.parse(userInfoStr);
+    let isRouterInWhiteList = routerInWhiteList();
+    if (isRouterInWhiteList) {
+      removeToken();
+    } else {
+      let tokenStr = getToken();
       config.headers.Authorization = tokenStr;
     }
     // removePending(config); // 在一个ajax发送前执行一下取消操作
