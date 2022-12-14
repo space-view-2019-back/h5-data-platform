@@ -19,7 +19,7 @@ export function removeLocalStorage(key: string) {
   return localStorage.removeItem(key);
 }
 
-// 设置token
+// 获取token
 export function getToken() {
   return localStorage.getItem(tokenKey);
 }
@@ -32,4 +32,19 @@ export function setToken(value: string) {
 // 移除token
 export function removeToken() {
   return localStorage.removeItem(tokenKey);
+}
+
+// 设置session token
+export function setSessionToken(value: string) {
+  return sessionStorage.setItem(tokenKey, value);
+}
+
+// 获取session token
+export function getSessionToken() {
+  return sessionStorage.getItem(tokenKey);
+}
+
+// 移除token
+export function removeSessionToken() {
+  return sessionStorage.removeItem(tokenKey);
 }

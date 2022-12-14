@@ -12,12 +12,7 @@
     </div>
     <div class="header-help">
       <span v-if="!isLogin" @click="login">登录/注册</span>
-      <n-dropdown
-        :options="userOptions"
-        v-else
-        :on-select="logout"
-        size="small"
-      >
+      <n-dropdown :options="userOptions" v-else :on-select="logout" size="small">
         <n-button text class="dropdown-item">
           <n-icon size="20">
             <PersonSharp />
@@ -33,7 +28,7 @@ import { onMounted, ref, h } from "vue";
 import { Menu, PersonSharp, Pencil } from "@vicons/ionicons5";
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from "@/router";
-import { getToken, removeToken } from "@/utils/auth";
+import { getSessionToken, removeSessionToken } from "@/utils/auth";
 import { DropdownItemType } from "./typing";
 
 const menuOptions = ref<DropdownItemType[]>([
@@ -88,7 +83,7 @@ const isLogin = ref<boolean>(false);
 //登录切换菜单
 const logout = async () => {
   //清除登录token
-  removeToken();
+  removeSessionToken();
   isLogin.value = false;
   await router.push({ path: "/login" });
 };
@@ -96,7 +91,7 @@ const login = async () => {
   await router.push({ path: "/login" });
 };
 onMounted(() => {
-  const tokenStr = getToken();
+  const tokenStr = getSessionToken();
   if (tokenStr) {
     isLogin.value = true;
   } else {

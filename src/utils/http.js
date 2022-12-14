@@ -4,7 +4,7 @@
 import axios from "axios";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { getToken, removeToken } from "@/utils/auth";
+import { getSessionToken, removeSessionToken } from "@/utils/auth";
 
 // 请求失败错误信息提示
 function checkCode(message) {
@@ -52,9 +52,9 @@ axios.interceptors.request.use(
     /* 判断是否是向服务后端发送请求，若是则header携带token */
     let isRouterInWhiteList = routerInWhiteList();
     if (isRouterInWhiteList) {
-      removeToken();
+      removeSessionToken();
     } else {
-      let tokenStr = getToken();
+      let tokenStr = getSessionToken();
       config.headers.Authorization = tokenStr;
     }
     // removePending(config); // 在一个ajax发送前执行一下取消操作
@@ -109,7 +109,7 @@ const handleSuccessResponse = (res) => {
   window.$message.error(msg);
   switch (code) {
     case "20011": // 登陆已过期,请重新登陆
-      removeToken();
+      removeSessionToken();
       location.reload(); // 为了重新实例化vue-router对象 避免bug
       break;
     default:
