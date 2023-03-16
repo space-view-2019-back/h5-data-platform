@@ -777,9 +777,10 @@ const addWmsLayers = function (imageRecords, map) {
  * @param {Object} map
  */
 const addWmsLayer = function (image, map) {
-  if (!image.previewUrl) return;
+  if (!image.previewUrl || !image.previewUrl.includes("?")) return;
   let url = image.previewUrl.split("?")[0] + "?";
-  let layers = image.previewUrl.split("?")[1].split("&");
+  let layers = image.previewUrl?.split("?")[1]?.split("&");
+  if (!layers) return;
   layers = layers[3].split("=")[1];
   let tempLayer = L.tileLayer.wms(url, {
     layers: layers, //需要加载的图层

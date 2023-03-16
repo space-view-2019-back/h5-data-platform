@@ -14,7 +14,12 @@
         </div>
         <n-form :model="registerForm" :rules="registerRules" ref="registerFormRef">
           <n-form-item path="username">
-            <n-input v-model:value="registerForm.username" size="large" placeholder="用户名" clearable>
+            <n-input
+              v-model:value="registerForm.username"
+              size="large"
+              placeholder="用户名"
+              clearable
+            >
               <template #prefix>
                 <n-icon>
                   <Person />
@@ -23,7 +28,12 @@
             </n-input>
           </n-form-item>
           <n-form-item path="mobile">
-            <n-input v-model:value="registerForm.mobile" size="large" placeholder="手机号" clearable>
+            <n-input
+              v-model:value="registerForm.mobile"
+              size="large"
+              placeholder="手机号"
+              clearable
+            >
               <template #prefix>
                 <n-icon>
                   <PhonePortraitOutline />
@@ -65,14 +75,25 @@
             </n-input>
           </n-form-item>
           <n-form-item path="smsCode" ref="smsField">
-            <n-input v-model:value="registerForm.smsCode" size="large" placeholder="验证码" clearable></n-input>
-            <n-button class="sms-button" @click="getVerificationCode" :disabled="isCodeSent">
+            <n-input
+              v-model:value="registerForm.smsCode"
+              size="large"
+              placeholder="验证码"
+              clearable
+            ></n-input>
+            <n-button
+              class="sms-button"
+              @click="getVerificationCode"
+              :disabled="isCodeSent"
+            >
               <span v-if="isCodeSent">{{ count }}s后重新获取</span>
               <span v-else>获取验证码</span>
             </n-button>
           </n-form-item>
           <div class="footer-button">
-            <n-button class="login-button" @click="registerUser" color="#00BFBF">注册</n-button>
+            <n-button class="login-button" @click="registerUser" color="#00BFBF">
+              注册
+            </n-button>
           </div>
         </n-form>
       </n-card>
@@ -83,24 +104,35 @@
 <script>
 import { reactive, toRefs, ref } from "vue";
 import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard } from "naive-ui";
-import backgroundImage from '@/assets/img/GEOEYE.jpg'
-import { PhonePortraitOutline, LockClosed, Person } from '@vicons/ionicons5'
-import { registerRules } from '@/utils/validate.ts'
-import router from '@/router';
-import { sendSms, register } from '@/api/login'
+import backgroundImage from "@/assets/img/GEOEYE.jpg";
+import { PhonePortraitOutline, LockClosed, Person } from "@vicons/ionicons5";
+import { registerRules } from "@/utils/validate.ts";
+import router from "@/router";
+import { sendSms, register } from "@/api/login";
 
 export default {
   name: "Register",
-  components: { NForm, NFormItem, NInput, NButton, NIcon, Person, PhonePortraitOutline, LockClosed, NModal, NCard },
+  components: {
+    NForm,
+    NFormItem,
+    NInput,
+    NButton,
+    NIcon,
+    Person,
+    PhonePortraitOutline,
+    LockClosed,
+    NModal,
+    NCard,
+  },
   setup() {
     const rPasswordFormItemRef = ref(null);
     const state = reactive({
       registerForm: {
-        mobile: '',
-        smsCode: '',
-        username: '',
-        password: '',
-        rePassword: '',
+        mobile: "",
+        smsCode: "",
+        username: "",
+        password: "",
+        rePassword: "",
       },
       registerFormRef: null,
       isCodeSent: false,
@@ -108,32 +140,32 @@ export default {
       timer: null,
       leftImgUrl: backgroundImage,
       isShowPwd: false,
-      isLogin: true,// 是否在登陆
+      isLogin: true, // 是否在登陆
       registerRules: {
         ...registerRules,
         rePassword: [
           {
             required: true,
             message: "请再次输入密码",
-            trigger: ["input", "blur"]
+            trigger: ["input", "blur"],
           },
           {
             validator: validatePasswordStartWith,
             message: "两次密码输入不一致",
-            trigger: "blur"
+            trigger: "blur",
           },
           {
             validator: validatePasswordSame,
             message: "两次密码输入不一致",
-            trigger: ["blur", "password-input"]
-          }
-        ]
+            trigger: ["blur", "password-input"],
+          },
+        ],
       },
-    })
+    });
     const methods = {
       //跳转到登录
       toLogin() {
-        router.push({ path: '/login' })
+        router.push({ path: "/login" });
       },
       //密码输入事件
       handlePasswordInput() {
@@ -145,31 +177,23 @@ export default {
       //发送验证码
       async getVerificationCode() {
         const { mobile } = state.registerForm;
-        const res = await sendSms({ mobile, type: '2' });
-        console.log(res);
-        try {
-          if (res.success) {
-            window.$message.success("验证码发送成功");
-            if (!state.timer) {
-              state.count = 60;
-              state.isCodeSent = true;
-              state.timer = setInterval(() => {
-                if (state.count > 0 && state.count <= 60) {
-                  state.count--;
-                } else {
-                  state.isCodeSent = false;
-                  console.log(state.isCodeSent);
-                  clearInterval(state.timer);
-                  state.timer = null;
-                }
-              }, 1000);
-            }
-          } else {
-            window.$message.warning(res?.msg);
+        const res = await sendSms({ mobile, type: "2" });
+        if (res.success) {
+          window.$message.success("验证码发送成功");
+          if (!state.timer) {
+            state.count = 60;
+            state.isCodeSent = true;
+            state.timer = setInterval(() => {
+              if (state.count > 0 && state.count <= 60) {
+                state.count--;
+              } else {
+                state.isCodeSent = false;
+                console.log(state.isCodeSent);
+                clearInterval(state.timer);
+                state.timer = null;
+              }
+            }, 1000);
           }
-        } catch (error) {
-          window.$message.error("验证码发送失败，请稍后再试");
-          console.log(error);
         }
       },
       // 注册
@@ -181,26 +205,25 @@ export default {
               window.$message.success("注册成功");
               // localStorage.setItem("userInfo", JSON.stringify(res.info));
               setTimeout(() => {
-                router.push({ path: '/login' })
+                router.push({ path: "/login" });
               }, 500);
-            } else {
-              window.$message.error(res?.msg);
             }
-          } else {
-            window.$message.error("输入不合法！");
           }
         });
       },
       resetForm() {
-        state.registerForm.mobile = '';
-        state.registerForm.smsCode = '';
-        state.registerForm.username = '';
-        state.registerForm.password = '';
+        state.registerForm.mobile = "";
+        state.registerForm.smsCode = "";
+        state.registerForm.username = "";
+        state.registerForm.password = "";
       },
-
     };
     function validatePasswordStartWith(rule, value) {
-      return !!state.registerForm.password && state.registerForm.password.startsWith(value) && state.registerForm.password.length >= value.length;
+      return (
+        !!state.registerForm.password &&
+        state.registerForm.password.startsWith(value) &&
+        state.registerForm.password.length >= value.length
+      );
     }
     function validatePasswordSame(rule, value) {
       return value === state.registerForm.password;

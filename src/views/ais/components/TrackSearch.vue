@@ -230,8 +230,6 @@ async function getShipTrackList(params: ParamsType) {
       .then((res) => {
         if (!res || res.data.status !== true) {
           loading.value = false;
-          let errorMsg = res.data.msg || "API接口请求失败";
-          window.$message.error(errorMsg);
           return;
         }
         resolve(res.data.info);

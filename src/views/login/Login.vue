@@ -19,6 +19,7 @@
               v-model:value="loginForm.mobile"
               size="large"
               placeholder="手机号"
+              @keyup.enter="getVerificationCode"
               clearable
             >
               <template #prefix>
@@ -33,6 +34,7 @@
               v-model:value="loginForm.smsCode"
               size="large"
               placeholder="验证码"
+              @keyup.enter="loginBySms"
               clearable
             ></n-input>
             <n-button
@@ -45,7 +47,12 @@
             </n-button>
           </n-form-item>
           <div class="footer-button">
-            <n-button class="login-button" @click="loginBySms" color="#00BFBF">
+            <n-button
+              class="login-button"
+              @click="loginBySms"
+              :loading="loading"
+              color="#00BFBF"
+            >
               登录
             </n-button>
           </div>
@@ -73,6 +80,7 @@
               show-password-on="mousedown"
               size="large"
               placeholder="密码"
+              @keyup.enter="loginByUser"
               clearable
             >
               <template #prefix>
@@ -83,7 +91,12 @@
             </n-input>
           </n-form-item>
           <div class="footer-button">
-            <n-button class="login-button" @click="loginByUser" color="#00BFBF">
+            <n-button
+              class="login-button"
+              @click="loginByUser"
+              :loading="loading"
+              color="#00BFBF"
+            >
               登录
             </n-button>
           </div>
@@ -110,7 +123,7 @@ import { NForm, NFormItem, NInput, NButton, NIcon, NModal, NCard } from "naive-u
 import backgroundImage from "@/assets/img/GEOEYE.jpg";
 import { PhonePortraitOutline, LockClosed, PersonOutline } from "@vicons/ionicons5";
 import { phoneRules, userRules } from "@/utils/validate";
-import { setSessionToken } from "@/utils/auth";
+import { setToken } from "@/utils/auth";
 import router from "@/router";
 import { sendSms, smsLogin, userLogin } from "@/api/login";
 
@@ -146,7 +159,7 @@ export default defineComponent({
       userRules, //用户名登录表单验证对象
       isName: false, // 是否使用用户名登录
       isShowPwd: false,
-      isLogin: false, // 是否在登陆状态
+      loading: false,
       registerForm: {},
     });
     const methods = {
@@ -155,57 +168,46 @@ export default defineComponent({
        */
       async getVerificationCode() {
         const { mobile } = state.loginForm;
-        const res = await sendSms({ mobile, type: "1" });
-        try {
-          if (res.success) {
-            window.$message.success("验证码发送成功");
-            if (!state.timer) {
-              state.count = 60;
-              state.isCodeSent = true;
-              state.timer = setInterval(() => {
-                if (state.count > 0 && state.count <= 60) {
-                  state.count--;
-                } else {
-                  state.isCodeSent = false;
-                  console.log(state.isCodeSent);
-                  clearInterval(state.timer);
-                  state.timer = null;
-                }
-              }, 1000);
-            }
-          } else if (res.code === "99999") {
-            window.$message.warning("验证码已发送，请稍后再试");
+        const { success } = await sendSms({ mobile, type: "1" });
+
+        if (success) {
+          window.$message.success("验证码发送成功");
+          if (!state.timer) {
+            state.count = 60;
+            state.isCodeSent = true;
+            state.timer = setInterval(() => {
+              if (state.count > 0 && state.count <= 60) {
+                state.count--;
+              } else {
+                state.isCodeSent = false;
+                console.log(state.isCodeSent);
+                clearInterval(state.timer);
+                state.timer = null;
+              }
+            }, 1000);
           }
-        } catch (error) {
-          window.$message.error("验证码发送失败，请稍后再试");
-          console.log(error);
         }
       },
       //验证码登录
       loginBySms() {
         state.phoneFormRef?.validate(async (errors) => {
           if (!errors) {
-            try {
-              const res = await smsLogin({
-                mobile: state.loginForm.mobile.trim(),
-                smsCode: state.loginForm.smsCode,
-                grant_type: "sms_code",
-                client_id: "platform",
-                client_secret: "plat_secret",
-              });
-              if (res.success) {
-                window.$message.success("登录成功");
-                state.isLogin = true;
-                setSessionToken(res.info.token);
-                await router.push({ path: "/search" });
-              } else {
-                window.$message.warning(res?.msg);
-              }
-            } catch (error) {
-              window.$message.error("验证失败，请重试");
+            state.loading = true;
+            const res = await smsLogin({
+              mobile: state.loginForm.mobile.trim(),
+              smsCode: state.loginForm.smsCode,
+              grant_type: "sms_code",
+              client_id: "platform",
+              client_secret: "plat_secret",
+            });
+            if (res.success) {
+              window.$message.success("登录成功");
+              setToken(res.info.token);
+              await router.push({ path: "/search" });
+            } else {
+              window.$message.warning(res?.msg);
             }
-          } else {
-            window.$message.error("输入不合法！");
+            state.loading = false;
           }
         });
       },
@@ -213,27 +215,20 @@ export default defineComponent({
       loginByUser() {
         state.userFormRef?.validate(async (errors) => {
           if (!errors) {
-            try {
-              const res = await userLogin({
-                username: state.loginForm.username.trim(),
-                password: state.loginForm.password,
-                grant_type: "password",
-                client_id: "platform",
-                client_secret: "plat_secret",
-              });
-              if (res.success) {
-                window.$message.success("登录成功");
-                state.isLogin = true;
-                setSessionToken(res.info.token);
-                await router.push({ path: "/search" });
-              } else {
-                window.$message.warning(res?.msg);
-              }
-            } catch (error) {
-              window.$message.error("验证失败，请重试");
+            state.loading = true;
+            const res = await userLogin({
+              username: state.loginForm.username.trim(),
+              password: state.loginForm.password,
+              grant_type: "password",
+              client_id: "platform",
+              client_secret: "plat_secret",
+            });
+            if (res.success) {
+              window.$message.success("登录成功");
+              setToken(res.info.token);
+              await router.push({ path: "/search" });
             }
-          } else {
-            window.$message.error("输入不合法！");
+            state.loading = false;
           }
         });
       },
@@ -242,28 +237,13 @@ export default defineComponent({
         state.loginForm.smsCode = "";
         state.loginForm.username = "";
         state.loginForm.password = "";
+        state.loading = false;
         state.isName = !state.isName;
       },
       toRegister() {
         router.push({ path: "/register" });
       },
-      //绑定回车监听事件
-      keyDown(e) {
-        if (e.keyCode == 13) {
-          if (state.isName) {
-            methods.loginByUser();
-          } else {
-            methods.loginBySms();
-          }
-        }
-      },
     };
-    onMounted(() => {
-      window.addEventListener("keydown", methods.keyDown);
-    });
-    onBeforeUnmount(() => {
-      window.removeEventListener("keydown", methods.keyDown);
-    });
     return {
       ...toRefs(state),
       ...methods,

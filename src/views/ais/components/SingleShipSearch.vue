@@ -168,7 +168,6 @@ function getSingleShipList(params: ParamsType) {
       .then((res) => {
         if (!res || res.success !== true) {
           loading.value = false;
-          window.$message.error("API接口请求失败");
           return;
         }
         const { info } = res;
@@ -177,7 +176,6 @@ function getSingleShipList(params: ParamsType) {
       .catch((e) => {
         console.log(e);
         loading.value = false;
-        window.$message.error("API接口请求失败");
       });
   });
 }

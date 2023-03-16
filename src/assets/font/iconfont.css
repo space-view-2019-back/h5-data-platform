@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 3657449 */
+  src: url('iconfont.woff2?t=1678931857112') format('woff2'),
+       url('iconfont.woff?t=1678931857112') format('woff'),
+       url('iconfont.ttf?t=1678931857112') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-jishiben:before {
+  content: "\e616";
+}
+
+.icon-daliebiao:before {
+  content: "\e600";
+}
+
+.icon-guiji:before {
+  content: "\e610";
+}
+

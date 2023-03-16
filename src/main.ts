@@ -7,6 +7,7 @@ import "./permission.ts";
 
 import "leaflet/dist/leaflet.css";
 import "./assets/style/common.less";
+// import "@/assets/font/iconfont.css";
 import "@/styles/index.scss";
 
 import "@/utils/shp";

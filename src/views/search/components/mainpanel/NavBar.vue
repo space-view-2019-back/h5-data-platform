@@ -36,7 +36,7 @@ import { onMounted, reactive, ref, h } from "vue";
 import { HomeOutline, LogOutOutline, PersonSharp, Pencil, Menu } from "@vicons/ionicons5";
 import { NIcon, NButton, NDropdown } from "naive-ui";
 import router from "@/router";
-import { getSessionToken, removeSessionToken } from "@/utils/auth";
+import { getToken, removeToken } from "@/utils/auth";
 import { DropdownItemType } from "../typing";
 
 const menuOptions = reactive<DropdownItemType[]>([
@@ -90,7 +90,7 @@ const toggleMenu = async (e: string) => {
 const isLogin = ref<boolean>(false);
 const logout = async () => {
   //清除登录token
-  removeSessionToken();
+  removeToken();
   isLogin.value = false;
   await router.push({ path: "/login" });
 };
@@ -104,7 +104,7 @@ const login = async () => {
   await router.push({ path: "/login" });
 };
 onMounted(() => {
-  const tokenStr = getSessionToken();
+  const tokenStr = getToken();
   if (tokenStr) {
     isLogin.value = true;
   } else {

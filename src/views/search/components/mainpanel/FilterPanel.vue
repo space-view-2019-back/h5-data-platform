@@ -21,19 +21,6 @@
           </n-form>
         </div>
       </div>
-      <!-- <div class="max-gsd">
-        <span>分辨率选择</span>
-        <div>
-          <n-cascader
-            v-model:value="gsdType"
-            placeholder="分辨率选择"
-            expand-trigger="click"
-            :options="gsdOptions"
-            @update:value="handleGsdType"
-            :multiple="false"
-          />
-        </div>
-      </div>-->
       <div class="date-range">
         <span>日期范围</span>
         <div>
@@ -68,89 +55,24 @@
           </n-space>
         </div>
       </div>
-      <!-- <div class="area-off-nadir">
-        <span>卫星方位角： &lt;{{ satelliteAzimuth }}°</span>
-        <div>
-          <n-slider v-model:value="satelliteAzimuth" :step="1" :max="360" />
-        </div>
-      </div>-->
-      <!-- <div class="sun-elevation">
-        <span>卫星高度角：&lt;{{ satelliteElevation }}°</span>
-        <div>
-          <n-slider v-model:value="satelliteElevation" :step="1" :max="90" />
-        </div>
-      </div>-->
-      <!-- <div class="auto-selection">
-        <span>自动选择</span>
-        <div>
-          <div>
-            <n-radio
-              :checked="checkedValue === 'bestCurrent'"
-              @change="handleAutoChange"
-              value="bestCurrent"
-              name="auto-select"
-            >最新影像</n-radio>
-            <div class="tooltip">
-              <n-tooltip trigger="hover" placement="right">
-                <template #trigger>
-                  <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline />
-                  </n-icon>
-                </template>
-                选择为感兴趣区域提供唯一覆盖范围的最新图像
-              </n-tooltip>
-            </div>
-          </div>
-          <div>
-            <n-radio
-              :checked="checkedValue === 'bestCover'"
-              @change="handleAutoChange"
-              value="bestCover"
-              name="auto-select"
-            >最少覆盖</n-radio>
-            <div class="tooltip">
-              <n-tooltip trigger="hover" placement="right">
-                <template #trigger>
-                  <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline />
-                  </n-icon>
-                </template>
-                选择要覆盖感兴趣区域的最少数量的图像
-              </n-tooltip>
-            </div>
-          </div>
-          <div>
-            <n-radio
-              :checked="checkedValue === 'keepCurrent'"
-              @change="handleAutoChange"
-              value="keepCurrent"
-              name="auto-select"
-            >保持当前条件</n-radio>
-            <div class="tooltip">
-              <n-tooltip trigger="hover" placement="right">
-                <template #trigger>
-                  <n-icon size="20" color="#4C4C4C">
-                    <information-circle-outline />
-                  </n-icon>
-                </template>
-                保持当前过滤条件不变
-              </n-tooltip>
-            </div>
-          </div>
-        </div>
-      </div>-->
     </div>
     <div class="filter-footer">
       <n-button
-        :disabled="!hasImageRecords"
+        :disabled="!satelliteId?.length"
         strong
         secondary
         round
         type="primary"
         @click="updateQuery"
-        >更新查询结果
+      >
+        更新查询
       </n-button>
     </div>
+  </div>
+  <div class="loading-container">
+    <n-modal v-model:show="isLoading" :mask-closable="false">
+      <n-spin />
+    </n-modal>
   </div>
 </template>
 
@@ -173,6 +95,8 @@ import {
   NInputNumber,
   NButton,
   NSpace,
+  NModal,
+  NSpin,
   zhCN,
   dateZhCN,
   NForm,
@@ -198,17 +122,15 @@ const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //�
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
 const satelliteId = computed(() => store.state.mapOptions.satelliteId); //卫星id
 const cloudPercent = computed(() => store.state.mapOptions.cloudPercent); //云量
-const geometryQueryParms = computed(
-  () => store.getters["mapOptions/geometryQueryParms"]
-); //影像几何查询参数
+const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //影像几何查询参数
 const dateRange = ref<null | number[] | any>(null);
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
-const hasImageRecords = computed(
-  () => store.state.mapOptions.imageRecords.length > 0
-);
+// const hasImageRecords = computed(() => store.state.mapOptions.imageRecords.length > 0);
 const isMultiple = ref<boolean>(true);
 const productOptions = ref<ProductOptionsType[]>([]);
 const productOptionsCopy = ref<ProductOptionsType[]>([]);
+const isLoading = ref<boolean>(false); //是否显示加载进度条
+
 const rules = {
   imageType: {
     required: true,
@@ -303,15 +225,20 @@ const updateQuery = async () => {
     window.$message.warning("请绘制感兴趣区域之后开始");
     return;
   }
-  console.log(geometryQueryParms.value);
+  console.log(satelliteId.value);
+
+  if (!satelliteId.value?.length) {
+    window.$message.warning("请在查询条件中选择卫星数据集");
+    return;
+  }
   store.commit("mapOptions/showFilterPanelOrNot", false); //关闭过滤面板
-  bus.$emit("openTableLoading"); //显示表格加载状态
+  // bus.$emit("openTableLoading"); //显示表格加载状态
   try {
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除已绘制轮廓信息
     mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除已加载的瓦片图层
     store.commit("mapOptions/initFilterQuery"); //初始化查询，清空vuex中保存的相关数据
+    isLoading.value = true;
     const res: ResType = await getImageRecords(geometryQueryParms.value);
-    console.log(res);
     const flag = checkRes(res);
     if (!flag) return;
     let formatImages = formatImageRecords(res.info.records); //格式化数据
@@ -322,12 +249,11 @@ const updateQuery = async () => {
       jsonLayerObjsNew,
       isShowResult: true,
     });
-    bus.$emit("closeTableLoading");
+    // bus.$emit("closeTableLoading");
     window.$message.success("数据更新成功");
-  } catch (error) {
-    window.$message.error("数据过滤失败，请重试！");
-    bus.$emit("closeTableLoading");
-    store.commit("mapOptions/setShowResult", false); //关闭查询结果面板
+  } finally {
+    // bus.$emit("closeTableLoading");
+    isLoading.value = false;
   }
 };
 //判断请求返回值

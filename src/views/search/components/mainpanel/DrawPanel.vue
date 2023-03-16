@@ -58,9 +58,7 @@
             </n-form-item>
             <n-form-item class="bufferFooter">
               <n-button @click="isShowBufferBox = false">取消</n-button>
-              <n-button color="#00BFBF" @click="drawPointRectBuffer"
-                >确定</n-button
-              >
+              <n-button color="#00BFBF" @click="drawPointRectBuffer">确定</n-button>
             </n-form-item>
           </n-form>
         </n-card>
@@ -82,44 +80,7 @@
         </span>
       </n-upload>
     </div>
-    <!-- <div class="session">
-      <n-icon size="28" color="#4c4c4c">
-        <Download />
-      </n-icon>
-      <n-upload>
-        <span>Import Session</span>
-      </n-upload>
-    </div>-->
-    <!-- <div class="imageID">
-      <div @click="isShowImageSearchBox = true">
-        <n-icon size="28" color="#4c4c4c">
-          <Search />
-        </n-icon>
-        <span>根据影像ID查询</span>
-      </div>
-      <n-modal v-model:show="isShowImageSearchBox">
-        <n-card style="width: 400px;" :bordered="false">
-          <div class="imageIDTitle">根据影像ID查询</div>
-          <div class="imageIDInput">
-            <n-input
-              type="text"
-              v-model:value="imageID"
-              placeholder="输入影像ID编号，点确定按钮搜索"
-              autofocus
-              clearable
-            />
-          </div>
-          <div class="imageIDFooter">
-            <n-button @click="isShowImageSearchBox = false">取消</n-button>
-            <n-button color="#00BFBF" @click="searchImageByID">确定</n-button>
-          </div>
-        </n-card>
-      </n-modal>
-    </div>-->
-    <div
-      :class="[removable ? 'active-delete' : 'deactive-delete']"
-      @click="delAll"
-    >
+    <div :class="[removable ? 'active-delete' : 'deactive-delete']" @click="delAll">
       <n-icon size="28" color="#4c4c4c">
         <trash-outline />
       </n-icon>
@@ -133,16 +94,13 @@
         round
         type="primary"
         @click="query"
-        >查询</n-button
       >
+        查询
+      </n-button>
     </div>
   </div>
   <!-- 点的缓冲区绘制模态框 -->
-  <n-modal
-    class="aoi-error-tip"
-    v-model:show="isShowModal"
-    :mask-closable="false"
-  >
+  <n-modal class="aoi-error-tip" v-model:show="isShowModal" :mask-closable="false">
     <n-card style="width: 400px; height: 180px" :bordered="false">
       <h3 class="modal-title">
         <n-icon size="28" color="#4c4c4c">
@@ -199,9 +157,7 @@ interface BufferType {
 
 const store = useStore();
 const map = computed(() => store.state.mapOptions.map);
-const geometryQueryParms = computed(
-  () => store.getters["mapOptions/geometryQueryParms"]
-); //集合查询参数
+const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //集合查询参数
 const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs); //手工绘制图层
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
 const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象{}
@@ -213,7 +169,7 @@ const hasSatelliteId = computed(() => {
     store.state.mapOptions.satelliteId.length > 0 ||
     store.state.mapOptions.satelliteId > 0
   );
-}); //重置按钮是否激活
+});
 const hasPolygon = computed(() => store.state.mapOptions.polygon.length > 0);
 const isShowModal = ref<boolean>(false);
 const isShowBufferBox = ref<boolean>(false);
@@ -231,9 +187,7 @@ const buffer = reactive<BufferType>({
 const drawPolygon = async () => {
   window.$message.info("点击开始绘制，双击结束绘制");
   mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value); //删除已经绘制的图层
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(
-    toRaw(map.value)
-  ); //绘制图形
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(toRaw(map.value)); //绘制图形
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -250,9 +204,7 @@ const drawPolygon = async () => {
 const drawRectangle = async () => {
   window.$message.info("点击拖拽完成矩形绘制");
   mapUtils.removeDrawLayer(toRaw(map.value), toRaw(drawLayerObjs.value));
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(
-    toRaw(map.value)
-  );
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(toRaw(map.value));
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -267,7 +219,7 @@ const drawRectangle = async () => {
 };
 //绘制点的缓冲区
 const drawPointRectBuffer = () => {
-  formRef.value?.validate((errors) => {
+  formRef.value?.validate((errors: boolean) => {
     if (!errors) {
       isShowBufferBox.value = false;
       mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value);
@@ -285,8 +237,6 @@ const drawPointRectBuffer = () => {
           });
         }
       });
-    } else {
-      window.$message.error("输入不合法");
     }
   });
 };
@@ -322,14 +272,12 @@ const query = async () => {
     return;
   }
   store.commit("mapOptions/showDrawPanelOrNot", false); //隐藏绘制面板
-  isLoading.value = true;
   try {
     mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //移除边框数据
     mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //移除wms图层
     store.commit("mapOptions/initQuery"); //初始化查询，清空vuex中保存的相关数据
-    console.log(geometryQueryParms.value);
+    isLoading.value = true;
     const res: ResType = await getImageRecords(geometryQueryParms.value);
-    console.log(res);
     const flag = checkRes(res);
     if (!flag) return;
     const formatImages = formatImageRecords(res.info.records); //格式化数据
@@ -340,10 +288,8 @@ const query = async () => {
       jsonLayerObjsNew,
       isShowResult: true,
     });
-    isLoading.value = false;
     window.$message.success("数据获取成功");
-  } catch (error) {
-    window.$message.error("数据获取失败，请重试！");
+  } finally {
     isLoading.value = false;
   }
 };
@@ -372,10 +318,7 @@ function checkRes(res: ResType) {
 }
 //处理kml文件
 async function loadKML(file: File) {
-  let { points, drawLayerObjsNew, area } = await mapUtils.addKml(
-    file,
-    toRaw(map.value)
-  );
+  let { points, drawLayerObjsNew, area } = await mapUtils.addKml(file, toRaw(map.value));
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息

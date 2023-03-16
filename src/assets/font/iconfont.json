@@ -1,0 +1,30 @@
+{
+  "id": "3657449",
+  "name": "H5-dataPlatform",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "数据平台前台",
+  "glyphs": [
+    {
+      "icon_id": "705672",
+      "name": "记事本",
+      "font_class": "jishiben",
+      "unicode": "e616",
+      "unicode_decimal": 58902
+    },
+    {
+      "icon_id": "1279",
+      "name": "大列表",
+      "font_class": "daliebiao",
+      "unicode": "e600",
+      "unicode_decimal": 58880
+    },
+    {
+      "icon_id": "8821261",
+      "name": "轨迹-01",
+      "font_class": "guiji",
+      "unicode": "e610",
+      "unicode_decimal": 58896
+    }
+  ]
+}

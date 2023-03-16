@@ -1,10 +1,6 @@
 <template>
   <!-- 影像搜索结果表格 -->
-  <n-collapse-transition
-    class="results-panel"
-    v-if="isShowResult"
-    :show="isFoldResult"
-  >
+  <n-collapse-transition class="results-panel" v-if="isShowResult" :show="isFoldResult">
     <div class="table">
       <n-data-table
         ref="tableRef"
@@ -55,10 +51,7 @@
     </div>
   </div>
   <!-- 蒙板 -->
-  <div
-    class="results-panel-overlay"
-    v-show="isDrawPanel || isFilterPanel"
-  ></div>
+  <div class="results-panel-overlay" v-show="isDrawPanel || isFilterPanel"></div>
 </template>
 
 <script lang="ts" setup>
@@ -74,13 +67,7 @@ import {
 } from "vue";
 import { useStore } from "vuex";
 // import router from "@/router";
-import {
-  NDataTable,
-  NIcon,
-  NCollapseTransition,
-  NImage,
-  NPagination,
-} from "naive-ui";
+import { NDataTable, NIcon, NCollapseTransition, NImage, NPagination } from "naive-ui";
 import mapUtils from "@/utils/mapUtils";
 // import { getloadImgUrl } from "@/api/search";
 import globalVariable from "@/utils/globalVariable";
@@ -99,15 +86,11 @@ const isShowResult = computed(() => store.state.mapOptions.isShowResult); //是�
 const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel); //是否激活选择区域面板
 const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel); //是否激活过滤条件面板
 const imageRecords = computed(() => store.state.mapOptions.imageRecords);
-const checkedImageKeys = computed(
-  () => store.state.mapOptions.checkedImageKeys
-);
+const checkedImageKeys = computed(() => store.state.mapOptions.checkedImageKeys);
 const page = computed(() => store.state.mapOptions.currentPage);
 const pageSize = computed(() => store.state.mapOptions.pageSize);
 const itemCount = computed(() => store.state.mapOptions.imageTotal);
-const geometryQueryParms = computed(
-  () => store.getters["mapOptions/geometryQueryParms"]
-); //影像几何查询参数
+const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //影像几何查询参数
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
 const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象{}
 const columns = ref<any>([
@@ -140,7 +123,7 @@ const columns = ref<any>([
     },
   },
   {
-    title: "点击预览",
+    title: "预览图",
     key: "preview",
     width: 60,
     fixed: "left",
@@ -347,10 +330,7 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
         imageRecords.value[i].check = false; //标记未添加
         layerObj ? map.value.removeLayer(layerObj) : "";
       } else if (newValue.length > 0) {
-        let layer = mapUtils.addWmsLayer(
-          imageRecords.value[i],
-          toRaw(map.value)
-        ); //添加图层
+        let layer = mapUtils.addWmsLayer(imageRecords.value[i], toRaw(map.value)); //添加图层
         if (!layer) return;
         imageRecords.value[i].check = true; //并标记已添加
         store.commit("mapOptions/addLayerObjs", {
@@ -383,8 +363,6 @@ const query = async () => {
     let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
     store.commit("mapOptions/addImageRecords", formatImages); //更新影像存储结果，刷新表格
     store.commit("mapOptions/addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据，并显示外边框
-  } catch (error) {
-    window.$message.error("数据获取失败，请重试！");
   } finally {
     tableLoading.value = false;
   }
@@ -396,9 +374,7 @@ watch(
     //计算两个数组的差集，对差集进行图层显示和隐藏操作
     let imageKeysChanged = newValue
       .concat(oldValue || [])
-      .filter(
-        (v: any) => !newValue.includes(v) || !(oldValue || []).includes(v)
-      );
+      .filter((v: any) => !newValue.includes(v) || !(oldValue || []).includes(v));
     //newValue.length>0 可以避免不清空数据重新点击查询时，异常错误
     layerControl(imageKeysChanged, newValue);
   },
@@ -415,6 +391,15 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@font-face {
+  font-family: "iconfont"; /* Project id 3657449 */
+  src: url("//at.alicdn.com/t/c/font_3657449_a405n4j34wp.woff2?t=1678932186013")
+      format("woff2"),
+    url("//at.alicdn.com/t/c/font_3657449_a405n4j34wp.woff?t=1678932186013")
+      format("woff"),
+    url("//at.alicdn.com/t/c/font_3657449_a405n4j34wp.ttf?t=1678932186013")
+      format("truetype");
+}
 .results-panel {
   width: 100%;
   max-height: calc(80vh - 100px);
@@ -478,9 +463,27 @@ onBeforeUnmount(() => {
       font-size: 12px;
 
       .n-image {
+        position: relative;
         display: flex;
         justify-content: center;
-        // height: 45px;
+        &:hover {
+          &::before {
+            color: #a8fafa;
+            transition: all 0.3s;
+          }
+        }
+        &::before {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #78c4c4;
+          text-shadow: #000 0 0 4px;
+          font-size: 16px;
+          content: "\e8bf";
+          font-family: "iconfont" !important;
+          pointer-events: none;
+          transition: all 0.3s;
+        }
       }
     }
 
