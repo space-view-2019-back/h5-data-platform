@@ -7,10 +7,12 @@
       <n-card class="login-page__card">
         <div class="login-header">
           <span class="login-title">{{ isName ? "用户名" : "手机" }}登录</span>
-          <span class="login-tip">
+          <!-- <span class="login-tip">
             没有帐号？
-            <n-button type="text" class="zhuce" @click="toRegister">立刻注册</n-button>
-          </span>
+            <n-button type="text" class="zhuce" @click="toRegister"
+              >立刻注册</n-button
+            >
+          </span> -->
         </div>
         <!-- 手机登录 -->
         <n-form :model="loginForm" :rules="phoneRules" ref="phoneFormRef" v-if="!isName">
@@ -19,7 +21,6 @@
               v-model:value="loginForm.mobile"
               size="large"
               placeholder="手机号"
-              @keyup.enter="getVerificationCode"
               clearable
             >
               <template #prefix>
@@ -101,17 +102,17 @@
             </n-button>
           </div>
         </n-form>
-        <div class="toggle-login">
+        <!-- <div class="toggle-login">
           <n-button type="text" @click="changTab">
             <n-icon size="22" color="#6874AD">
               <PhonePortraitOutline v-if="isName" />
               <PersonOutline v-else />
             </n-icon>
             <span class="toggle-login-text">
-              {{ isName ? " 使用手机登陆" : " 使用用户名登陆" }}
+              {{ isName ? ' 使用手机登陆' : ' 使用用户名登陆' }}
             </span>
           </n-button>
-        </div>
+        </div> -->
       </n-card>
     </n-modal>
   </div>
@@ -204,8 +205,6 @@ export default defineComponent({
               window.$message.success("登录成功");
               setToken(res.info.token);
               await router.push({ path: "/search" });
-            } else {
-              window.$message.warning(res?.msg);
             }
             state.loading = false;
           }
@@ -258,9 +257,11 @@ export default defineComponent({
   height: 100vh;
   overflow: hidden;
 }
+
 .backgroung-img {
   height: 100%;
   width: 100%;
+
   img {
     width: 100%;
     height: 100%;
@@ -268,35 +269,43 @@ export default defineComponent({
     object-fit: cover;
   }
 }
+
 .login-page__card {
   margin-top: 26vh;
-  padding: 10px 40px 0;
+  padding: 20px 20px 0;
   width: 500px;
   height: 360px;
   box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
+
   .login-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     .login-title {
       font-size: 20px;
       font-weight: bold;
     }
+
     .zhuce {
       padding: 0;
       color: #6874ad;
       // background-color:#e2e2e2;
     }
   }
+
   .n-form-item {
     margin-bottom: 5px;
   }
+
   .sms-button {
     height: 40px;
     margin-left: 10px;
   }
+
   .footer-button {
-    margin-top: 30px;
+    margin-top: 48px;
+
     // display: flex;
     // align-items: center;
     // justify-content: space-around;
@@ -304,14 +313,17 @@ export default defineComponent({
       width: 100%;
       height: 40px;
     }
+
     .login-button {
       width: 100%;
       height: 40px;
     }
   }
+
   .toggle-login {
     margin-top: 20px;
     text-align: center;
+
     .toggle-login-text {
       color: #6874ad;
     }

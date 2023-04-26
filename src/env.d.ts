@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { Map } from "leaflet";
 
 declare module "*.vue" {
   import { DefineComponent } from "vue";
@@ -8,6 +9,7 @@ declare module "*.vue" {
 }
 declare interface Window {
   $message: any;
+  map: Map | null;
 }
 // declare module 'vue'
 declare class L {
