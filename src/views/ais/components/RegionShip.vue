@@ -81,17 +81,12 @@
   </div>
 
   <!-- 数据加载提示modal -->
-  <n-modal v-model:show="loading" :mask-closable="false" :close-on-esc="false">
-    <n-card
-      style="width: 200px"
-      size="small"
-      :bordered="false"
-      role="dialog"
-      aria-modal="true"
-    >
+  <n-spin :show="loading" :size="48">
+    <div></div>
+    <template #description>
       数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
-    </n-card>
-  </n-modal>
+    </template>
+  </n-spin>
 </template>
 
 <script lang="ts" setup>
@@ -101,6 +96,7 @@ import {
   NIcon,
   NModal,
   NCard,
+  NSpin,
   NConfigProvider,
   NDatePicker,
   NButton,
@@ -129,7 +125,7 @@ const map = computed(() => store.state.mapOptions.map);
 let totalShip: number = 0; //当前船舶总数
 let drawLayer = ref<Array<Polygon | Polyline | Circle>>([]); //手工绘制图层
 let pointsArr = ref<Array<[number, number]>>([]); // 绘制的点
-const startDateTime = ref(Date.now() - 30 * 24 * 60 * 60 * 1000);
+const startDateTime = ref(Date.now() - 1 * 24 * 60 * 60 * 1000);
 const endDateTime = ref(Date.now());
 const shipStyleOptions: MarkOptionsType = {
   iconUrls: { movingShipImgPath, shipImgPath },
@@ -137,10 +133,16 @@ const shipStyleOptions: MarkOptionsType = {
   iconAnchor: [6, 6],
 };
 const shortcuts = reactive({
-  一月: () => new Date().getTime() - 30 * 24 * 60 * 60 * 1000,
-  一周: () => new Date().getTime() - 7 * 24 * 60 * 60 * 1000,
+  一周前: () => new Date().getTime() - 7 * 24 * 60 * 60 * 1000,
+  三天前: () => new Date().getTime() - 3 * 24 * 60 * 60 * 1000,
   昨天: () => new Date().getTime() - 24 * 60 * 60 * 1000,
 });
+
+// 开始时间禁用
+const getDiffDay = () => {
+  let diffDay = (endDateTime.value - startDateTime.value) / (24 * 60 * 60 * 1000);
+  return diffDay;
+};
 // 绘制多边形
 const drawPolygon = async () => {
   window.$message.info("单击开始绘制，双击结束绘制");
@@ -187,6 +189,11 @@ const regionSearch = async () => {
     window.$message.warning("请选择日期后开始");
     return;
   }
+  let diffDay = getDiffDay();
+  if (diffDay > 7 || diffDay < 0) {
+    window.$message.warning("只能选择七天以内日期");
+    return;
+  }
   await deleteAllShip();
   mode.value = "add";
   loading.value = true;
@@ -204,6 +211,10 @@ const regionSearch = async () => {
     startDate,
     endDate,
   });
+
+  console.log(info);
+  console.log(JSON.parse(pakoUtil.unzip(info)));
+  loading.value = false;
   if (status) {
     window.$message.success("查询成功");
     let unzipInfo = JSON.parse(pakoUtil.unzip(info));
@@ -350,6 +361,20 @@ function addShip(shipList: ShipListType[], options: MarkOptionsType) {
     .n-button {
       margin-left: 10px;
     }
+  }
+}
+:deep(.n-spin-body) {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: rgba($color: #000000, $alpha: 0.4);
+  transform: none;
+  .n-spin-description {
+    color: #fff;
+    font-size: 16px;
   }
 }
 </style>

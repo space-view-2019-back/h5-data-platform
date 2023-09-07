@@ -59,7 +59,15 @@
       </n-button>
     </div>
   </div>
-  <n-modal v-model:show="loading" :mask-closable="false" :close-on-esc="false">
+
+  <n-spin :show="loading" :size="60">
+    <n-alert title="" type="success"></n-alert>
+    <template #description>
+      数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
+    </template>
+  </n-spin>
+
+  <!-- <n-modal v-model:show="loading" :mask-closable="false" :close-on-esc="false">
     <n-card
       style="width: 200px"
       size="small"
@@ -69,7 +77,7 @@
     >
       数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
     </n-card>
-  </n-modal>
+  </n-modal> -->
 </template>
 
 <script lang="ts" setup>
@@ -84,6 +92,8 @@ import {
   NCheckbox,
   NModal,
   NCard,
+  NSpin,
+  NAlert,
   NDivider,
 } from "naive-ui";
 import { getShipListApi } from "@/api/ais";
@@ -116,9 +126,9 @@ const shipLengthRange = ref<number[]>([0, 500]);
 
 //更新过滤查询结果
 const updateQuery = async () => {
+  mode.value = "add";
   loading.value = true;
   await deleteAllFilterShip();
-  mode.value = "add";
   const shipTypeReclass = shipReclass(toRaw(shipTypeSelected.value));
   const params: ParamsType = {
     shipType: shipTypeReclass,
@@ -240,5 +250,23 @@ function requestInterrupt(params: ParamsType) {
   background-color: #fff;
   height: 48px;
   padding: 10px 60px;
+}
+:deep(.n-spin-body) {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: rgba($color: #000000, $alpha: 0.4);
+  transform: none;
+  // .n-base-loading {
+  //   position: relative;
+  //   z-index: 9;
+  // }
+  .n-spin-description {
+    color: #fff;
+    font-size: 16px;
+  }
 }
 </style>

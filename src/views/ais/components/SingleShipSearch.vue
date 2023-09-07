@@ -53,7 +53,7 @@ import { addAisShip } from "@/utils/aisUtils";
 import { sleep } from "@/utils/asyncUtils";
 import movingShipImgPath from "@/assets/img/ship-direction70.png";
 import staticShipImgPath from "@/assets/img/staticShip.png";
-import { ShipListType, MarkOptionsType } from "./typing";
+import { ShipListType, MarkOptionsType, ShipList } from "./typing";
 import bus from "@/utils/bus";
 import { useMarkerCanvas } from "@/hooks/useMapUtils";
 
@@ -112,14 +112,14 @@ const updateQuery = async () => {
   };
   params[searchTypeSelected.value] = searchValue.value.trim();
   const records: any = await getSingleShipList(params); //请求数据
-  let total = records?.length || 0;
-  if (total < 1) {
+  if (!records) {
     window.$message.info("暂没有符合条件的船只");
     loading.value = false;
     return;
   }
   bus.$emit("closePanel");
-  shipList = records || [];
+  console.log(records);
+  shipList = [records];
   addShip(); //绘制船只
   await sleep(500);
   loading.value = false;

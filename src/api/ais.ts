@@ -27,16 +27,15 @@ interface RegionShip {
   endDate: string;
 }
 
+interface DayTotal {
+  satelliteIds: string[];
+  startDate: string;
+  endDate: string;
+}
 enum Api {
-  GetAllShip = "/ais/ship/datasetsAll",
   GetSingleShip = "/ais/ship/singleShip",
   GetShipTrack = "/ais/ship/searchTrack",
   GetRegionShip = "/ais/ship/regionSearch",
-}
-
-/* 获取所有船舶 */
-export function getAllShipApi() {
-  return http.post(`${globalVariable.baseUrl.dataPlatform}` + Api.GetAllShip);
 }
 
 /* 获取船舶数据 */
@@ -67,6 +66,19 @@ export function getSingleShipTrack(params: SingleShipTrack) {
 export function getRegionShipApi(params: RegionShip) {
   return http.postJson(
     `${globalVariable.baseUrl.dataPlatform}${Api.GetRegionShip}`,
+    params
+  );
+}
+
+/* 获取卫星列表 */
+export function aisSatelliteApi() {
+  return http.post(`${globalVariable.baseUrl.dataPlatform}/ais/data/aisSatellite`);
+}
+
+/* 区域检索 */
+export function dayTotalApi(params: DayTotal) {
+  return http.postJson(
+    `${globalVariable.baseUrl.dataPlatform}/ais/ship/dayTotal`,
     params
   );
 }

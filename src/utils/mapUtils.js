@@ -254,7 +254,9 @@ const drawPolyline = function (map, pointsArr, options) {
     resolve(polylineLayer);
     polylineLayer.addTo(map);
     let bounds = polylineLayer.getBounds();
-    map.fitBounds(bounds);
+    map.fitBounds(bounds, {
+      maxZoom: 10,
+    });
   });
 };
 

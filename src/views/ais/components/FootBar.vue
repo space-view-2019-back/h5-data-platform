@@ -32,22 +32,38 @@
       </n-icon>
       <span>轨迹查询</span>
     </div>
+    <div
+      class="single-track"
+      @click="toggleShow('isDailyStatistics')"
+      :class="[panelShowMaps.isDailyStatistics ? 'active' : 'notactive']"
+    >
+      <n-icon size="16">
+        <svg class="trace-icon" aria-hidden="true">
+          <use xlink:href="#icon-tongji" />
+        </svg>
+      </n-icon>
+      <span>每日统计</span>
+    </div>
   </div>
   <div :class="isLargeDisplay ? 'total-ship-pc' : 'total-ship-mobile'" v-if="!!totalShip">
     <span>当前船舶总数</span>
     <p class="total-num">{{ totalShip }}</p>
   </div>
   <!-- 船舶过滤面板 -->
-  <n-collapse-transition class="filterpanel" v-show="panelShowMaps.isFilter">
+  <n-collapse-transition v-show="panelShowMaps.isFilter">
     <FilterTabs />
   </n-collapse-transition>
   <!-- 单船检索面板 -->
-  <n-collapse-transition class="filterpanel" v-show="panelShowMaps.isSingleShip">
+  <n-collapse-transition v-show="panelShowMaps.isSingleShip">
     <SingleShipSearch />
   </n-collapse-transition>
   <!-- 轨迹查询面板 -->
-  <n-collapse-transition class="filterpanel" v-show="panelShowMaps.isTrack">
+  <n-collapse-transition v-show="panelShowMaps.isTrack">
     <TrackSearch />
+  </n-collapse-transition>
+  <!-- 每日统计面板 -->
+  <n-collapse-transition v-show="panelShowMaps.isDailyStatistics">
+    <DailyStatistics />
   </n-collapse-transition>
 </template>
 
@@ -60,16 +76,18 @@ import { Filter } from "@vicons/tabler";
 import FilterTabs from "./FilterTabs.vue";
 import SingleShipSearch from "./SingleShipSearch.vue";
 import TrackSearch from "./TrackSearch.vue";
+import DailyStatistics from "./DailyStatistics.vue";
 import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import bus from "@/utils/bus";
+
 const store = useStore();
 const totalShip = computed(() => store.state.aisOptions.totalShip);
 const { isLargeDisplay } = useIsLargeDisplay();
 const panelShowMaps = reactive({
-  isFnList: false,
   isFilter: false,
   isSingleShip: false,
   isTrack: false,
+  isDailyStatistics: false,
 });
 const toggleShow = (tag: string) => {
   Object.keys(panelShowMaps).forEach((e) => {

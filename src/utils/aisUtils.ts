@@ -1,7 +1,8 @@
 import * as L from "leaflet";
-import { ShipListType } from "@/views/ais/components/typing";
+import { ShipListType, ShipList, MarkOptionsType } from "@/views/ais/components/typing";
 import { getSingleShip } from "@/api/ais";
-import { BaseIconOptions, MarkerOptions } from "leaflet";
+import { BaseIconOptions } from "leaflet";
+import bus from "@/utils/bus";
 
 export interface IconOptions extends BaseIconOptions {
   iconUrl: string;
@@ -77,15 +78,15 @@ export const addAisShip = function (
       </tr>
     </table>
     `;
-    if (item.latitude && item.longitude) {
-      const { movingShipImgPath, shipImgPath } = options.iconUrls;
-      let marker = L.marker([item.latitude, item.longitude], {
+    if ((item.lat && item.lng) || (item.latitude && item.longitude)) {
+      const { movingShipImgPath, shipImgPath, staticShipImgPath } = options.iconUrls;
+      let marker = L.marker([item.lat || item.latitude, item.lng || item.longitude], {
         title: item.mmsi,
         icon: L.icon({
-          iconUrl: item.trackDirection ? movingShipImgPath : shipImgPath,
+          iconUrl: (item.td ? movingShipImgPath : shipImgPath) || staticShipImgPath,
           iconSize: options.iconSize || [14, 14],
           iconAnchor: options.iconAnchor || [7, 7],
-          rotationAngle: item.trackDirection || 0,
+          rotationAngle: item.td || 0,
         }),
         // draggable: true,
       }).bindPopup(htmlTemplate);
@@ -94,8 +95,8 @@ export const addAisShip = function (
         if (!mmsi) return;
         getSingleShip({ mmsi }).then((res) => {
           if (res && res.status) {
-            const currentItem = res?.info[0];
-            const htmlUpdate = creatHtml(currentItem);
+            const currentItem = res?.info;
+            const htmlUpdate = creatHtml(currentItem || {});
             marker.setPopupContent(htmlUpdate);
           } else {
             return;
@@ -116,6 +117,37 @@ export const addAisShip = function (
   }
   return markers;
 };
+
+export const addAisShipWithTrack = function (
+  shipList: Array<ShipList | ShipList>,
+  aisShipLayer: any,
+  options: MarkOptionsType
+) {
+  const markers: L.Marker<any>[] = [];
+  shipList.forEach((item) => {
+    if (item?.lat && item?.lng) {
+      const { movingShipImgPath, shipImgPath } = options.iconUrls;
+      let marker = L.marker([item.lat, item.lng], {
+        title: item.mmsi,
+        icon: L.icon({
+          iconUrl: item.td ? movingShipImgPath : shipImgPath,
+          iconSize: options.iconSize || [14, 14],
+          iconAnchor: options.iconAnchor || [7, 7],
+          rotationAngle: item.td || 0,
+        }),
+      });
+      marker.on("click", () => {
+        bus.$emit("addTrack", { ...item, ...options });
+      });
+      markers.push(marker);
+    }
+  });
+  if (markers.length > 0) {
+    aisShipLayer.addMarkers(markers);
+  }
+  return markers;
+};
+
 //创建表格HTML
 function creatHtml(item: ShipListType) {
   const html = `
@@ -123,66 +155,58 @@ function creatHtml(item: ShipListType) {
   <table border="1" cellspacing="0" width="500px" height="240px">
     <tr>
       <td class="title">船名</td>
-      <td>${item.shipName || "-"}</td>
+      <td>${item?.shipName || "-"}</td>
       <td class="title">星源</td>
-      <td>${item.source || "-"}</td>
+      <td>${item?.source || "-"}</td>
     </tr>
     <tr>
       <td class="title">呼号</td>
-      <td>${item.callSign || "-"}</td>
+      <td>${item?.callSign || "-"}</td>
       <td class="title">MMSI</td>
-      <td>${item.mmsi || "-"}</td>
+      <td>${item?.mmsi || "-"}</td>
     </tr>
     <tr>
       <td class="title">IMO</td>
-      <td>${item.imo || "-"}</td>
+      <td>${item?.imo || "-"}</td>
       <td class="title">类型</td>
-      <td>${item.shipTypeDesc || "-"}</td>
+      <td>${item?.shipTypeDesc || "-"}</td>
     </tr>
     <tr>
       <td class="title">状态</td>
-      <td>${item.shipStatusDesc || "-"}</td>
+      <td>${item?.shipStatusDesc || "-"}</td>
       <td class="title">长宽吃水</td>
-      <td>长:${item.length ? item.length + "m； " : "-； "}
-      宽:${item.width ? item.width + "m； " : "-； "}
-      吃水:${item.draught ? item.draught + "m； " : "-； "}
+      <td>长:${item?.length ? item?.length + "m； " : "-； "}
+      宽:${item?.width ? item?.width + "m； " : "-； "}
+      吃水:${item?.draught ? item?.draught + "m； " : "-； "}
       </td>
     </tr>
     <tr>
       <td class="title">经度</td>
       <td>${
-        item.longitude === undefined
-          ? "-"
-          : item.longitude > 0
-          ? item.longitude + "°E"
-          : Math.abs(item.longitude) + "°W"
+        item.longitude > 0 ? item?.longitude + "°E" : Math.abs(item?.longitude) + "°W"
       }</td>
       <td class="title">纬度</td>
       <td>${
-        item.latitude === undefined
-          ? "-"
-          : item.latitude > 0
-          ? item.latitude + "°N"
-          : Math.abs(item.latitude) + "°S"
+        item.latitude > 0 ? item?.latitude + "°N" : Math.abs(item?.latitude) + "°S"
       }</td>
     </tr>
     <tr>
       <td class="title">船首向</td>
-      <td>${item.bowDirection ? item.trackDirection + "°" : "-"}</td>
+      <td>${item?.bowDirection}°</td>
       <td class="title">航迹向</td>
-      <td>${item.trackDirection ? item.trackDirection + "°" : "-"}</td>
+      <td>${item?.trackDirection}°</td>
     </tr>
     <tr>
       <td class="title">航速</td>
-      <td>${item.shipSpeed || "-"}节</td>
+      <td>${item?.shipSpeed || "-"}节</td>
       <td class="title">目的地</td>
-      <td>${item.destination || "-"}</td>
+      <td>${item?.destination || "-"}</td>
     </tr>
     <tr>
       <td class="title">预到时间</td>
-      <td>${item.eta || "-"}</td>
+      <td>${item?.eta || "-"}</td>
       <td class="title">更新时间</td>
-      <td>${item.timestamp || "-"}</td>
+      <td>${item?.timestamp || "-"}</td>
     </tr>
   </table>
   `;
