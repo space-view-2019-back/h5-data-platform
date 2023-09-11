@@ -5,8 +5,8 @@ const baseUrl = {
   /**
    * 数据平台URL
    */
-  dataPlatform: "http://10.67.206.44:8901",
-  // dataPlatform: "https://backend.qxsjcloud.com",
+  // dataPlatform: "http://10.67.206.44:8901",
+  dataPlatform: "https://backend.qxsjcloud.com",
   /**
    * 天地图URL
    */
