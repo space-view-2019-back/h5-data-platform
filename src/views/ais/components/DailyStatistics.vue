@@ -10,17 +10,8 @@
           multiple
           max-tag-count="responsive"
           :options="satelliteOptions"
+          clearable
         />
-        <!-- <n-tree-select
-          v-model:value="satelliteList"
-          multiple
-          cascade
-          checkable
-          check-strategy="child"
-          :options="satelliteOptions"
-          filterable
-          :max-tag-count="1"
-        /> -->
       </div>
       <div class="form-item">
         <span class="form-item-label">统计时间（天）</span>
@@ -111,6 +102,7 @@ const satelliteOptions = ref([]);
 async function getAisSatellite() {
   const { success, info } = await aisSatelliteApi();
   if (success) {
+    satelliteList.value = info.map((e: any) => e.id);
     satelliteOptions.value = info;
   }
 }
@@ -377,9 +369,6 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
   background-color: #fff;
   height: 48px;
   padding: 10px 20px;
-  .n-button {
-    width: 60px;
-  }
 }
 .speed-curve {
   position: fixed;

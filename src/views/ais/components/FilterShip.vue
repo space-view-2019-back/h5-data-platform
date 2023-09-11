@@ -60,24 +60,12 @@
     </div>
   </div>
 
-  <n-spin :show="loading" :size="60">
-    <n-alert title="" type="success"></n-alert>
+  <n-spin :show="loading" :size="48">
+    <div></div>
     <template #description>
       数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
     </template>
   </n-spin>
-
-  <!-- <n-modal v-model:show="loading" :mask-closable="false" :close-on-esc="false">
-    <n-card
-      style="width: 200px"
-      size="small"
-      :bordered="false"
-      role="dialog"
-      aria-modal="true"
-    >
-      数据{{ mode === "add" ? "加载" : "删除" }}中,请稍后...
-    </n-card>
-  </n-modal> -->
 </template>
 
 <script lang="ts" setup>
@@ -260,10 +248,6 @@ function requestInterrupt(params: ParamsType) {
   overflow: hidden;
   background-color: rgba($color: #000000, $alpha: 0.4);
   transform: none;
-  // .n-base-loading {
-  //   position: relative;
-  //   z-index: 9;
-  // }
   .n-spin-description {
     color: #fff;
     font-size: 16px;
