@@ -109,6 +109,7 @@ import bus from "@/utils/bus";
 import { cloneDeep } from "lodash";
 import { formatProductOptions } from "@/utils/formatData";
 import { getImageRecords } from "@/api/search";
+import { Map } from "leaflet";
 interface ProductOptionsType {
   children?: ProductOptionsType[];
   key: string | number;
@@ -117,7 +118,6 @@ interface ProductOptionsType {
   disabled?: boolean;
 }
 const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
 const jsonLayerObjs = computed(() => store.state.mapOptions.jsonLayerObjs); //添加到leaflet中的image图层轮廓对象
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
 const satelliteId = computed(() => store.state.mapOptions.satelliteId); //卫星id
@@ -234,15 +234,15 @@ const updateQuery = async () => {
   store.commit("mapOptions/showFilterPanelOrNot", false); //关闭过滤面板
   // bus.$emit("openTableLoading"); //显示表格加载状态
   try {
-    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除已绘制轮廓信息
-    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除已加载的瓦片图层
+    mapUtils.removeDrawLayer(window.map as Map, jsonLayerObjs.value); //删除已绘制轮廓信息
+    mapUtils.removeDrawLayer(window.map as Map, layerObjs.value); //删除已加载的瓦片图层
     store.commit("mapOptions/initFilterQuery"); //初始化查询，清空vuex中保存的相关数据
     isLoading.value = true;
     const res: ResType = await getImageRecords(geometryQueryParms.value);
     const flag = checkRes(res);
     if (!flag) return;
     let formatImages = formatImageRecords(res.info.records); //格式化数据
-    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, window.map as Map); //加载影像外边框
     store.dispatch("mapOptions/addImageResult", {
       formatImages,
       imageTotal: res.info.total,

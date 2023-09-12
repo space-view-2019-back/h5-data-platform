@@ -287,7 +287,6 @@ const drawPolylineDecorator = function (map, polyline) {
 
 /**
  * 独立封装画多边形
- * @param {Object} map
  */
 const drawPolygon = function (map) {
   return new Promise(function (resolve) {
@@ -565,8 +564,6 @@ const filterJsonLayer = function (
 
 /**
  * 加载本地kml文件
- * @param {Object} file
- * @param {Object} map
  */
 const addKml = function (file, map) {
   return new Promise(function (resolve) {
@@ -599,8 +596,6 @@ const addKml = function (file, map) {
 
 /**
  * 加载本地shp数据(需要压缩成zip格式上传)
- * @param {Object} file
- * @param {Object} map
  */
 const addShapefile = function (file, map) {
   return new Promise(function (resolve) {

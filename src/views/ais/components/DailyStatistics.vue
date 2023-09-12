@@ -34,7 +34,10 @@
     </div>
   </div>
   <!-- ais船舶速度图 -->
-  <speed-curve class="speed-curve" :speedData="speedData" v-if="isShowSpeedCurve" />
+  <div class="dialogs">
+    <single-ship-details class="single-ship-table" :details="details" v-if="details" />
+    <speed-curve class="speed-curve" :speedData="speedData" v-if="isShowSpeedCurve" />
+  </div>
 
   <n-spin :show="loading" :size="48">
     <div></div>
@@ -45,20 +48,25 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRaw, ref, onMounted, onBeforeUnmount } from "vue";
-import { getSingleShipTrack, aisSatelliteApi, dayTotalApi } from "@/api/ais";
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import {
+  getSingleShipTrack,
+  aisSatelliteApi,
+  dayTotalApi,
+  getSingleShip,
+} from "@/api/ais";
 import { useStore } from "vuex";
 import mapUtils from "@/utils/mapUtils.js";
 import { Search } from "@vicons/ionicons5";
 import startImgPath from "@/assets/img/start.png";
 import endImgPath from "@/assets/img/end.png";
 import circleImgPath from "@/assets/img/circle.png";
-import { Polyline, Marker } from "leaflet";
+import { Polyline, Marker, Map } from "leaflet";
 import bus from "@/utils/bus";
 import moment from "moment";
+import SingleShipDetails from "@/views/ais/components/SingleShipDetails.vue";
 import SpeedCurve from "@/views/ais/components/SpeedCurve.vue";
 import {
-  NInput,
   NConfigProvider,
   NDatePicker,
   NButton,
@@ -66,7 +74,6 @@ import {
   dateZhCN,
   NSelect,
   NSpin,
-  NAlert,
 } from "naive-ui";
 import { sleep } from "@/utils/asyncUtils";
 import { useMarkerCanvas } from "@/hooks/useMapUtils";
@@ -94,7 +101,6 @@ interface ParamsType {
 }
 
 const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
 // 星座卫星可选
 const satelliteList = ref([]);
 const satelliteOptions = ref([]);
@@ -125,18 +131,19 @@ const adjustDay = (day: number) => {
 const hasTrack = ref<boolean>(false); //轨迹显示状态
 const isShowSpeedCurve = ref<boolean>(false); //轨迹显示状态
 const speedData = ref<Array<number[]>>([]); //轨迹显示状态
+const details = ref(null);
 let trackLayer: Array<Polyline | Marker | any> = []; //轨迹图层
 
-const { hasShip, mode, loading, shipTypeOptions, initMarkersCanvas, deleteAllShip } =
-  useMarkerCanvas();
+const { hasShip, mode, loading, initMarkersCanvas, deleteAllShip } = useMarkerCanvas();
 // 禁用特定时间
 const dateDisabled = (ts: number) => {
   return ts > Date.now();
 };
 
 const deleteAll = async () => {
-  await deleteAllShip();
+  deleteAllShip();
   removeTrack();
+  details.value = null;
 };
 
 //更新过滤查询结果
@@ -196,17 +203,15 @@ async function addTrackBefore(ship: ShipList & MarkOptionsType) {
 
 //加载船只
 function addShip(shipList: ShipList[], options: MarkOptionsType) {
-  let newAisShipLayer = initMarkersCanvas();
-  const markersNew = addAisShipWithTrack(shipList, newAisShipLayer, options);
-  let bounds = newAisShipLayer.getBounds();
-  map.value.fitBounds(bounds, {
+  window.aisShipLayer = initMarkersCanvas(window.map as Map);
+  window.markers = addAisShipWithTrack(shipList, window.aisShipLayer, options);
+  let bounds = window.aisShipLayer.getBounds();
+  window.map?.fitBounds(bounds, {
     maxZoom: 10,
     animate: true,
   });
-  let totalShip = markersNew?.length;
-  store.commit("aisOptions/setAisShipLayer", newAisShipLayer);
+  let totalShip = window.markers?.length;
   store.commit("aisOptions/setHasShip", true);
-  store.commit("aisOptions/setMarkers", markersNew);
   store.commit("aisOptions/setTotalShip", totalShip);
   window.$message.success(`船舶查询成功`);
 }
@@ -225,7 +230,7 @@ const removeTrack = () => {
 //绘制轨迹线
 async function addTrack(trackNodes: TrackNodesItem[]) {
   removeTrack();
-  const _map = toRaw(map.value);
+  const _map = window.map as Map;
   let pointsArr: Array<[number, number]> = [];
   trackNodes.forEach((item) => {
     pointsArr.push([item.latitude, item.longitude]);
@@ -282,9 +287,21 @@ async function addTrack(trackNodes: TrackNodesItem[]) {
   }
 }
 
+// 获取船只详情
+function getShipDetails(mmsi: string) {
+  details.value = null;
+  if (!mmsi) return;
+  getSingleShip({ mmsi }).then((res) => {
+    if (res && res.status) {
+      details.value = res?.info;
+    }
+  });
+}
+
 onMounted(() => {
   bus.$on("addTrack", (ship: any) => {
     addTrackBefore(ship);
+    getShipDetails(ship?.mmsi);
   }); //画矩形时清除mousemove之后，完成绘制后再激活mousemove
 });
 onBeforeUnmount(() => {
@@ -362,7 +379,6 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
   }
 }
 .filter-footer {
-  // width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -370,10 +386,19 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
   height: 48px;
   padding: 10px 20px;
 }
-.speed-curve {
+.dialogs {
   position: fixed;
   top: 10px;
   right: 10px;
+  display: flex;
+  flex-direction: column;
+  width: 540px;
+  .single-ship-table {
+    height: 270px;
+    width: 540px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
 }
 
 :deep(.n-spin-body) {

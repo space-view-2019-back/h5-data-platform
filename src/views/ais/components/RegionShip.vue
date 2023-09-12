@@ -114,15 +114,13 @@ import movingShipImgPath from "@/assets/img/ship-direction70.png";
 import shipImgPath from "@/assets/img/ship-no-direction.png";
 import { ShipListType, MarkOptionsType } from "./typing";
 import mapUtils from "@/utils/mapUtils";
-import type { Polygon, Polyline, Circle, Marker } from "leaflet";
+import type { Polygon, Polyline, Circle, Map } from "leaflet";
 import { useMarkerCanvas } from "@/hooks/useMapUtils";
 import moment from "moment";
 import pakoUtil from "@/utils/pakoUtil";
 
 const store = useStore();
 const { hasShip, mode, loading, initMarkersCanvas, deleteAllShip } = useMarkerCanvas();
-const map = computed(() => store.state.mapOptions.map);
-let totalShip: number = 0; //当前船舶总数
 let drawLayer = ref<Array<Polygon | Polyline | Circle>>([]); //手工绘制图层
 let pointsArr = ref<Array<[number, number]>>([]); // 绘制的点
 const startDateTime = ref(Date.now() - 1 * 24 * 60 * 60 * 1000);
@@ -147,7 +145,7 @@ const getDiffDay = () => {
 const drawPolygon = async () => {
   window.$message.info("单击开始绘制，双击结束绘制");
   clearDrawLayers();
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(toRaw(map.value)); //绘制图形
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(window.map); //绘制图形
   drawLayer.value = drawLayerObjsNew;
   pointsArr.value = points;
   checkAreaValide(area);
@@ -157,7 +155,7 @@ const drawPolygon = async () => {
 const drawRectangle = async () => {
   window.$message.info("点击拖拽完成矩形绘制");
   clearDrawLayers();
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(toRaw(map.value));
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(window.map);
   drawLayer.value = drawLayerObjsNew;
   pointsArr.value = points;
   checkAreaValide(area);
@@ -171,10 +169,10 @@ const handleFileSelect = async (data: { fileList: UploadFileInfo[] }) => {
     let fileFormat = file.name.split(".")[1];
     clearDrawLayers();
     if (fileFormat === "kml") {
-      res = await mapUtils.addKml(file, toRaw(map.value));
+      res = await mapUtils.addKml(file, window.map);
       res.points = res.points[0];
     } else if (fileFormat === "zip") {
-      res = await mapUtils.addShapefile(file, toRaw(map.value));
+      res = await mapUtils.addShapefile(file, window.map);
     }
     let { points, drawLayerObjsNew, area } = res;
     drawLayer.value = drawLayerObjsNew;
@@ -194,7 +192,7 @@ const regionSearch = async () => {
     window.$message.warning("只能选择七天以内日期");
     return;
   }
-  await deleteAllShip();
+  deleteAllShip();
   mode.value = "add";
   loading.value = true;
   await sleep(60);
@@ -211,15 +209,12 @@ const regionSearch = async () => {
     startDate,
     endDate,
   });
-
-  console.log(info);
-  console.log(JSON.parse(pakoUtil.unzip(info)));
   loading.value = false;
   if (status) {
     window.$message.success("查询成功");
     let unzipInfo = JSON.parse(pakoUtil.unzip(info));
     addShip(unzipInfo, shipStyleOptions);
-    mapUtils.fitToBounds(pointsArr.value, toRaw(map.value));
+    mapUtils.fitToBounds(pointsArr.value, window.map);
     loading.value = false;
   }
 };
@@ -229,7 +224,7 @@ const resetAll = async () => {
   // 删除所有多边形
   clearDrawLayers();
   // 删除所有船舶
-  await deleteAllShip();
+  deleteAllShip();
 };
 
 // 删除所有绘制图层
@@ -265,12 +260,10 @@ function addShip(shipList: ShipListType[], options: MarkOptionsType) {
     window.$message.warning("没有船舶数据");
     return;
   }
-  let newAisShipLayer = initMarkersCanvas();
-  const markersNew = addAisShip(toRaw(map.value), shipList, newAisShipLayer, options);
-  totalShip = markersNew?.length;
-  store.commit("aisOptions/setAisShipLayer", newAisShipLayer);
+  window.aisShipLayer = initMarkersCanvas(window.map as Map);
+  window.markers = addAisShip(shipList, window.aisShipLayer, options);
+  let totalShip = window.markers?.length;
   store.commit("aisOptions/setHasShip", true);
-  store.commit("aisOptions/setMarkers", markersNew);
   store.commit("aisOptions/setTotalShip", totalShip);
 }
 </script>

@@ -34,9 +34,7 @@ import { LocationOutline } from "@vicons/ionicons5";
 import { getAddressList } from "@/api/search";
 import mapUtils from "@/utils/mapUtils.js";
 import { uniqBy } from "lodash";
-import { Marker } from "leaflet";
-const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
+import { Map, Marker } from "leaflet";
 const searchValue = ref<string>("");
 let userAddress: any[] = [];
 const options = ref<any[]>([]);
@@ -87,9 +85,9 @@ const goAddress = async (value: string) => {
   let lnglat = value.split(",");
   let lng = Number(lnglat[0]);
   let lat = Number(lnglat[1]);
-  const layer = await mapUtils.drawMark(lng, lat, toRaw(map.value));
+  const layer = await mapUtils.drawMark(lng, lat, window.map as Map);
   poiLayers.push(layer);
-  map.value.flyTo({ lng, lat }, 13, { duration: 2 });
+  window.map?.flyTo({ lng, lat }, 13, { duration: 2 });
 };
 
 //清除兴趣点图标

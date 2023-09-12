@@ -78,10 +78,10 @@ import bus from "@/utils/bus";
 // import { getToken } from "@/utils/auth";
 // import { downloadFileByBlob } from "@/utils/fileDownload";
 import errorImg from "@/assets/img/fallback.png";
+import { Map } from "leaflet";
 // import qs from "qs";
 
 const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
 const isShowResult = computed(() => store.state.mapOptions.isShowResult); //是否显示影像搜索结果面板
 const isDrawPanel = computed(() => store.state.mapOptions.isDrawPanel); //是否激活选择区域面板
 const isFilterPanel = computed(() => store.state.mapOptions.isFilterPanel); //是否激活过滤条件面板
@@ -328,9 +328,9 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
       if (imageRecords.value[i].check) {
         let layerObj = layerObjs.value[imageRecords.value[i].key];
         imageRecords.value[i].check = false; //标记未添加
-        layerObj ? map.value.removeLayer(layerObj) : "";
+        layerObj && window.map?.removeLayer(layerObj);
       } else if (newValue.length > 0) {
-        let layer = mapUtils.addWmsLayer(imageRecords.value[i], toRaw(map.value)); //添加图层
+        let layer = mapUtils.addWmsLayer(imageRecords.value[i], window.map as Map); //添加图层
         if (!layer) return;
         imageRecords.value[i].check = true; //并标记已添加
         store.commit("mapOptions/addLayerObjs", {
@@ -344,10 +344,10 @@ const layerControl = (imageKeysChanged: string | any[], newValue: []) => {
 //激活当前数据行的轮廓
 function isActiveCurrentJson(json: JSON | string, flag: boolean) {
   if (flag) {
-    if (currentLayer.value) map.value.removeLayer(currentLayer.value);
-    currentLayer.value = mapUtils.addCurrentGeoJSON(json, toRaw(map.value));
+    currentLayer.value && window.map?.removeLayer(currentLayer.value);
+    currentLayer.value = mapUtils.addCurrentGeoJSON(json, window.map as Map);
   } else {
-    map.value.removeLayer(currentLayer.value);
+    window.map?.removeLayer(currentLayer.value);
     currentLayer.value = null;
   }
 }
@@ -355,12 +355,12 @@ function isActiveCurrentJson(json: JSON | string, flag: boolean) {
 const query = async () => {
   const url = globalVariable.baseUrl.dataPlatform + "/search/datasets/search";
   try {
-    mapUtils.removeDrawLayer(map.value, jsonLayerObjs.value); //删除轮廓信息
-    mapUtils.removeDrawLayer(map.value, layerObjs.value); //删除加载的瓦片图层
+    mapUtils.removeDrawLayer(window.map as Map, jsonLayerObjs.value); //删除轮廓信息
+    mapUtils.removeDrawLayer(window.map as Map, layerObjs.value); //删除加载的瓦片图层
     store.commit("mapOptions/initPageQuery"); //初始化查询，清空vuex中保存的相关数据
     const images = await http.post(url, geometryQueryParms.value);
     let formatImages = formatImageRecords(images.info.records); //格式化数据
-    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, window.map as Map); //加载影像外边框
     store.commit("mapOptions/addImageRecords", formatImages); //更新影像存储结果，刷新表格
     store.commit("mapOptions/addJsonLayerObjs", jsonLayerObjsNew); //存储影像外边框数据，并显示外边框
   } finally {

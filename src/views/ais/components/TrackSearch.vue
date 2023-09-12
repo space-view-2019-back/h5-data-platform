@@ -58,7 +58,7 @@ import { Search } from "@vicons/ionicons5";
 import startImgPath from "@/assets/img/start.png";
 import endImgPath from "@/assets/img/end.png";
 import circleImgPath from "@/assets/img/circle.png";
-import { Polyline, Marker } from "leaflet";
+import { Polyline, Marker, Map } from "leaflet";
 import bus from "@/utils/bus";
 import moment from "moment";
 import SpeedCurve from "@/views/ais/components/SpeedCurve.vue";
@@ -94,8 +94,7 @@ interface ParamsType {
   startDate: string;
   endDate: string;
 }
-const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
+
 //船舶类型可选列表
 const dateRange = ref<[number, number]>([
   Date.now() - 30 * 24 * 60 * 60 * 1000,
@@ -165,7 +164,7 @@ const removeTrack = () => {
 
 //绘制轨迹线
 async function addTrack(trackNodes: TrackNodesItem[]) {
-  const _map = toRaw(map.value);
+  const _map = window.map as Map;
   let pointsArr: Array<[number, number]> = [];
   trackNodes.forEach((item) => {
     pointsArr.push([item.latitude, item.longitude]);

@@ -5,7 +5,6 @@ import { Commit } from "vuex";
 
 interface MapState {
   [key: string]: any;
-  map: Map | null;
   lng: string;
   lat: string;
   area: string;
@@ -54,12 +53,7 @@ export default {
     //存储搜索结果
     addImageResult(
       { commit }: any,
-      {
-        formatImages,
-        imageTotal,
-        jsonLayerObjsNew,
-        isShowResult,
-      }: ImageResultType
+      { formatImages, imageTotal, jsonLayerObjsNew, isShowResult }: ImageResultType
     ) {
       commit("addImageRecords", formatImages); //更新影像存储结果
       commit("updateImageTotal", imageTotal); //更新影像总数
@@ -68,10 +62,6 @@ export default {
     },
   },
   mutations: {
-    //更新map
-    updateMap(state: any, value: Map | null) {
-      state.map = value;
-    },
     //更新感兴趣区域的面积
     setArea(state: any, value: string) {
       state.area = value;
@@ -186,7 +176,6 @@ export default {
   },
 
   state: (): MapState => ({
-    map: null, //leaflet地图实例
     lng: "", //右下角经度
     lat: "", //右下角纬度
     area: "", //绘制图形的面积

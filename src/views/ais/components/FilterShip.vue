@@ -93,6 +93,7 @@ import shipImgPath from "@/assets/img/ship-no-direction.png";
 import { ShipListType, MarkOptionsType } from "./typing";
 import bus from "@/utils/bus";
 import { useMarkerCanvas } from "@/hooks/useMapUtils";
+import { Map } from "leaflet";
 
 //请求参数类型
 interface ParamsType {
@@ -102,9 +103,8 @@ interface ParamsType {
 }
 
 const store = useStore();
-const { hasShip, mode, loading, shipTypeOptions, initMarkersCanvas, deleteAllShip } =
+const { hasShip, mode, loading, shipTypeOptions, deleteAllShip, initMarkersCanvas } =
   useMarkerCanvas();
-const map = computed(() => store.state.mapOptions.map);
 //已选船舶类型，默认全选
 const shipTypeSelected = ref<number[]>(shipTypeOptions.map((item) => item.value));
 //已选船舶状态，默认全选
@@ -142,7 +142,7 @@ const updateQuery = async () => {
     iconUrls: { movingShipImgPath, shipImgPath },
   };
   addShip(records as ShipListType[], options);
-  map.value.eachLayer((layer: any) => {
+  window.map?.eachLayer((layer: any) => {
     console.log(layer);
   });
   loading.value = false;
@@ -155,17 +155,10 @@ const deleteAllFilterShip = async () => {
 
 //加载船只
 function addShip(shipList: ShipListType[], options: MarkOptionsType) {
-  let newAisShipLayer = initMarkersCanvas();
-  const markersNew = addAisShip(toRaw(map.value), shipList, newAisShipLayer, options);
-  let bounds = newAisShipLayer.getBounds();
-  map.value.fitBounds(bounds, {
-    maxZoom: 10,
-    animate: true,
-  });
-  let totalShip = markersNew?.length;
-  store.commit("aisOptions/setAisShipLayer", newAisShipLayer);
+  window.aisShipLayer = initMarkersCanvas(window.map as Map);
+  window.markers = addAisShip(shipList, window.aisShipLayer, options);
+  let totalShip = window.markers?.length;
   store.commit("aisOptions/setHasShip", true);
-  store.commit("aisOptions/setMarkers", markersNew);
   store.commit("aisOptions/setTotalShip", totalShip);
   window.$message.success(`船舶过滤成功`);
 }

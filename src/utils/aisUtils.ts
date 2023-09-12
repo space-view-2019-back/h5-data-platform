@@ -18,7 +18,6 @@ interface Options {
   iconAnchor?: [number, number];
 }
 export const addAisShip = function (
-  map: L.Map,
   shipList: ShipListType[],
   aisShipLayer: any,
   options: Options
@@ -108,12 +107,11 @@ export const addAisShip = function (
   });
   if (markers.length > 0) {
     aisShipLayer.addMarkers(markers);
-    // aisShipLayer.addLayers(markers);
-    // let bounds = aisShipLayer.getBounds();
-    // map.fitBounds(bounds, {
-    //   maxZoom: 10,
-    //   animate: true,
-    // });
+    let bounds = aisShipLayer.getBounds();
+    window.map?.fitBounds(bounds, {
+      maxZoom: 10,
+      animate: true,
+    });
   }
   return markers;
 };

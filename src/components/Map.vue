@@ -43,7 +43,6 @@ const area = computed(() => {
     return area;
   }
 });
-let map: Map | null = null;
 const lng = ref<string>("");
 const lat = ref<string>("");
 const TDTLayer: TileLayer = L.tileLayer(
@@ -55,7 +54,7 @@ const TDTLabel: TileLayer = L.tileLayer(
 );
 //初始化地图
 const initMap = () => {
-  map = new Map("map", {
+  window.map = new Map("map", {
     center: [23.024, 114.506], // 地图中心
     zoom: 4, //缩放比列
     maxZoom: 20,
@@ -64,17 +63,13 @@ const initMap = () => {
     zoomControl: true, //不禁用 + - 按钮
     doubleClickZoom: false, // 禁用双击放大
     attributionControl: false, // 移除右下角leaflet标识
-    // zoomAnimation: false,
-    // fadeAnimation: true,
-    // markerZoomAnimation: true,
   });
-  L.control.scale().addTo(map);
+  L.control.scale().addTo(window.map);
   getLonlat();
-  store.commit("mapOptions/updateMap", map);
 };
 //获取经纬度
 function getLonlat() {
-  map?.on("mousemove", (e: { latlng: LatLng }) => {
+  window.map?.on("mousemove", (e: { latlng: LatLng }) => {
     lng.value =
       e.latlng.lng > 0
         ? e.latlng.lng.toFixed(4) + "° E"

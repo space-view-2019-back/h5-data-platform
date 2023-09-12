@@ -148,6 +148,7 @@ import { pointBufferRules } from "@/utils/validate";
 import { formatImageRecords, ImageRecordItem } from "@/utils/formatData";
 import bus from "@/utils/bus";
 import { getImageRecords } from "@/api/search";
+import { Map } from "leaflet";
 interface BufferType {
   lng: string;
   lat: string;
@@ -156,7 +157,6 @@ interface BufferType {
 }
 
 const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
 const geometryQueryParms = computed(() => store.getters["mapOptions/geometryQueryParms"]); //集合查询参数
 const drawLayerObjs = computed(() => store.state.mapOptions.drawLayerObjs); //手工绘制图层
 const layerObjs = computed(() => store.state.mapOptions.layerObjs); //添加到leaflet中的影像瓦片图层对象{}
@@ -186,8 +186,8 @@ const buffer = reactive<BufferType>({
 });
 const drawPolygon = async () => {
   window.$message.info("点击开始绘制，双击结束绘制");
-  mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value); //删除已经绘制的图层
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(toRaw(map.value)); //绘制图形
+  mapUtils.removeDrawLayer(window.map as Map, drawLayerObjs.value); //删除已经绘制的图层
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawPolygon(window.map); //绘制图形
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -203,8 +203,8 @@ const drawPolygon = async () => {
 //绘制矩形
 const drawRectangle = async () => {
   window.$message.info("点击拖拽完成矩形绘制");
-  mapUtils.removeDrawLayer(toRaw(map.value), toRaw(drawLayerObjs.value));
-  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(toRaw(map.value));
+  mapUtils.removeDrawLayer(window.map as Map, toRaw(drawLayerObjs.value));
+  let { points, drawLayerObjsNew, area } = await mapUtils.drawRectangle(window.map);
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -219,11 +219,11 @@ const drawRectangle = async () => {
 };
 //绘制点的缓冲区
 const drawPointRectBuffer = () => {
-  formRef.value?.validate((errors: boolean) => {
+  formRef.value?.validate((errors: any) => {
     if (!errors) {
       isShowBufferBox.value = false;
-      mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value);
-      let bufferPromise = mapUtils.pointRectBuffer(toRaw(map.value), buffer);
+      mapUtils.removeDrawLayer(window.map as Map, drawLayerObjs.value);
+      let bufferPromise = mapUtils.pointRectBuffer(window.map as Map, buffer);
       bufferPromise.then((res) => {
         if (res.area > MAX_AREA || res.points.length > MAX_VERTIVES) {
           isShowModal.value = true; //显示警告信息
@@ -256,7 +256,7 @@ const handleFileSelect = async (data: { fileList: UploadFileInfo[] }) => {
   let file = data.fileList[0].file;
   if (file) {
     let fileFormat = file.name.split(".")[1];
-    mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value);
+    mapUtils.removeDrawLayer(window.map as Map, drawLayerObjs.value);
     if (fileFormat === "kml") {
       loadKML(file);
     } else if (fileFormat === "zip") {
@@ -273,15 +273,15 @@ const query = async () => {
   }
   store.commit("mapOptions/showDrawPanelOrNot", false); //隐藏绘制面板
   try {
-    mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //移除边框数据
-    mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //移除wms图层
+    mapUtils.removeDrawLayer(window.map as Map, jsonLayerObjs.value); //移除边框数据
+    mapUtils.removeDrawLayer(window.map as Map, layerObjs.value); //移除wms图层
     store.commit("mapOptions/initQuery"); //初始化查询，清空vuex中保存的相关数据
     isLoading.value = true;
     const res: ResType = await getImageRecords(geometryQueryParms.value);
     const flag = checkRes(res);
     if (!flag) return;
     const formatImages = formatImageRecords(res.info.records); //格式化数据
-    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, toRaw(map.value)); //加载影像外边框
+    let jsonLayerObjsNew = mapUtils.addGeoJSON(formatImages, window.map as Map); //加载影像外边框
     store.dispatch("mapOptions/addImageResult", {
       formatImages,
       imageTotal: res.info.total,
@@ -318,7 +318,7 @@ function checkRes(res: ResType) {
 }
 //处理kml文件
 async function loadKML(file: File) {
-  let { points, drawLayerObjsNew, area } = await mapUtils.addKml(file, toRaw(map.value));
+  let { points, drawLayerObjsNew, area } = await mapUtils.addKml(file, window.map);
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -333,10 +333,7 @@ async function loadKML(file: File) {
 }
 //处理shp文件
 async function loadShipfile(file: File) {
-  let { points, drawLayerObjsNew, area } = await mapUtils.addShapefile(
-    file,
-    toRaw(map.value)
-  );
+  let { points, drawLayerObjsNew, area } = await mapUtils.addShapefile(file, window.map);
   if (area > MAX_AREA || points.length > MAX_VERTIVES) {
     isShowModal.value = true; //显示警告信息
     store.commit("mapOptions/addDrawLayerObj", drawLayerObjsNew); //存储感兴趣区域的图层信息
@@ -351,9 +348,9 @@ async function loadShipfile(file: File) {
 }
 //删除所有已加载图层
 function delAllLayers() {
-  mapUtils.removeDrawLayer(toRaw(map.value), drawLayerObjs.value); //删除已经绘制的图层
-  mapUtils.removeDrawLayer(toRaw(map.value), jsonLayerObjs.value); //删除影像外轮廓
-  mapUtils.removeDrawLayer(toRaw(map.value), layerObjs.value); //删除影像图层对象
+  mapUtils.removeDrawLayer(window.map as Map, drawLayerObjs.value); //删除已经绘制的图层
+  mapUtils.removeDrawLayer(window.map as Map, jsonLayerObjs.value); //删除影像外轮廓
+  mapUtils.removeDrawLayer(window.map as Map, layerObjs.value); //删除影像图层对象
 }
 </script>
 

@@ -29,7 +29,7 @@
       </div>
     </div>
     <div class="single-ship-footer">
-      <n-button @click="deleteAllShip" :disabled="!hasShip">删除</n-button>
+      <n-button @click="deleteAllShipBefore" :disabled="!hasShip">删除</n-button>
       <n-button
         type="info"
         :loading="loading"
@@ -56,6 +56,7 @@ import staticShipImgPath from "@/assets/img/staticShip.png";
 import { ShipListType, MarkOptionsType, ShipList } from "./typing";
 import bus from "@/utils/bus";
 import { useMarkerCanvas } from "@/hooks/useMapUtils";
+import { Map } from "leaflet";
 
 //船舶类型
 interface ShipRadioType {
@@ -72,8 +73,7 @@ interface ParamsType {
 }
 
 const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
-const { loading, aisShipLayer, markers, hasShip, initMarkersCanvas } = useMarkerCanvas();
+const { loading, deleteAllShip, hasShip, initMarkersCanvas } = useMarkerCanvas();
 const searchTypeOptions = reactive<ShipRadioType[]>([
   {
     value: "mmsi",
@@ -103,7 +103,7 @@ const updateQuery = async () => {
     return;
   }
   loading.value = true;
-  await deleteAllShip();
+  await deleteAllShipBefore();
   const params: ParamsType = {
     mmsi: "",
     callSign: "",
@@ -125,15 +125,8 @@ const updateQuery = async () => {
   loading.value = false;
 };
 
-const deleteAllShip = async () => {
-  if (!hasShip.value) return;
-  await sleep(60);
-  aisShipLayer.value?.removeMarkers(markers.value);
-  aisShipLayer.value?.clear();
-  aisShipLayer.value?.remove();
-  store.commit("aisOptions/setAisShipLayer", null);
-  store.commit("aisOptions/setHasShip", false);
-  store.commit("aisOptions/setTotalShip", null);
+const deleteAllShipBefore = async () => {
+  deleteAllShip();
 };
 
 //加载船只
@@ -143,7 +136,7 @@ function addShip() {
     return;
   }
   let { latitude, longitude } = shipList[0];
-  map.value.flyTo([latitude, longitude], 7, {
+  window.map?.flyTo([latitude, longitude], 7, {
     duration: 0.25,
   });
   const Options: MarkOptionsType = {
@@ -151,12 +144,15 @@ function addShip() {
     iconSize: [32, 32],
     iconAnchor: [16, 16],
   };
-  let newAisShipLayer = initMarkersCanvas();
-  const markersNew = addAisShip(toRaw(map.value), shipList, newAisShipLayer, Options);
-  let totalShip = markersNew?.length;
-  store.commit("aisOptions/setAisShipLayer", newAisShipLayer);
+  window.aisShipLayer = initMarkersCanvas(window.map as Map);
+  window.markers = addAisShip(shipList, window.aisShipLayer, Options);
+  let bounds = window.aisShipLayer.getBounds();
+  window.map?.fitBounds(bounds, {
+    maxZoom: 10,
+    animate: true,
+  });
+  let totalShip = window.markers?.length;
   store.commit("aisOptions/setHasShip", true);
-  store.commit("aisOptions/setMarkers", markersNew);
   store.commit("aisOptions/setTotalShip", totalShip);
   window.$message.success(`查询成功`);
 }

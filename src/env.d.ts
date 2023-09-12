@@ -7,10 +7,7 @@ declare module "*.vue" {
   const component: DefineComponent<{}, {}, any>;
   export default component;
 }
-declare interface Window {
-  $message: any;
-  map: Map | null;
-}
+
 // declare module 'vue'
 declare class L {
   static MarkersCanvas: any;
@@ -20,6 +17,8 @@ declare global {
   interface Window {
     $message: any;
     map: Map | null;
+    aisShipLayer: any;
+    markers: any[];
   }
 }
 

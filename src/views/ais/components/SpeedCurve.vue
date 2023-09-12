@@ -32,8 +32,6 @@ const props = defineProps({
     default: [],
   },
 });
-const store = useStore();
-const map = computed(() => store.state.mapOptions.map);
 const echart = echarts;
 // 平均速度
 const averageVelocity = ref<string>("0");
@@ -92,7 +90,7 @@ async function initChart() {
   chart.on("click", function (params: any) {
     let lat = params.data[2];
     let lng = params.data[3];
-    map.value.flyTo({ lng, lat }, 13, { duration: 0.5 });
+    window.map?.flyTo({ lng, lat }, 13, { duration: 0.5 });
   });
   window.addEventListener("resize", () => {
     if (chart) {
