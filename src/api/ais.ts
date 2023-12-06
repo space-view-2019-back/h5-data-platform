@@ -36,6 +36,7 @@ enum Api {
   GetSingleShip = "/ais/ship/singleShip",
   GetShipTrack = "/ais/ship/searchTrack",
   GetRegionShip = "/ais/ship/regionSearch",
+  GetMMSI = "/ais/ship/mmsi",
 }
 
 /* 获取船舶数据 */
@@ -80,5 +81,15 @@ export function dayTotalApi(params: DayTotal) {
   return http.postJson(
     `${globalVariable.baseUrl.dataPlatform}/ais/ship/dayTotal`,
     params
+  );
+}
+
+/* mmsi模糊检索 */
+export function getMMSI(mmsi: string) {
+  return http.post(
+    `${globalVariable.baseUrl.dataPlatform}${Api.GetMMSI}?` +
+      qs.stringify({
+        mmsi,
+      })
   );
 }

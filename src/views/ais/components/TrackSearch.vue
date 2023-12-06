@@ -4,18 +4,29 @@
       <div class="ship-mmsi">
         <span class="ship-mmsi-title">MMSI</span>
         <div>
-          <n-input
-            type="text"
-            v-model:value="mmsi"
-            placeholder="输入船舶MMSI编号"
-            clearable
+          <n-dropdown
+            :show="showDropdown"
+            @select="selectItem"
+            :options="options"
+            placement="bottom-start"
+            class="track-n-dropdown"
+            key-field="mmsi"
           >
-            <template #prefix>
-              <n-icon>
-                <Search />
-              </n-icon>
-            </template>
-          </n-input>
+            <n-input
+              type="text"
+              v-model:value="mmsi"
+              placeholder="输入船舶MMSI编号"
+              clearable
+              @input="inputMMSI"
+              @blur="blurInput"
+            >
+              <template #prefix>
+                <n-icon>
+                  <Search />
+                </n-icon>
+              </template>
+            </n-input>
+          </n-dropdown>
         </div>
       </div>
       <div class="track-date">
@@ -50,9 +61,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRaw, ref, reactive } from "vue";
-import { getSingleShipTrack } from "@/api/ais";
-import { useStore } from "vuex";
+import { ref, reactive, h } from "vue";
+import { getSingleShipTrack, getMMSI } from "@/api/ais";
 import mapUtils from "@/utils/mapUtils.js";
 import { Search } from "@vicons/ionicons5";
 import startImgPath from "@/assets/img/start.png";
@@ -64,6 +74,7 @@ import moment from "moment";
 import SpeedCurve from "@/views/ais/components/SpeedCurve.vue";
 import {
   NInput,
+  NDropdown,
   NConfigProvider,
   NDatePicker,
   NButton,
@@ -73,6 +84,26 @@ import {
 } from "naive-ui";
 import { sleep } from "@/utils/asyncUtils";
 import { Shortcuts } from "naive-ui/lib/date-picker/src/interface";
+import type { Component } from "vue";
+import { Ship as ShipIcon } from "@vicons/fa";
+
+interface Ship {
+  id: string;
+  label: string;
+  mmsi: string;
+  imo: string;
+  shipName: string;
+  callSign: string;
+  shipType: number;
+  length: number;
+  width: number;
+  draught: number;
+  eta: string;
+  destination: string;
+  timestamp: string;
+  createTime: string;
+  icon: any;
+}
 
 interface TrackNodesItem {
   timestamp: string;
@@ -94,6 +125,14 @@ interface ParamsType {
   startDate: string;
   endDate: string;
 }
+
+const renderIcon = (icon: Component) => {
+  return () => {
+    return h(NIcon, null, {
+      default: () => h(icon),
+    });
+  };
+};
 
 //船舶类型可选列表
 const dateRange = ref<[number, number]>([
@@ -120,6 +159,43 @@ const hasTrack = ref<boolean>(false); //轨迹显示状态
 const isShowSpeedCurve = ref<boolean>(false); //轨迹显示状态
 const speedData = ref<Array<number[]>>([]); //轨迹显示状态
 let trackLayer: Array<Polyline | Marker | any> = []; //轨迹图层
+let timeout: NodeJS.Timeout;
+
+const showDropdown = ref<boolean>(false);
+const options = ref<Ship[]>([]);
+const selectItem = async (value: string) => {
+  mmsi.value = value;
+  await updateQuery();
+};
+
+const blurInput = () => {
+  setTimeout(() => {
+    showDropdown.value = false;
+    options.value = [];
+  }, 100);
+};
+
+const inputMMSI = (value: any) => {
+  if (!value.trim()) {
+    blurInput();
+    return;
+  }
+  options.value = [];
+  timeout && clearTimeout(timeout);
+  timeout = setTimeout(async () => {
+    let { success, info } = await getMMSI(value);
+    if (success) {
+      info.forEach((e: Ship) => {
+        e.label = `${e.shipName}, mmsi:${e.mmsi}, imo:${e.imo}`;
+        e.icon = renderIcon(ShipIcon);
+      });
+      options.value = info;
+      if (info.length > 0) {
+        showDropdown.value = true;
+      }
+    }
+  }, 300);
+};
 
 //更新过滤查询结果
 const updateQuery = async () => {
@@ -301,5 +377,23 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
   position: fixed;
   top: 10px;
   right: 10px;
+}
+</style>
+
+<style lang="scss">
+.track-n-dropdown {
+  width: 336px;
+  overflow-y: auto;
+
+  .n-dropdown-option {
+    width: calc(100% - 12px) !important;
+    overflow: hidden;
+    .n-dropdown-option-body {
+      width: 100%;
+      .n-dropdown-option-body__prefix--show-icon {
+        min-width: 36px;
+      }
+    }
+  }
 }
 </style>
