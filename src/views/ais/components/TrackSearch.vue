@@ -11,6 +11,7 @@
             placement="bottom-start"
             class="track-n-dropdown"
             key-field="mmsi"
+            :on-clickoutside="clickoutside"
           >
             <n-input
               type="text"
@@ -18,7 +19,7 @@
               placeholder="输入船舶MMSI编号"
               clearable
               @input="inputMMSI"
-              @blur="blurInput"
+              @focus="inputMMSI(mmsi)"
             >
               <template #prefix>
                 <n-icon>
@@ -170,15 +171,14 @@ const selectItem = async (value: string) => {
   await updateQuery();
 };
 
-const blurInput = () => {
-  setTimeout(() => {
-    showDropdown.value = false;
-    options.value = [];
-  }, 600);
+const clickoutside = () => {
+  showDropdown.value = false;
+  options.value = [];
 };
 
 const inputMMSI = (value: any) => {
   if (!value.trim()) {
+    timeout && clearTimeout(timeout);
     showDropdown.value = false;
     options.value = [];
     return;
