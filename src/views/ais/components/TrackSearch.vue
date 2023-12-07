@@ -165,6 +165,8 @@ const showDropdown = ref<boolean>(false);
 const options = ref<Ship[]>([]);
 const selectItem = async (value: string) => {
   mmsi.value = value;
+  showDropdown.value = false;
+  options.value = [];
   await updateQuery();
 };
 
@@ -172,12 +174,13 @@ const blurInput = () => {
   setTimeout(() => {
     showDropdown.value = false;
     options.value = [];
-  }, 100);
+  }, 600);
 };
 
 const inputMMSI = (value: any) => {
   if (!value.trim()) {
-    blurInput();
+    showDropdown.value = false;
+    options.value = [];
     return;
   }
   options.value = [];
@@ -383,6 +386,7 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
 <style lang="scss">
 .track-n-dropdown {
   width: 336px;
+  max-height: calc(100vh - 230px);
   overflow-y: auto;
 
   .n-dropdown-option {
