@@ -62,14 +62,14 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, h } from "vue";
+import { ref, reactive, h, onBeforeUnmount, onMounted } from "vue";
 import { getSingleShipTrack, getMMSI } from "@/api/ais";
 import mapUtils from "@/utils/mapUtils.js";
 import { Search } from "@vicons/ionicons5";
 import startImgPath from "@/assets/img/start.png";
 import endImgPath from "@/assets/img/end.png";
-import circleImgPath from "@/assets/img/circle.png";
-import { Polyline, Marker, Map } from "leaflet";
+import circleImgPath from "@/assets/img/circle16.png";
+import { Polyline, Marker, Map, LayerGroup } from "leaflet";
 import bus from "@/utils/bus";
 import moment from "moment";
 import SpeedCurve from "@/views/ais/components/SpeedCurve.vue";
@@ -87,6 +87,13 @@ import { sleep } from "@/utils/asyncUtils";
 import { Shortcuts } from "naive-ui/lib/date-picker/src/interface";
 import type { Component } from "vue";
 import { Ship as ShipIcon } from "@vicons/fa";
+import L from "leaflet";
+import { useMarkerCanvas } from "@/hooks/useMapUtils";
+import { drawCanvasCustomMark } from "@/utils/aisUtils";
+import { useStore } from "vuex";
+
+const store = useStore();
+const { initMarkersCanvas, deleteAllShip } = useMarkerCanvas();
 
 interface Ship {
   id: string;
@@ -106,7 +113,7 @@ interface Ship {
   icon: any;
 }
 
-interface TrackNodesItem {
+export interface TrackNodesItem {
   timestamp: string;
   latitude: number;
   longitude: number;
@@ -231,13 +238,25 @@ const updateQuery = async () => {
 };
 
 //删除轨迹线
-const removeTrack = () => {
+const removeTrack = (isDestroy?: boolean) => {
   isShowSpeedCurve.value = false;
   if (!hasTrack.value) return;
   trackLayer.forEach((layer) => {
     layer.remove();
   });
   trackLayer = [];
+  // 避免不刷新导致的删除异常
+  if (isDestroy) {
+    window.map!.setView([23.024, 114.506], 4);
+  } else {
+    const currentZoom = window.map!.getZoom();
+    if (currentZoom > 4) {
+      window.map!.setView(window.map!.getCenter(), currentZoom - 1);
+    } else {
+      window.map!.setView(window.map!.getCenter(), currentZoom + 1);
+    }
+  }
+  deleteAllShip();
   hasTrack.value = false;
 };
 
@@ -256,20 +275,26 @@ async function addTrack(trackNodes: TrackNodesItem[]) {
   trackLayer.push(polylineLayer);
   //step2,基础路线加箭头
   let polylineDecoratorLayer = await mapUtils.drawPolylineDecorator(_map, polylineLayer);
-  trackLayer.push(polylineDecoratorLayer);
+  // trackLayer.push(polylineDecoratorLayer);
   //step3,画节点和其标注
   const sumNodes = trackNodes.length;
+  const layerGroup = L.featureGroup().addTo(window.map as Map);
+  trackLayer.push(layerGroup);
+  layerGroup.addLayer(polylineDecoratorLayer);
+
+  // 绘制节点，绑定bindTooltip
+  window.aisShipLayer = initMarkersCanvas(window.map as Map);
+  window.markers = drawCanvasCustomMark(trackNodes, window.aisShipLayer, {
+    imgPath: circleImgPath,
+  });
+  const element = document.querySelector(".leaflet-markers-canvas-layer");
+  element?.setAttribute("style", "z-index: 3");
+  store.commit("aisOptions/setHasShip", true);
+
   for (let i = 0; i < sumNodes; i++) {
-    let markerLayer = await mapUtils.drawCustomMark(trackNodes[i], _map, {
-      imgPath: circleImgPath,
-    });
-    let textLayer = await mapUtils.drawTextMarker(
-      _map,
-      trackNodes[i].timestamp,
-      trackNodes[i].latitude,
-      trackNodes[i].longitude
-    );
-    trackLayer.push(markerLayer, textLayer);
+    // 绘制碰撞检测的文本标注
+    drawTextMarkerByCanvas(layerGroup, trackNodes[i]);
+
     if (i === 0) {
       //起点
       const startLayerOptions: MarkOptionsType = {
@@ -298,6 +323,24 @@ async function addTrack(trackNodes: TrackNodesItem[]) {
       trackLayer.push(endMarkLayer);
     }
   }
+}
+
+function drawTextMarkerByCanvas(layerGroup: LayerGroup, node: any) {
+  const latlng = L.latLng(node.latitude, node.longitude);
+  const marker = L.circleMarker(latlng, {
+    radius: 0,
+    opacity: 0,
+    text: node.timestamp.toString(),
+    textStyle: {
+      stroke: true,
+      strokeColor: "#4c4c4c",
+      color: "#fff",
+      font: "14px Arial",
+      offsetX: 10,
+      offsetY: 10,
+    },
+  });
+  layerGroup.addLayer(marker);
 }
 
 //请求轨迹数据
@@ -346,6 +389,11 @@ function handleTrackNodes(data: any[]): TrackNodesItem[] {
   }
   return trackNodesArr;
 }
+
+onBeforeUnmount(() => {
+  const element = document.querySelector(".leaflet-markers-canvas-layer");
+  element?.setAttribute("style", "z-index: 1000");
+});
 </script>
 
 <style lang="scss" scoped>

@@ -16,6 +16,7 @@ interface Options {
   iconUrls?: any;
   iconSize?: [number, number];
   iconAnchor?: [number, number];
+  imgPath?: any;
 }
 export const addAisShip = function (
   shipList: ShipListType[],
@@ -112,6 +113,63 @@ export const addAisShip = function (
       maxZoom: 10,
       animate: true,
     });
+  }
+  return markers;
+};
+
+/**
+ * 加载轨迹点
+ */
+interface trackNode {
+  timestamp: string;
+  latitude: number;
+  longitude: number;
+  distanceFromStartingPoint: string;
+  mmsi: string;
+  shipName: string;
+  shipSpeed: number;
+  trackDirection: number;
+}
+export const drawCanvasCustomMark = function (
+  trackNodes: trackNode[],
+  aisShipLayer: any,
+  options: Options
+) {
+  const markers: L.Marker<any>[] = [];
+  trackNodes.forEach((item) => {
+    const html = `
+    <div class="custom-mark-table">
+      <div>船名：${item.shipName || "-"}</div>
+      <div>MMSI：${item.mmsi || "-"}</div>
+      <div>速度：${item.shipSpeed || "-"} 节</div>
+      <div>航迹向：${item.trackDirection || "-"} 度</div>
+      <div>时间：${item.timestamp || "-"}</div>
+      <div>距离起点距离：${item.distanceFromStartingPoint}</div>
+    </div>
+    `;
+    if (item.latitude && item.longitude) {
+      const { imgPath } = options;
+      let marker = L.marker([item.latitude, item.longitude], {
+        title: item.mmsi,
+        icon: L.icon({
+          iconUrl: imgPath,
+          iconSize: options.iconSize || [14, 14],
+          iconAnchor: options.iconAnchor || [7, 7],
+          rotationAngle: 0,
+        }),
+      }).bindTooltip(html, {
+        className: "custom-mark",
+      });
+      markers.push(marker);
+    }
+  });
+  if (markers.length > 0) {
+    aisShipLayer.addMarkers(markers);
+    // let bounds = aisShipLayer.getBounds();
+    // window.map?.fitBounds(bounds, {
+    //   maxZoom: 10,
+    //   animate: true,
+    // });
   }
   return markers;
 };

@@ -24,6 +24,7 @@ import { useStore } from "vuex";
 import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import bus from "@/utils/bus.js";
 import "leaflet-markers-canvas"; //海量点
+import "@/utils/L.LabelTextCollision.js";
 
 const { isLargeDisplay } = useIsLargeDisplay();
 const store = useStore();

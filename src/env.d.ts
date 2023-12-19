@@ -11,6 +11,7 @@ declare module "*.vue" {
 // declare module 'vue'
 declare class L {
   static MarkersCanvas: any;
+  static LabelTextCollision: any;
 }
 
 declare global {

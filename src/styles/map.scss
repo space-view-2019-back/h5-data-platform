@@ -1,4 +1,6 @@
-.search-pc,.ais-pc,.wind-pc {
+.search-pc,
+.ais-pc,
+.wind-pc {
   //地图缩放
   .leaflet-bar {
     margin-left: 390px;
@@ -24,7 +26,9 @@
   }
 }
 
-.search-mobile,.ais-mobile,.wind-mobile {
+.search-mobile,
+.ais-mobile,
+.wind-mobile {
   //地图缩放
   .leaflet-bar {
     margin: 170px 0 0 10%;
@@ -69,4 +73,7 @@
   .custom-mark-table {
     // max-width: 130px;
   }
+}
+.custom-mark.leaflet-tooltip-left:before {
+  border-left-color: rgb(20, 38, 38);
 }

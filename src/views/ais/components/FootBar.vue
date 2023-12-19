@@ -58,17 +58,17 @@
     <SingleShipSearch />
   </n-collapse-transition>
   <!-- 轨迹查询面板 -->
-  <n-collapse-transition v-show="panelShowMaps.isTrack">
+  <n-collapse-transition v-if="panelShowMaps.isTrack">
     <TrackSearch />
   </n-collapse-transition>
   <!-- 每日统计面板 -->
-  <n-collapse-transition v-show="panelShowMaps.isDailyStatistics">
+  <n-collapse-transition v-if="panelShowMaps.isDailyStatistics">
     <DailyStatistics />
   </n-collapse-transition>
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeMount, onBeforeUnmount, reactive } from "vue";
+import { computed, onBeforeMount, onBeforeUnmount, reactive, ref } from "vue";
 import { useStore } from "vuex";
 import { NIcon, NCollapseTransition } from "naive-ui";
 import { Search } from "@vicons/ionicons5";
@@ -89,12 +89,15 @@ const panelShowMaps = reactive({
   isTrack: false,
   isDailyStatistics: false,
 });
+const preTag = ref("");
 const toggleShow = (tag: string) => {
+  handleTrack(tag);
   Object.keys(panelShowMaps).forEach((e) => {
     if (e !== tag) {
       panelShowMaps[e as keyof typeof panelShowMaps] = false;
     }
   });
+  preTag.value = tag;
   let openStatus = panelShowMaps[tag as keyof typeof panelShowMaps];
   panelShowMaps[tag as keyof typeof panelShowMaps] = !openStatus;
 };
@@ -103,6 +106,15 @@ const closePanel = () => {
   Object.keys(panelShowMaps).forEach((e) => {
     panelShowMaps[e as keyof typeof panelShowMaps] = false;
   });
+};
+
+const handleTrack = (tag: string) => {
+  if (preTag.value === tag) return;
+  if (tag === "isTrack") {
+    bus.$emit("enterTrack", true);
+  } else if (tag !== "isTrack" && preTag.value === "isTrack") {
+    bus.$emit("enterTrack", false);
+  }
 };
 onBeforeMount(() => {
   bus.$on("closePanel", closePanel);

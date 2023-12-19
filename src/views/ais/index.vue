@@ -1,22 +1,34 @@
 <template>
   <div :class="isLargeDisplay ? 'ais-pc' : 'ais-mobile'">
-    <Map />
+    <MapTrack v-if="isEnterTrack" />
+    <Map v-else />
     <main-panel class="main-panel" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeMount, onBeforeUnmount } from "vue";
+import { onMounted, onBeforeUnmount, ref } from "vue";
 import { useStore } from "vuex";
 // import Map from "@/components/Map.vue";
 import Map from "@/components/Map.vue";
+import MapTrack from "@/components/MapTrack.vue";
 import useIsLargeDisplay from "@/hooks/useIsLargeDisplay";
 import MainPanel from "./components/MainPanel.vue";
+import bus from "@/utils/bus.js";
 
 const { isLargeDisplay } = useIsLargeDisplay();
 const store = useStore();
 onBeforeUnmount(() => {
   store.dispatch("aisOptions/clearAisLayer");
+  bus.$off("enterTrack");
+});
+
+const isEnterTrack = ref(false);
+onMounted(() => {
+  bus.$on("enterTrack", (index) => {
+    store.dispatch("aisOptions/clearAisLayer");
+    isEnterTrack.value = index as boolean;
+  });
 });
 </script>
 
