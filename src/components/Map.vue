@@ -69,6 +69,7 @@ function addBingMap(isBingMapLabel: boolean): TileLayer {
     bingMapsKey: "AhzYGR4UaEPxePcDcG1g8ZpvUV4xoespdD_LydN9oh0S9XAgMfE8jEzrem1WxTxU",
     imagerySet: isBingMapLabel ? "AerialWithLabelsOnDemand" : "Aerial",
     culture: "zh-Hans",
+    maxZoom: 19,
   });
   return BingMap!;
 }
@@ -77,7 +78,7 @@ const initMap = () => {
   window.map = new Map("map", {
     center: [23.024, 114.506], // 地图中心
     zoom: 4, //缩放比列
-    maxZoom: 18,
+    maxZoom: 19,
     minZoom: 2,
     layers: [TDTLayer, TDTLabel],
     zoomControl: true, //不禁用 + - 按钮
