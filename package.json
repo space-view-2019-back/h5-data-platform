@@ -17,6 +17,7 @@
     "d3-dsv": "^3.0.1",
     "echarts": "^5.3.3",
     "leaflet": "^1.7.1",
+    "leaflet-bing-layer": "^3.3.1",
     "leaflet-markers-canvas": "^0.2.2",
     "leaflet-polylinedecorator": "^1.6.0",
     "less": "^4.1.2",

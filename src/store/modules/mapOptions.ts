@@ -23,6 +23,8 @@ interface MapState {
   imageTotal: number;
   currentPage: number;
   pageSize: number;
+  baseMap: "vector" | "street";
+  isBingMapLabel: boolean;
 }
 
 interface RoiResultType {
@@ -173,9 +175,17 @@ export default {
       state.dateRange = []; //初始化日期范围
       state.cloudPercent = 100; //初始化云量
     },
+    setBaseMap(state: MapState, value: "vector" | "street") {
+      state.baseMap = value;
+    },
+    setBingMapLabel(state: MapState, value: boolean) {
+      state.isBingMapLabel = value;
+    },
   },
 
   state: (): MapState => ({
+    baseMap: "vector",
+    isBingMapLabel: false,
     lng: "", //右下角经度
     lat: "", //右下角纬度
     area: "", //绘制图形的面积

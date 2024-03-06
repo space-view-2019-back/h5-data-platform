@@ -23,8 +23,8 @@ declare global {
   }
 }
 
-declare module "leaflet" {
-  interface IconOptions {
-    rotationAngle?: number;
-  }
-}
+// declare module "leaflet" {
+//   interface IconOptions {
+//     rotationAngle?: number;
+//   }
+// }
